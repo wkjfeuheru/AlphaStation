@@ -14,8 +14,8 @@ from finance_multiagent.db.session import session_factory
 from ..core.domain import DomainError
 from ..core.ids import new_uuid
 from ..core.clock import now
-from finance_multiagent.services.execution_context import ROOT_OWNER, TASK_OWNER
-from finance_multiagent.services.task_graph import digest
+from ..runtime.tasks.execution_context import ROOT_OWNER, TASK_OWNER
+from ..runtime.tasks.task_graph import digest
 
 def _groups(messages):
     groups = []
@@ -73,7 +73,8 @@ def _interfaces(request):
 
 
 def _state(session, owner, child):
-    from finance_multiagent.services import root_execution, branch_runtime, planning_runtime
+    from ..runtime.roots import root_execution, branch_runtime
+    from ..runtime.planning import planning_runtime
 
     if child:
         plan, task, run = branch_runtime.guard(session, owner)
@@ -111,7 +112,7 @@ def _history_values(messages):
 def check_restored(values):
     """A completed checkpoint can return an answer without executing model middleware."""
     from finance_multiagent.provenance.evidence import run_content
-    from finance_multiagent.services import branch_runtime, root_execution
+    from ..runtime.roots import branch_runtime, root_execution
 
     child = TASK_OWNER.get()
     owner = child or ROOT_OWNER.get()

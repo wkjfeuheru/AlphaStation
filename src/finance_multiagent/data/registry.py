@@ -19,8 +19,8 @@ from ..core.ids import decode_id, encode_id, new_uuid
 from ..core.infra import bucket_name, object_store
 from finance_multiagent.provenance.writer import release_result
 from ..core.clock import now
-from finance_multiagent.services import ptc_limits as pressure
-from finance_multiagent.services.task_graph import digest
+from ..runtime.ptc import ptc_limits as pressure
+from ..runtime.tasks.task_graph import digest
 
 _CACHE = {}
 _CACHE_LOCK = Lock()
@@ -257,7 +257,7 @@ def _insert_provenance(session, record, connector, workspace_id, turn_id, plan_i
     from finance_multiagent.db.models import Artifact, ProvenanceRecord
     from finance_multiagent.api.present import parse_timestamp
     from ..core.ids import encode_id as public_id
-    from finance_multiagent.services.execution_context import owner_columns, INVOCATION
+    from ..runtime.tasks.execution_context import owner_columns, INVOCATION
     owner = owner_columns(plan_id, task_run_id)
     identity = new_uuid()
     raw = record["raw_result"]

@@ -11,7 +11,7 @@ pytestmark = pytest.mark.skipif(os.getenv('FMA_S1_TEST') != '1', reason='isolate
 
 @pytest.fixture
 def research(factory, request):
-    from finance_multiagent.services import plans
+    from finance_multiagent.runtime.planning import plans
     from finance_multiagent.governance.auth import actor_id
     from finance_multiagent.core.ids import encode_id
     user, workspace = uuid4(), uuid4()
@@ -51,7 +51,7 @@ def test_new_direct_without_synthetic_task(factory, research):
 
 
 def test_concurrent_claim_fences_stale_commit(factory, research):
-    from finance_multiagent.services import root_execution as root
+    from finance_multiagent.runtime.roots import root_execution as root
     from finance_multiagent.core.domain import DomainError
     def claim(_):
         with factory() as s:
@@ -67,7 +67,7 @@ def test_concurrent_claim_fences_stale_commit(factory, research):
 
 
 def test_expired_run_recovers_as_new_attempt(factory, research):
-    from finance_multiagent.services import root_execution as root
+    from finance_multiagent.runtime.roots import root_execution as root
     from finance_multiagent.db.execution import PlanRun
     with factory() as s:
         first = root.claim(s, research)
@@ -84,7 +84,7 @@ def test_expired_run_recovers_as_new_attempt(factory, research):
 
 
 def test_cancel_requires_settlement_and_blocks_late_success(factory, research):
-    from finance_multiagent.services import root_execution as root
+    from finance_multiagent.runtime.roots import root_execution as root
     from finance_multiagent.db.models import Plan
     from finance_multiagent.core.domain import DomainError
     with factory() as s:
@@ -102,7 +102,7 @@ def test_cancel_requires_settlement_and_blocks_late_success(factory, research):
 
 
 def test_call_reuse_conflict_and_unknown_recovery(factory, research):
-    from finance_multiagent.services import root_execution as root
+    from finance_multiagent.runtime.roots import root_execution as root
     from finance_multiagent.core.domain import DomainError
     with factory() as s:
         owner = root.claim(s, research)
@@ -124,7 +124,7 @@ def test_call_reuse_conflict_and_unknown_recovery(factory, research):
 
 
 def test_events_and_receipts_roll_back_atomically(factory, research):
-    from finance_multiagent.services import root_execution as root
+    from finance_multiagent.runtime.roots import root_execution as root
     from finance_multiagent.db.orchestration import PlanEvent
     with factory() as s:
         root.emit(s, research, 'fixture.rollback', {})
@@ -159,7 +159,7 @@ def test_budget_idempotency_and_closure_protection(factory, research):
 
 
 def test_success_is_terminal_and_persists_result(factory, research):
-    from finance_multiagent.services import root_execution as root
+    from finance_multiagent.runtime.roots import root_execution as root
     from finance_multiagent.db.models import Plan
     from finance_multiagent.db.execution import PlanRun
     with factory() as s:
@@ -172,7 +172,7 @@ def test_success_is_terminal_and_persists_result(factory, research):
 
 
 def test_concurrent_event_sequences(factory, research):
-    from finance_multiagent.services import root_execution as root
+    from finance_multiagent.runtime.roots import root_execution as root
     from finance_multiagent.db.orchestration import PlanEvent
     def emit(index):
         with factory() as s:
@@ -186,7 +186,7 @@ def test_concurrent_event_sequences(factory, research):
 
 
 def test_provenance_failure_blocks_result(factory, research):
-    from finance_multiagent.services import root_execution as root
+    from finance_multiagent.runtime.roots import root_execution as root
     from finance_multiagent.core.domain import DomainError
     with factory() as s:
         owner = root.claim(s, research)
@@ -199,7 +199,7 @@ def test_provenance_failure_blocks_result(factory, research):
 
 
 def test_wait_resume_keeps_attempt_and_excludes_wait_time(factory, research):
-    from finance_multiagent.services import root_execution as root
+    from finance_multiagent.runtime.roots import root_execution as root
     from finance_multiagent.db.models import Plan
     with factory() as s:
         owner = root.claim(s, research)
@@ -215,7 +215,7 @@ def test_wait_resume_keeps_attempt_and_excludes_wait_time(factory, research):
 @pytest.mark.parametrize('research', [{'execution_ms': {'limit': '1000000'}, 'recoveries': {'limit': '3'}}], indirect=True)
 def test_time_and_recovery_accounting_independent(factory, research):
     from finance_multiagent.governance import execution_budget as budget
-    from finance_multiagent.services import root_execution as root
+    from finance_multiagent.runtime.roots import root_execution as root
     from finance_multiagent.db.models import Plan
     from finance_multiagent.core.clock import now
     with factory() as s:
@@ -231,7 +231,8 @@ def test_time_and_recovery_accounting_independent(factory, research):
 @pytest.mark.parametrize("gateway_error",[None, "rate_limited", "upstream_timeout"])
 def test_dispatch_persists_gateway_provenance_and_artifact(factory, research, monkeypatch, gateway_error):
     import json
-    from finance_multiagent.services import root_execution as root, root_runtime, task_runtime
+    from finance_multiagent.runtime.roots import root_execution as root, root_runtime
+    from finance_multiagent.runtime.tasks import task_runtime
     from finance_multiagent.db.models import Plan, ProvenanceRecord, Artifact
     from finance_multiagent.db.execution import PlanRun, ToolInvocation
     from finance_multiagent.agent.tool_invocations import tool_call_id
@@ -294,7 +295,7 @@ def test_dispatch_persists_gateway_provenance_and_artifact(factory, research, mo
 
 
 def test_pause_at_boundary_and_resume_same_root_attempt(factory, research):
-    from finance_multiagent.services import root_execution as root, root_runtime
+    from finance_multiagent.runtime.roots import root_execution as root, root_runtime
     from finance_multiagent.db.models import Plan
     with factory() as s:
         owner = root.claim(s, research)
@@ -308,7 +309,9 @@ def test_pause_at_boundary_and_resume_same_root_attempt(factory, research):
 
 def test_root_calculation_receipt_uses_root_identity(factory, research, monkeypatch):
     import json
-    from finance_multiagent.services import root_execution as root, root_runtime, task_runtime, pure_calculation
+    from finance_multiagent.runtime.roots import root_execution as root, root_runtime
+    from finance_multiagent.runtime.tasks import task_runtime
+    from finance_multiagent.services import pure_calculation
     from finance_multiagent.db.models import Plan, Artifact
     from finance_multiagent.db.execution import PlanRun
     from finance_multiagent.services.artifact_content import read_artifact
@@ -333,7 +336,8 @@ def test_root_calculation_receipt_uses_root_identity(factory, research, monkeypa
 
 
 def test_terminal_task_replacement_keeps_old_result_and_dependency_history(factory, research):
-    from finance_multiagent.services import plans, task_lifecycle
+    from finance_multiagent.runtime.planning import plans
+    from finance_multiagent.runtime.tasks import task_lifecycle
     from finance_multiagent.db.models import Plan
     from finance_multiagent.db.orchestration import Dependency
     with factory() as s:
@@ -359,7 +363,7 @@ def test_terminal_task_replacement_keeps_old_result_and_dependency_history(facto
 
 
 def test_cross_workspace_root_call_is_rejected_by_database(factory, research):
-    from finance_multiagent.services import root_execution as root
+    from finance_multiagent.runtime.roots import root_execution as root
     from finance_multiagent.db.execution import ToolInvocation
     from finance_multiagent.core.clock import now
     from sqlalchemy.exc import IntegrityError
@@ -374,7 +378,7 @@ def test_cross_workspace_root_call_is_rejected_by_database(factory, research):
 
 
 def test_revoked_initiator_cannot_be_claimed(factory, research):
-    from finance_multiagent.services import root_execution as root
+    from finance_multiagent.runtime.roots import root_execution as root
     from finance_multiagent.db.models import Plan, User
     from uuid import UUID
     with factory() as s:
@@ -387,9 +391,9 @@ def test_revoked_initiator_cannot_be_claimed(factory, research):
 
 
 def test_model_budget_settlement_keeps_root_identity_and_is_idempotent(factory, research, monkeypatch):
-    from finance_multiagent.services import root_execution as root
+    from finance_multiagent.runtime.roots import root_execution as root
     from finance_multiagent.governance import budget
-    from finance_multiagent.services.execution_context import ROOT_OWNER
+    from finance_multiagent.runtime.tasks.execution_context import ROOT_OWNER
     from finance_multiagent.db.models import Plan, CostLedger
     from finance_multiagent.db.execution import BudgetAccount
     from decimal import Decimal
@@ -417,7 +421,7 @@ def test_model_budget_settlement_keeps_root_identity_and_is_idempotent(factory, 
 def test_root_detail_and_direct_result_read_no_task_graph(factory, research):
     import json
     from finance_multiagent.knowledge import research as query
-    from finance_multiagent.services import root_execution as root
+    from finance_multiagent.runtime.roots import root_execution as root
     from finance_multiagent.api.planning import plan_view
     from finance_multiagent.governance.auth import actor_id
     from finance_multiagent.db.models import Plan
@@ -444,7 +448,7 @@ def test_outbox_survives_publish_failure_then_replays_durable_event(factory, res
     import json
     from redis.exceptions import ConnectionError
     from finance_multiagent.events import outbox
-    from finance_multiagent.services import root_execution as root
+    from finance_multiagent.runtime.roots import root_execution as root
     from finance_multiagent.db.models import Plan
     from finance_multiagent.core.infra import redis_client
     from finance_multiagent.core.clock import now
@@ -543,7 +547,7 @@ def test_authenticated_http_create_replay_pause_resume_cancel(factory, research)
 def test_unconfigured_budget_waits_instead_of_starting_unlimited_work(factory, research):
     from finance_multiagent.db.execution import BudgetAccount
     from finance_multiagent.db.models import Plan
-    from finance_multiagent.services import root_execution as root
+    from finance_multiagent.runtime.roots import root_execution as root
     with factory() as s:
         s.get(BudgetAccount, (research, 'tokens')).limit_amount = None
         s.commit()
@@ -556,7 +560,7 @@ def test_unconfigured_budget_waits_instead_of_starting_unlimited_work(factory, r
 def test_exhausted_budget_waits_before_claim_without_creating_attempt(factory, research):
     from finance_multiagent.db.execution import PlanRun, BudgetAccount
     from finance_multiagent.db.models import Plan
-    from finance_multiagent.services import root_execution as root
+    from finance_multiagent.runtime.roots import root_execution as root
     with factory() as s:
         if s.get(BudgetAccount, (research, 'recoveries')).limit_amount == 0:
             first = root.claim(s, research)
@@ -576,7 +580,7 @@ def test_process_crash_restores_postgres_checkpoint_without_replaying_completed_
     import sys
     from finance_multiagent.db.models import Plan
     from finance_multiagent.db.execution import PlanRun, ToolInvocation, RecoveryContext
-    from finance_multiagent.services import root_execution as root
+    from finance_multiagent.runtime.roots import root_execution as root
     command = [sys.executable, 'tests/integration/root_crash_worker.py', str(research)]
     crashed = subprocess.run([*command, 'crash'], capture_output=True, text=True, timeout=45)
     assert crashed.returncode == 73, crashed.stderr

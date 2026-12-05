@@ -5,7 +5,7 @@ from uuid import UUID
 import httpx
 
 from ..core.domain import DomainError
-from finance_multiagent.services.task_graph import require
+from ..runtime.tasks.task_graph import require
 
 
 class Vectors:

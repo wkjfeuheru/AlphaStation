@@ -7,7 +7,7 @@ from finance_multiagent.core.domain import DomainError
 
 
 def test_role_templates_are_loaded_without_skills_and_pinned(tmp_path, monkeypatch):
-    from finance_multiagent.services import subagent_roles as roles
+    from finance_multiagent.runtime.subagents import subagent_roles as roles
 
     directory = tmp_path / "roles"
     shutil.copytree(roles.ROLE_FILE.parent, directory)
@@ -28,7 +28,7 @@ def test_role_templates_are_loaded_without_skills_and_pinned(tmp_path, monkeypat
 
 @pytest.mark.parametrize("ref", ["../other.md", "reviewer.md", "missing.md"])
 def test_role_rejects_wrong_prompt_reference(tmp_path, monkeypatch, ref):
-    from finance_multiagent.services import subagent_roles as roles
+    from finance_multiagent.runtime.subagents import subagent_roles as roles
 
     directory = tmp_path / "roles"
     shutil.copytree(roles.ROLE_FILE.parent, directory)
@@ -42,7 +42,7 @@ def test_role_rejects_wrong_prompt_reference(tmp_path, monkeypatch, ref):
 
 
 def test_only_seven_static_roles_are_publishable():
-    from finance_multiagent.services.subagent_roles import catalog
+    from finance_multiagent.runtime.subagents.subagent_roles import catalog
     roles = catalog()
     assert set(roles) == {"data_researcher", "financial_analyst", "industry_analyst",
                          "valuation_analyst", "quantitative_analyst", "reviewer", "risk"}
@@ -52,7 +52,7 @@ def test_only_seven_static_roles_are_publishable():
 
 
 def test_explicit_empty_grant_never_expands_and_overreach_fails():
-    from finance_multiagent.services.subagent_roles import catalog, narrow
+    from finance_multiagent.runtime.subagents.subagent_roles import catalog, narrow
     role = catalog()["reviewer"]
     assert narrow(role, {"tools": [], "skills": []}) == {"tools": [], "skills": []}
     assert "review.check" not in narrow(role, {"deny": ["review.check"]})["tools"]
@@ -61,7 +61,7 @@ def test_explicit_empty_grant_never_expands_and_overreach_fails():
 
 
 def test_reviewer_returns_unverifiable_without_numeric_evidence():
-    from finance_multiagent.services.subagent_tools import compare_value
+    from finance_multiagent.runtime.subagents.subagent_tools import compare_value
     assert compare_value({"amount": "12.50"}, ["amount"], "12.5") == "matched"
     assert compare_value({"amount": "12.50"}, ["amount"], "12.6") == "mismatch"
     assert compare_value({"amount": 12.5}, ["amount"], "12.5") == "unverifiable"

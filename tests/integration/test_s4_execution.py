@@ -21,7 +21,8 @@ def services():
 
 
 def prepare(factory, planned, code, *, mode="ptc", tools=(), files=(), arguments=None, parameters=None, assumptions=()):
-    from finance_multiagent.services import branch_runtime, dynamic_plan, root_execution
+    from finance_multiagent.runtime.roots import branch_runtime, root_execution
+    from finance_multiagent.runtime.planning import dynamic_plan
     services()
     with factory() as s:
         p = root_execution.locked(s, planned)
@@ -46,7 +47,7 @@ def output(factory, owner):
 
 @pytest.fixture
 def quote(factory, planned, monkeypatch):
-    from finance_multiagent.services.task_runtime import REGISTRY
+    from finance_multiagent.runtime.tasks.task_runtime import REGISTRY
     tool = "fuyao::get_realtime_quote"
     monkeypatch.setenv("FMA_S4_READ_TOOLS", tool)
     ident = uuid4()
@@ -80,7 +81,9 @@ def test_ptc_executes_parallel_tools_and_replays_only_committed_results(factory,
     from finance_multiagent.db.execution import ToolInvocation
     from finance_multiagent.db.models import Artifact, ProvenanceRecord
     from finance_multiagent.core.ids import decode_id
-    from finance_multiagent.services import branch_runtime, sandbox_client, research_admission
+    from finance_multiagent.runtime.roots import branch_runtime
+    from finance_multiagent.services import sandbox_client
+    from finance_multiagent.routing import research_admission
     from finance_multiagent.services.artifact_content import read_artifact
     from finance_multiagent.db.models import Plan
 
@@ -117,7 +120,8 @@ export default async ({input, tools, output}) => {
 
 def test_terminal_cleanup_survives_broker_failure(factory, planned, monkeypatch):
     from finance_multiagent.core.domain import DomainError
-    from finance_multiagent.services import branch_runtime, sandbox_client
+    from finance_multiagent.runtime.roots import branch_runtime
+    from finance_multiagent.services import sandbox_client
     from finance_multiagent.workspace import storage_recovery
 
     _, [item] = prepare(factory, planned, "export default async () => ({summary:'完成'});")
@@ -140,7 +144,8 @@ def test_terminal_cleanup_survives_broker_failure(factory, planned, monkeypatch)
 def test_hybrid_stage_can_launch_a_separate_python_sandbox(factory, planned):
     from finance_multiagent.db.models import Plan
     from finance_multiagent.db.sandbox import SandboxExecution
-    from finance_multiagent.services import branch_runtime, planning_runtime
+    from finance_multiagent.runtime.roots import branch_runtime
+    from finance_multiagent.runtime.planning import planning_runtime
 
     python = """import json, pandas as pd
 from pathlib import Path
@@ -169,7 +174,8 @@ Path('/output/result.json').write_text(json.dumps({'summary':str(int(numbers.sum
 
 def test_export_recovery_reuses_captured_stage_after_new_task_run(factory, planned, monkeypatch):
     from finance_multiagent.db.sandbox import SandboxExecution
-    from finance_multiagent.services import branch_runtime, ptc_runtime
+    from finance_multiagent.runtime.roots import branch_runtime
+    from finance_multiagent.runtime.ptc import ptc_runtime
     from finance_multiagent.core.clock import now
 
     code = """import {writeFile} from 'node:fs/promises';
@@ -197,7 +203,9 @@ export default async ({output}) => {
 
 
 def test_docker_stops_busy_loop_and_records_timeout(factory, planned, monkeypatch):
-    from finance_multiagent.services import branch_runtime, ptc_runtime, sandbox_client
+    from finance_multiagent.runtime.roots import branch_runtime
+    from finance_multiagent.runtime.ptc import ptc_runtime
+    from finance_multiagent.services import sandbox_client
     from finance_multiagent.services.sandbox_contract import policy
 
     monkeypatch.setattr(ptc_runtime, "policy", lambda lang: policy(lang, remaining=4))
@@ -215,7 +223,9 @@ def test_cancelling_running_stage_stops_container_before_task_cancels(factory, p
     from time import monotonic, sleep
 
     from finance_multiagent.db.sandbox import SandboxExecution
-    from finance_multiagent.services import branch_runtime, dynamic_plan, sandbox_client
+    from finance_multiagent.runtime.roots import branch_runtime
+    from finance_multiagent.runtime.planning import dynamic_plan
+    from finance_multiagent.services import sandbox_client
 
     _, [item] = prepare(factory, planned, "export default async () => {while (true) {}}")
     with ThreadPoolExecutor(max_workers=1) as pool:
@@ -241,7 +251,8 @@ def test_cancelling_running_stage_stops_container_before_task_cancels(factory, p
 
 
 def test_direct_quantitative_role_executes_python_with_task_budget(factory, planned, monkeypatch):
-    from finance_multiagent.services import branch_runtime, root_execution, subagent_runtime, subagents
+    from finance_multiagent.runtime.roots import branch_runtime, root_execution
+    from finance_multiagent.runtime.subagents import subagent_runtime, subagents
     from finance_multiagent.agent.tool_invocations import tool_call_id
     services()
 
@@ -275,8 +286,8 @@ def test_direct_quantitative_role_executes_python_with_task_budget(factory, plan
 
 def test_unknown_external_call_prevents_stage_completion(factory, planned, quote, monkeypatch):
     from finance_multiagent.db.execution import ToolInvocation
-    from finance_multiagent.services import branch_runtime
-    from finance_multiagent.services.task_runtime import REGISTRY
+    from finance_multiagent.runtime.roots import branch_runtime
+    from finance_multiagent.runtime.tasks.task_runtime import REGISTRY
     from finance_multiagent.core.domain import DomainError
 
     def uncertain(*args):
@@ -298,7 +309,8 @@ def test_unknown_external_call_prevents_stage_completion(factory, planned, quote
 def test_capacity_queue_does_not_acquire_task_run_and_can_be_cancelled(factory, planned, monkeypatch):
     from finance_multiagent.db.models import Task
     from finance_multiagent.db.sandbox import SandboxExecution
-    from finance_multiagent.services import branch_runtime, dynamic_plan, root_execution
+    from finance_multiagent.runtime.roots import branch_runtime, root_execution
+    from finance_multiagent.runtime.planning import dynamic_plan
 
     services()
     monkeypatch.setenv("FMA_S4_GLOBAL_SLOTS", "1")
@@ -326,7 +338,7 @@ def test_capacity_queue_does_not_acquire_task_run_and_can_be_cancelled(factory, 
 
 
 def test_runner_only_sees_isolated_files_and_no_network(factory, planned):
-    from finance_multiagent.services import branch_runtime
+    from finance_multiagent.runtime.roots import branch_runtime
 
     code = r"""import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -352,7 +364,8 @@ export default async () => {
 
 
 def test_missing_required_file_leaves_result_pending_and_preserves_capture(factory, planned):
-    from finance_multiagent.services import branch_runtime, sandbox_client
+    from finance_multiagent.runtime.roots import branch_runtime
+    from finance_multiagent.services import sandbox_client
 
     _, [item] = prepare(factory, planned, "export default async () => ({summary:'部分完成'})", files=["required.csv"])
     try:
@@ -370,7 +383,8 @@ def test_restart_adopts_committed_provenance_before_issuing_new_requests(factory
     from finance_multiagent.db.execution import ToolInvocation
     from finance_multiagent.db.models import Plan, TaskRun
     from finance_multiagent.db.sandbox import SandboxExecution
-    from finance_multiagent.services import branch_runtime, ptc_runtime
+    from finance_multiagent.runtime.roots import branch_runtime
+    from finance_multiagent.runtime.ptc import ptc_runtime
     from finance_multiagent.core.clock import now
 
     tool, seen = quote
@@ -416,7 +430,7 @@ def test_restart_adopts_committed_provenance_before_issuing_new_requests(factory
 def test_program_parameters_are_executed_and_returned_by_calculation_api(factory, planned):
     from finance_multiagent.api.knowledge import calculation
     from finance_multiagent.db.models import Plan
-    from finance_multiagent.services import branch_runtime
+    from finance_multiagent.runtime.roots import branch_runtime
     from finance_multiagent.governance.auth import actor_id
     from uuid import UUID
 

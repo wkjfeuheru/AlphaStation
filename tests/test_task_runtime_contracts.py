@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 
 from finance_multiagent.services import modeling, report_workflow
-from finance_multiagent.services import task_runtime
+from finance_multiagent.runtime.tasks import task_runtime
 
 
 def test_valuation_observed_falls_back_when_analysis_not_mapping():
@@ -66,7 +66,7 @@ def test_denied_valuation_cannot_publish_derived_facts():
 
 
 def test_compute_grant_is_reflected_in_frozen_tool_surface():
-    from finance_multiagent.services.task_graph import digest
+    from finance_multiagent.runtime.tasks.task_graph import digest
 
     for profile, source in [("leader", "direct"), ("domain-research", "delegated"),
                             ("financial-analysis", "workflow")]:
@@ -81,7 +81,7 @@ def test_compute_grant_is_reflected_in_frozen_tool_surface():
 def test_workflow_focus_is_one_plan_level_research_question():
     import pytest
     from finance_multiagent.core.domain import DomainError
-    from finance_multiagent.services.plans import validate_inputs
+    from finance_multiagent.runtime.planning.plans import validate_inputs
 
     inputs = {"ticker": "DEMO", "as_of": "2026-11-29"}
     validate_inputs("workflow", {**inputs, "focus": "关注库存"})

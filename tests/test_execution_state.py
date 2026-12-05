@@ -4,8 +4,8 @@ from finance_multiagent.core.domain import DomainError
 
 
 def lifecycle():
-    assert importlib.util.find_spec('finance_multiagent.services.execution_state'), 'persistent execution state contract missing'
-    from finance_multiagent.services import execution_state
+    assert importlib.util.find_spec('finance_multiagent.runtime.tasks.execution_state'), 'persistent execution state contract missing'
+    from finance_multiagent.runtime.tasks import execution_state
     return execution_state
 
 

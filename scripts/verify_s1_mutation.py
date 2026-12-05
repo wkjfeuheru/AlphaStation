@@ -5,7 +5,7 @@ Only the in-process function is replaced; repository files remain untouched.
 import inspect
 import os
 import pytest
-from finance_multiagent.services import root_execution
+from finance_multiagent.runtime.roots import root_execution
 
 assert os.getenv('FMA_S1_TEST') == '1'
 original = root_execution.guard

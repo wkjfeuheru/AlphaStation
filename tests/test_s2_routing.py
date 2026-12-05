@@ -15,21 +15,21 @@ def features(dynamic=False, programmatic=False, missing=None):
     (False, True, "ptc"), (True, True, "hybrid"), (None, True, "planning"),
 ])
 def test_mode_matrix(dynamic, programmatic, expected):
-    from finance_multiagent.services.request_router import route
+    from finance_multiagent.routing.request_router import route
     decision = route("执行指定研究", classify=lambda _: features(dynamic, programmatic),
                      capabilities={"planning", "direct", "ptc", "hybrid"})
     assert (decision.selected_mode, decision.status) == (expected, "selected")
 
 
 def test_rule_path_still_checks_capabilities():
-    from finance_multiagent.services.request_router import route
+    from finance_multiagent.routing.request_router import route
     decision = route("查600519.SH最新股价", capabilities={"planning"},
                      classify=lambda _: pytest.fail("rule should resolve input"))
     assert decision.candidate == "direct" and decision.status == "waiting"
 
 
 def test_clarification_and_explicit_switch_are_distinct():
-    from finance_multiagent.services.request_router import route
+    from finance_multiagent.routing.request_router import route
     caps = {"planning", "direct"}
     need_symbol = route("分析公司财报", classify=lambda _: features(missing=["公司"]), capabilities=caps)
     wrong_mode = route("比较证据后决定下一步", requested_mode="direct",
@@ -39,7 +39,7 @@ def test_clarification_and_explicit_switch_are_distinct():
 
 
 def test_fallback_requires_equivalence_and_does_not_bypass_no_code():
-    from finance_multiagent.services.request_router import route
+    from finance_multiagent.routing.request_router import route
     decision = route("比较固定口径数据", classify=lambda _: features(False, True),
                      constraints={"no_code": True}, capabilities={"direct", "planning", "ptc"},
                      alternative=lambda *_: ("direct", "equivalent"))
@@ -50,7 +50,7 @@ def test_fallback_requires_equivalence_and_does_not_bypass_no_code():
 
 
 def test_format_repair_once_and_transport_failure_distinct():
-    from finance_multiagent.services.request_router import route
+    from finance_multiagent.routing.request_router import route
     calls = []
     def classify(payload):
         calls.append(payload)
@@ -63,7 +63,7 @@ def test_format_repair_once_and_transport_failure_distinct():
 
 
 def test_reference_resolution_gets_conversation_and_attachment_metadata():
-    from finance_multiagent.services.request_router import route
+    from finance_multiagent.routing.request_router import route
     def classifier(payload):
         assert payload['context'] == ['前文已指定 600519.SH']
         assert payload['attachments'] == [{'file_id':'file_example', 'name':'公开财报.pdf'}]
@@ -75,7 +75,7 @@ def test_reference_resolution_gets_conversation_and_attachment_metadata():
 
 
 def test_unavailable_sandbox_can_propose_scope_preserving_alternative_for_confirmation():
-    from finance_multiagent.services.request_router import route
+    from finance_multiagent.routing.request_router import route
     decision = route('跨表批量整理', classify=lambda _: features(False, True), capabilities={'planning'},
                      alternative=lambda *_: ('planning', 'requires_confirmation'))
     assert decision.status == 'confirm' and decision.candidate == 'planning' and decision.selected_mode is None

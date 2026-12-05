@@ -75,7 +75,8 @@ def verify_claim_guards(workspace, threads):
     from finance_multiagent.db.models import Turn
     from finance_multiagent.db.session import session_factory
     from finance_multiagent.core.ids import decode_id, new_uuid
-    from finance_multiagent.services import runner, turn_queue
+    from finance_multiagent.runtime import runner
+    from finance_multiagent.runtime.turns import turn_queue
     from finance_multiagent.core.clock import now
 
     with session_factory()() as db:
@@ -235,7 +236,7 @@ def verify(project, port, model_port):
         late_write = """from uuid import UUID
 from finance_multiagent.db.models import Turn
 from finance_multiagent.db.session import session_factory
-from finance_multiagent.services.runner import _succeed
+from finance_multiagent.runtime.runner import _succeed
 import sys
 with session_factory()() as s:
     row = s.get(Turn, UUID(sys.argv[1]))

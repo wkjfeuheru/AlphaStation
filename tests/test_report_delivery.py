@@ -111,7 +111,7 @@ def test_date_field_cannot_cite_currency_and_ratio_order_is_checked():
 
 
 def test_structured_verdict_is_not_an_artifact_port():
-    from finance_multiagent.services.task_runtime import is_artifact_reference
+    from finance_multiagent.runtime.tasks.task_runtime import is_artifact_reference
 
     ref = {"artifact_id": "art_a", "content_hash": "sha256:aaa", "version": 1}
     assert is_artifact_reference(ref)

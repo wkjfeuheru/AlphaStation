@@ -12,10 +12,11 @@ from finance_multiagent.db.session import session_factory
 from ..core.domain import DomainError
 from ..core.ids import encode_id, new_uuid
 from ..core.infra import bucket_name, object_store
-from finance_multiagent.services import result_delivery as delivery, result_render, root_execution as root
+from . import result_delivery as delivery, result_render
+from ..runtime.roots import root_execution as root
 from ..core.clock import now
 from finance_multiagent.services.result_quality import ResultBody
-from finance_multiagent.services.task_graph import require
+from ..runtime.tasks.task_graph import require
 
 LOG = logging.getLogger(__name__)
 LEASE = timedelta(seconds=180)

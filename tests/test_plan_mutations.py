@@ -8,12 +8,11 @@ import yaml
 
 from finance_multiagent.core.domain import DomainError
 from finance_multiagent.core.ids import encode_id
-from finance_multiagent.services import plans
+from finance_multiagent.runtime.planning import plans
+from finance_multiagent.services.skills import PACK_ROOT
 
 SNAPSHOT = yaml.safe_load(
-    (
-        Path(plans.__file__).resolve().parents[1] / "skills" / "report_comment" / "workflow.yaml"
-    ).read_text(encoding="utf-8")
+    (PACK_ROOT / "report_comment" / "workflow.yaml").read_text(encoding="utf-8")
 )
 
 

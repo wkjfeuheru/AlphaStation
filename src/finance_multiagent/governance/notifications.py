@@ -70,7 +70,7 @@ def preferences(session, user_id):
 
 
 def set_preferences(session, user_id, expected, enabled):
-    from ..services.task_graph import require
+    from ..runtime.tasks.task_graph import require
     lock_user(session, user_id)
     current = preferences(session, user_id)
     require(current["version"] == expected, "stale_version", "通知偏好已变化，请重新加载")

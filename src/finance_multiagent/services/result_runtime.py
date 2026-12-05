@@ -9,8 +9,8 @@ from finance_multiagent.db.planning import RouteDecision
 from ..core.domain import DomainError
 from ..core.ids import encode_id
 from finance_multiagent.services import result_delivery as delivery, result_quality as quality
-from finance_multiagent.services import root_execution as root
-from finance_multiagent.services.task_graph import require
+from ..runtime.roots import root_execution as root
+from ..runtime.tasks.task_graph import require
 
 RESULT_INSTRUCTIONS = (
     "结束前提交结构化结果。正文含数值、事实、计算或分析结论时逐项填写 claims，引用真实 ev_/prv_ "
@@ -80,18 +80,18 @@ def _blocked(session, owner, plan, process, result, record, checkpoint=None):
 
 
 def start_review(session, owner, plan, run, body, *, usage=None, checkpoint=None, outputs=None):
-    from .planning_runtime import park, observations
-    from . import subagents
-    from .plan_executor import write_artifact
-    from .root_runtime import spec
+    from ..runtime.planning.planning_runtime import park, observations
+    from ..runtime.subagents import subagents
+    from ..runtime.planning.plan_executor import write_artifact
+    from ..runtime.roots.root_runtime import spec
 
     config = plan.orchestration["delivery"]
     if config.get("required_kind") and body.kind != config["required_kind"]:
         body = body.model_copy(update={"kind": config["required_kind"]})
 
     if body.needs_review and plan.execution_mode not in {"planning", "hybrid"}:
-        from .planning_runtime import reroute
-        from .request_router import Features
+        from ..runtime.planning.planning_runtime import reroute
+        from ..routing.request_router import Features
         run.output_ports, run.checkpoint_id, run.usage_json = {"candidate": body.model_dump(mode="json")}, checkpoint, usage
         session.flush()
         reroute(session, owner, Features(intent="result_quality", scope={}, completion="复核已有研究结果",
@@ -152,8 +152,9 @@ def start_review(session, owner, plan, run, body, *, usage=None, checkpoint=None
 
 
 def after_review(session, owner, plan, *, checkpoint=None):
-    from .planning_runtime import observations, park, ready_to_finish
-    from . import branch_runtime, dynamic_plan
+    from ..runtime.planning.planning_runtime import observations, park, ready_to_finish
+    from ..runtime.roots import branch_runtime
+    from ..runtime.planning import dynamic_plan
     result, record, process = current(session, plan)
     if not result or process.status != "reviewing":
         return False

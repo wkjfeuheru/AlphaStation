@@ -11,10 +11,11 @@ from types import SimpleNamespace
 from zipfile import BadZipFile, ZipFile
 
 from sqlalchemy import case, select
-from . import plans, reports, skills
+from ..runtime.planning import plans
+from . import reports, skills
 from .artifact_content import read_artifact
 from ..core.clock import now
-from .task_graph import require
+from ..runtime.tasks.task_graph import require
 from ..db.approvals import Approval
 from ..db.models import Artifact, ProvenanceRecord, Task, TaskRun, User, Workspace
 from ..core.ids import LOCAL_USER_ID, decode_id, encode_id, new_uuid
@@ -266,7 +267,7 @@ def prepare_render(s, plan, ports):
     # format set per frozen input so retries return the very same bytes in all formats.
     from sqlalchemy import text
     from ..core.infra import object_store, bucket_name
-    from .task_graph import digest
+    from ..runtime.tasks.task_graph import digest
 
     metadata = report_metadata(s, plan, ports["submitted"])
     recipe = digest(
@@ -298,7 +299,7 @@ def prepare_render(s, plan, ports):
 
 
 def run_internal(s, plan, task, run, rendered):
-    from .plan_executor import write_artifact
+    from ..runtime.planning.plan_executor import write_artifact
 
     ports = run.resolved_inputs["ports"]
 

@@ -7,14 +7,15 @@ import pytest
 from sqlalchemy import select, text
 
 from finance_multiagent.db.models import Plan, Task, TaskRun
-from finance_multiagent.services import branch_runtime as branch, planning_runtime as planner, root_execution as root
+from finance_multiagent.runtime.roots import branch_runtime as branch, root_execution as root
+from finance_multiagent.runtime.planning import planning_runtime as planner
 
 pytestmark = pytest.mark.skipif(os.getenv("FMA_S1_TEST") != "1", reason="isolated database required")
 
 
 def test_planner_parallel_pipeline_observes_results_and_resumes(factory, planned, monkeypatch):
     from finance_multiagent.agent.tool_invocations import tool_call_id
-    from finance_multiagent.services.task_runtime import REGISTRY
+    from finance_multiagent.runtime.tasks.task_runtime import REGISTRY
 
     connector = "s2-fixture-" + uuid4().hex[:8]
     with factory() as s:
@@ -79,7 +80,7 @@ def test_planner_parallel_pipeline_observes_results_and_resumes(factory, planned
 
 
 def test_hybrid_stage_contract_uses_summary_and_preserves_global_mode(factory, planned):
-    from finance_multiagent.services import dynamic_plan as graph
+    from finance_multiagent.runtime.planning import dynamic_plan as graph
     with factory() as s:
         p = root.locked(s, planned)
         p.execution_mode = "hybrid"
@@ -99,7 +100,7 @@ def test_hybrid_stage_contract_uses_summary_and_preserves_global_mode(factory, p
 
 
 def test_unavailable_stage_is_persisted_as_waiting(factory, planned):
-    from finance_multiagent.services import dynamic_plan as graph
+    from finance_multiagent.runtime.planning import dynamic_plan as graph
     with factory() as s:
         p = root.locked(s, planned)
         p.execution_mode = 'hybrid'
@@ -115,7 +116,7 @@ def test_direct_to_planning_preserves_budget_identity_and_prior_results(factory,
     from finance_multiagent.db.execution import BudgetAccount, PlanRun
     from finance_multiagent.db.planning import RouteDecision
     from finance_multiagent.governance import execution_budget as budget
-    from finance_multiagent.services.request_router import Features
+    from finance_multiagent.routing.request_router import Features
 
     with factory() as s:
         plan = root.locked(s, planned)

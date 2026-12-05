@@ -10,9 +10,10 @@ from finance_multiagent.db.orchestration import Bundle, Skill, Workflow
 from finance_multiagent.db.session import session_factory
 from ..core.domain import DomainError
 from ..core.ids import decode_id, encode_id
-from finance_multiagent.services import plans, pure_calculation
+from ..runtime.planning import plans
+from ..services import pure_calculation
 from ..events.idempotency import find_receipt, save_receipt
-from finance_multiagent.services.task_graph import digest
+from ..runtime.tasks.task_graph import digest
 
 
 def discovery(selected=None):
@@ -62,8 +63,8 @@ def recovered_plans(session, turn, should_stop):
 def admit_turn(turn):
     from uuid import UUID
     from ..governance.auth import actor_id
-    from finance_multiagent.services.research_admission import admit
-    from finance_multiagent.services.turn_queue import guard_write
+    from ..routing.research_admission import admit
+    from ..runtime.turns.turn_queue import guard_write
     raw = turn.input_json or {}
     scope, path = encode_id('tu', turn.id), 'internal/research.admit'
     body = {'workspace_id': encode_id('ws', turn.workspace_id),
@@ -93,7 +94,7 @@ def revise_turn(session, turn, body, key):
     from finance_multiagent.db import delivery
     from ..governance.access import current_user
     from finance_multiagent.services.result_delivery import request_revision
-    from finance_multiagent.services.task_graph import require
+    from ..runtime.tasks.task_graph import require
     objective = body["objective"] or ""
     references = set(re.findall(r"\brv_[0-9a-fA-F]{32}\b", objective))
     revise = re.search(r"修订|修正|更新|修改|补充", objective)
@@ -184,7 +185,7 @@ def _plan_submitter(turn, should_stop, recovered, *, calculator=False):
             fingerprint = digest(args).removeprefix("sha256:")
             with session_factory()() as session:
                 if token is not None:
-                    from finance_multiagent.services.turn_queue import guard_write
+                    from ..runtime.turns.turn_queue import guard_write
 
                     guard_write(session, turn, token)
                 receipt = find_receipt(session, scope, path, key, fingerprint, durable=True)

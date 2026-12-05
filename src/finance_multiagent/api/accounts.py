@@ -15,7 +15,7 @@ from ..core.infra import redis_client
 from ..governance.access import current_user, parse_id
 from ..governance.auth import account_mode, csrf, hash_password, session_key, verify_password
 from ..core.clock import now
-from ..services.task_graph import require
+from ..runtime.tasks.task_graph import require
 
 router = APIRouter(prefix="/api/v1")
 DB = Depends(db_session)

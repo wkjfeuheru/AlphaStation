@@ -28,7 +28,7 @@ async def upload_file(request: Request, workspace_id: str = Form(), path: str | 
     def upload():
         from finance_multiagent.api.knowledge import _editable_plan
         from ..core.ids import encode_id
-        from finance_multiagent.services.task_graph import require
+        from ..runtime.tasks.task_graph import require
         plan = _editable_plan(session,plan_id)
         require(encode_id("ws",plan.workspace_id)==workspace_id,
                 "permission_denied","附件工作区与研究不匹配")

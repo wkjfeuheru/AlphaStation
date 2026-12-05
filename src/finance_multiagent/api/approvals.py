@@ -12,11 +12,11 @@ from ..db.approvals import Approval
 from ..db.models import Artifact, Task, TaskRun, User, Workspace
 from ..core.ids import LOCAL_USER_ID, encode_id
 from ..governance.auth import account_mode
-from ..services import plans
+from ..runtime.planning import plans
 from ..governance.access import current_user, parse_id
 from ..governance.audit import record
 from ..core.clock import now
-from ..services.task_graph import require
+from ..runtime.tasks.task_graph import require
 from ..services.report_workflow import bound_material, default_assignee, eligible_approver, report_metadata, verify_pair
 from ..services.reports import FINAL, QUALITATIVE_SCHEMA
 

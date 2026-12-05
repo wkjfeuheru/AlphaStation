@@ -4,7 +4,7 @@ from uuid import uuid4
 
 from sqlalchemy.dialects import postgresql
 
-from finance_multiagent.services import conversation
+from finance_multiagent.runtime.turns import conversation
 from finance_multiagent.core.paging import encode_cursor
 
 

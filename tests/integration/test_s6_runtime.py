@@ -16,7 +16,8 @@ from sqlalchemy import select
 from finance_multiagent.db import delivery as db
 from finance_multiagent.db.models import Plan
 from finance_multiagent.core.ids import encode_id
-from finance_multiagent.services import result_delivery, result_exports, result_quality, result_runtime, root_execution as root
+from finance_multiagent.services import result_delivery, result_exports, result_quality, result_runtime
+from finance_multiagent.runtime.roots import root_execution as root
 from finance_multiagent.core.clock import now
 from finance_multiagent.services.result_quality import ResultBody
 
@@ -131,7 +132,8 @@ def test_required_pdf_failure_is_explicit_and_retry_does_not_rerun_research(fact
 
 def test_research_report_dispatches_both_roles_checks_receipts_and_versions(factory, planned, monkeypatch):
     from finance_multiagent.db.models import Task
-    from finance_multiagent.services import branch_runtime, planning_runtime
+    from finance_multiagent.runtime.roots import branch_runtime
+    from finance_multiagent.runtime.planning import planning_runtime
 
     body = ResultBody(summary="行业判断", kind="analysis")
     result_id, delivery_id = close(factory, planned, body)
@@ -147,7 +149,8 @@ def test_research_report_dispatches_both_roles_checks_receipts_and_versions(fact
         session.commit()
 
     from finance_multiagent.agent.tool_invocations import tool_call_id
-    from finance_multiagent.services import subagent_runtime, task_runtime
+    from finance_multiagent.runtime.subagents import subagent_runtime
+    from finance_multiagent.runtime.tasks import task_runtime
     seen = []
     def model(**kwargs):
         assert kwargs["output_schema"] is subagent_runtime.ReviewSummary
@@ -303,8 +306,8 @@ def test_data_exports_bind_evidence_and_block_after_revocation(factory, planned)
 @pytest.mark.parametrize("mode", ["direct", "planning", "ptc", "hybrid"])
 @pytest.mark.parametrize("requires_data", [True, False])
 def test_all_modes_keep_admitted_fact_obligation_after_reroute(factory, planned, mode, requires_data):
-    from finance_multiagent.services.research_admission import record_decision
-    from finance_multiagent.services.request_router import Decision
+    from finance_multiagent.routing.research_admission import record_decision
+    from finance_multiagent.routing.request_router import Decision
 
     with factory() as session:
         plan = root.locked(session, planned)
@@ -322,7 +325,7 @@ def test_all_modes_keep_admitted_fact_obligation_after_reroute(factory, planned,
 
 
 def test_admitted_delivery_intent_requires_owner_before_completion(factory, planned):
-    from finance_multiagent.services import research_admission
+    from finance_multiagent.routing import research_admission
     from finance_multiagent.governance.auth import actor_id
 
     for objective, hint in [

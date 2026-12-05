@@ -3,7 +3,7 @@
 from datetime import date, datetime, timezone
 from zoneinfo import ZoneInfo
 from decimal import Decimal
-from finance_multiagent.services.task_graph import require
+from ..runtime.tasks.task_graph import require
 
 # fuyao uses these documented field units for its A-share price snapshot.
 SNAPSHOT_UNITS = {

@@ -8,9 +8,9 @@ from ..core.domain import DomainError
 from finance_multiagent.events.store import lock_thread
 from ..core.ids import encode_id
 from finance_multiagent.automation import automations
-from finance_multiagent.services import turn_queue
+from ..runtime.turns import turn_queue
 from .automation_rules import list_sources
-from finance_multiagent.services.task_graph import digest
+from ..runtime.tasks.task_graph import digest
 
 FIELDS = {
     "name": {"type": "string"},

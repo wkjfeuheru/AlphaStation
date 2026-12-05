@@ -3,7 +3,7 @@ from unittest.mock import Mock
 from uuid import uuid4
 
 from finance_multiagent.db.orchestration import Bundle, Skill
-from finance_multiagent.services.runner import skill_cards
+from finance_multiagent.runtime.runner import skill_cards
 
 
 def test_skill_registry_has_no_version_column():

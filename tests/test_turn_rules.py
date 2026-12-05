@@ -1,7 +1,7 @@
 import pytest
 
 from finance_multiagent.core.domain import DomainError
-from finance_multiagent.services.turn_rules import (
+from finance_multiagent.runtime.turns.turn_rules import (
     bind_attachments,
     idempotency_identity,
     request_fingerprint,

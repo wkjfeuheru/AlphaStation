@@ -15,13 +15,14 @@ from finance_multiagent.db.orchestration import Bundle, PlanEvent, Skill
 from finance_multiagent.db.session import session_factory
 from ..core.domain import DomainError
 from ..core.ids import encode_id, new_uuid
-from finance_multiagent.services import plans, skills
+from ..runtime.planning import plans
+from ..services import skills
 from finance_multiagent.services.artifact_content import read_artifact
 from ..governance.access import current_user, owned_workspace, parse_id
 from ..governance.audit import record
 from ..core.clock import now
 from ..core.paging import decode_cursor, encode_cursor
-from finance_multiagent.services.task_graph import digest, require
+from ..runtime.tasks.task_graph import digest, require
 from ..workspace.workspaces import _limit
 
 router = APIRouter(prefix="/api/v1")
@@ -38,7 +39,7 @@ def owned(session, plan_id, lock=False):
 
 @router.get("/agent-roles")
 def agent_roles(s: Session = DB):
-    from finance_multiagent.services.subagent_roles import catalog
+    from ..runtime.subagents.subagent_roles import catalog
 
     current_user(s)
     return {"items": [
@@ -50,7 +51,7 @@ def agent_roles(s: Session = DB):
 
 @router.get("/plans/{plan_id}/instances")
 def plan_instances(plan_id: str, s: Session = DB):
-    from finance_multiagent.services.subagents import instances
+    from ..runtime.subagents.subagents import instances
 
     return {"items": instances(s, owned(s, plan_id).id)}
 
@@ -58,7 +59,7 @@ def plan_instances(plan_id: str, s: Session = DB):
 @router.get("/instances/{instance_id}")
 def instance_detail(instance_id: str, s: Session = DB):
     from finance_multiagent.db.subagents import SubagentDispatch, SubagentInstance
-    from finance_multiagent.services.subagents import detail
+    from ..runtime.subagents.subagents import detail
 
     ident = parse_id("ins", instance_id)
     instance = s.get(SubagentInstance, ident)
@@ -312,7 +313,7 @@ def create(
             owned(s, old.response_json['id'])
             return old.response_json
     if 'objective' in body:
-        from finance_multiagent.services.research_admission import admit
+        from ..routing.research_admission import admit
         p = admit(s, body)
     else:
         require(body.get('source') == 'direct', 'execution_mode_invalid', '新研究请提交 objective 与可选 requested_mode')
@@ -402,7 +403,7 @@ def plan_tasks(plan_id: str, s: Session = DB):
 @router.get('/plans/{plan_id}/supplements')
 def list_supplements(plan_id: str, s: Session = DB):
     from finance_multiagent.db.planning import PlanChange, Supplement
-    from finance_multiagent.services.research_controls import supplement_view
+    from ..runtime.roots.research_controls import supplement_view
     p = owned(s, plan_id)
     rows=list(s.scalars(select(Supplement).where(Supplement.plan_id==p.id).order_by(Supplement.created_at.desc()).limit(100)))
     versions={row.applied_plan_version for row in rows if row.applied_plan_version is not None}
@@ -426,7 +427,7 @@ def mutation_receipt(s, path, key, body, version):
 @router.post('/plans/{plan_id}/supplements', status_code=202)
 def supplement(plan_id: str, body: dict, request: Request, s: Session = DB,
                key: str | None = Header(None, alias='Idempotency-Key')):
-    from ..services import research_controls as control
+    from ..runtime.roots import research_controls as control
     from ..events import idempotency
     path = request.url.path
     actor, signature, receipt = mutation_receipt(s, path, key, body, None)
@@ -444,7 +445,7 @@ def supplement(plan_id: str, body: dict, request: Request, s: Session = DB,
 def route_confirmation(plan_id: str, body: dict, request: Request, s: Session = DB,
                        key: str | None = Header(None, alias='Idempotency-Key'),
                        expected: str | None = Header(None, alias='If-Match')):
-    from ..services import research_controls as control
+    from ..runtime.roots import research_controls as control
     from ..events import idempotency
     path = request.url.path
     actor, signature, receipt = mutation_receipt(s, path, key, body, expected)
@@ -465,7 +466,8 @@ def cancel_task(task_id: str, body: dict, request: Request, s: Session = DB,
                 key: str | None = Header(None, alias='Idempotency-Key'),
                 expected: str | None = Header(None, alias='If-Match')):
     from finance_multiagent.events import idempotency
-    from finance_multiagent.services import dynamic_plan, research_controls as control
+    from ..runtime.planning import dynamic_plan
+    from ..runtime.roots import research_controls as control
     path = request.url.path
     actor, signature, receipt = mutation_receipt(s, path, key, body, expected)
     ident = parse_id('tk', task_id)
@@ -574,7 +576,7 @@ def pause(plan_id: str, request: Request, s: Session = DB):
     )
     p.pause_requested = True
     if p.runtime_version == 2:
-        from finance_multiagent.services.root_execution import transition
+        from ..runtime.roots.root_execution import transition
         if p.execution_status == 'PENDING':
             transition(s, p, 'WAITING', reason='paused')
         plans.event(s, p, 'plan.pause_requested')
@@ -592,7 +594,7 @@ def pause(plan_id: str, request: Request, s: Session = DB):
 @router.post("/plans/{plan_id}/initial-budget", status_code=202)
 def complete_initial_budget(plan_id: str, request: Request, s: Session = DB,
                             expected: str | None = Header(None, alias="If-Match")):
-    from finance_multiagent.services import research_controls
+    from ..runtime.roots import research_controls
     p = owned(s, plan_id, True)
     research_controls.complete_initial_budget(s, p, current_user(s), expected)
     audit(s, p, "initial_budget.completed", request)
@@ -606,7 +608,7 @@ def resume(plan_id: str, request: Request, s: Session = DB):
     if p.runtime_version == 2:
         require(p.execution_status == 'WAITING' and p.pause_requested,
                 'plan_not_paused', '研究没有可恢复的用户暂停')
-        from finance_multiagent.services.root_execution import resume as resume_root
+        from ..runtime.roots.root_execution import resume as resume_root
         p.pause_requested = False
         resume_root(s, p.id)
         audit(s, p, 'resume', request)

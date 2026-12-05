@@ -17,7 +17,10 @@ from finance_multiagent.core.ids import decode_id, encode_id
 from finance_multiagent.core.infra import bucket_name, object_store
 from finance_multiagent.provenance import evidence
 from finance_multiagent.knowledge import knowledge_cleanup
-from finance_multiagent.services import branch_runtime, planning_runtime, root_execution, sandbox_store, subagents
+from finance_multiagent.runtime.roots import branch_runtime, root_execution
+from finance_multiagent.runtime.planning import planning_runtime
+from finance_multiagent.services import sandbox_store
+from finance_multiagent.runtime.subagents import subagents
 from finance_multiagent.core.clock import now
 
 pytestmark = pytest.mark.skipif(os.getenv("FMA_S5_TEST") != "1", reason="isolated rights and storage tests")
@@ -155,7 +158,7 @@ def test_derived_rights_and_historical_views(factory, planned, source):
         child, = branch_runtime.claim(s,planned,capacity=1)
         task, run = s.get(Task,child["task_id"]), s.get(TaskRun,child["run_id"])
         material = encode_id("ev",ev.id)
-        from finance_multiagent.services.plan_executor import write_artifact
+        from finance_multiagent.runtime.planning.plan_executor import write_artifact
         memo = write_artifact(s,plan,task,run,"subagent/qualitative","fixture-detail",kind="analysis")
         s.flush()
         artifacts = [s.get(Artifact,decode_id("art",memo["artifact_id"]))]
@@ -201,7 +204,7 @@ def test_restored_model_checkpoint_rechecks_rights_before_reusing_answer(factory
     from langchain_core.language_models.fake_chat_models import FakeListChatModel
     from langgraph.checkpoint.memory import InMemorySaver
     from finance_multiagent.agent.runtime import run_agent
-    from finance_multiagent.services.execution_context import ROOT_OWNER
+    from finance_multiagent.runtime.tasks.execution_context import ROOT_OWNER
 
     grant, call, _ = source
     with factory.begin() as s:

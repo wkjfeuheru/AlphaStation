@@ -7,8 +7,8 @@ from finance_multiagent.api.deps import db_session, request_id
 from finance_multiagent.api.present import page
 from finance_multiagent.api.stream import event_stream
 from ..core.domain import DomainError
-from finance_multiagent.services import conversation
-from finance_multiagent.services.threads import _thread
+from ..runtime.turns import conversation
+from ..runtime.turns.threads import _thread
 from ..governance.access import current_user
 from finance_multiagent.db.models import Plan, TurnEvent
 from finance_multiagent.db.orchestration import PlanEvent
@@ -21,7 +21,7 @@ router = APIRouter(prefix="/api/v1")
 @router.post("/threads", status_code=201)
 def create_thread(payload: dict, request: Request, session: Session = Depends(db_session),
                   idempotency_key: str | None = Header(default=None, alias="Idempotency-Key")):
-    from finance_multiagent.services import threads as thread_service
+    from ..runtime.turns import threads as thread_service
     body, replay = thread_service.create_thread(session, payload, request_id(request), idempotency_key)
     headers = {"Location": f"/api/v1/threads/{body['id']}"}
     if replay:
@@ -31,14 +31,14 @@ def create_thread(payload: dict, request: Request, session: Session = Depends(db
 
 @router.get("/threads/{thread_id}")
 def get_thread(thread_id: str, session: Session = Depends(db_session)):
-    from finance_multiagent.services import threads as thread_service
+    from ..runtime.turns import threads as thread_service
     return thread_service.get_thread(session, thread_id)
 
 
 @router.patch("/threads/{thread_id}")
 def patch_thread(thread_id: str, payload: dict, request: Request, session: Session = Depends(db_session),
                  if_match: str | None = Header(default=None, alias="If-Match")):
-    from finance_multiagent.services import threads as thread_service
+    from ..runtime.turns import threads as thread_service
     return thread_service.patch_thread(session, thread_id, payload, if_match, request_id(request))
 
 

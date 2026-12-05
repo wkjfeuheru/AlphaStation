@@ -18,9 +18,10 @@ from finance_multiagent.db.session import session_factory
 from finance_multiagent.events.store import append_event, lock_thread, publish_thread
 from finance_multiagent.core.ids import decode_id, encode_id, new_uuid
 from finance_multiagent.knowledge import research
-from finance_multiagent.services import plans, runner
+from finance_multiagent.runtime.planning import plans
+from finance_multiagent.runtime import runner
 from finance_multiagent.core.clock import now
-from finance_multiagent.services.plan_executor import claim
+from finance_multiagent.runtime.planning.plan_executor import claim
 
 
 API = "http://api:8000/api/v1"

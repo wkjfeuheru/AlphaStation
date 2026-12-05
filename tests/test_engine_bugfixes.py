@@ -12,7 +12,7 @@ from finance_multiagent.core.domain import DomainError
 
 
 def test_plan_input_name_requires_a_string():
-    from finance_multiagent.services.task_graph import validate_graph
+    from finance_multiagent.runtime.tasks.task_graph import validate_graph
 
     task = {"task_key": "research", "input_bindings": {"ticker": {"kind": "plan_input", "name": 1}}}
     with pytest.raises(DomainError, match="无效的计划输入绑定"):
@@ -20,7 +20,7 @@ def test_plan_input_name_requires_a_string():
 
 
 def test_old_non_string_plan_input_is_a_binding_error():
-    from finance_multiagent.services.plan_executor import inputs_for
+    from finance_multiagent.runtime.planning.plan_executor import inputs_for
 
     task = SimpleNamespace(input_bindings={"ticker": {"kind": "plan_input", "name": 1}})
     with pytest.raises(DomainError, match="无效的计划输入绑定"):
@@ -28,7 +28,7 @@ def test_old_non_string_plan_input_is_a_binding_error():
 
 
 def test_scheduler_processes_candidates_in_independent_transactions(monkeypatch):
-    from finance_multiagent.services import plan_executor as engine
+    from finance_multiagent.runtime.planning import plan_executor as engine
 
     bad, good = uuid4(), uuid4()
     scan, first, second = Mock(), Mock(), Mock()
@@ -68,7 +68,7 @@ class MockContext:
 
 
 def test_terminal_transition_locks_thread_before_turn_and_reloads_status(monkeypatch):
-    from finance_multiagent.services import runner
+    from finance_multiagent.runtime import runner
 
     thread_id, turn_id = uuid4(), uuid4()
     seen = []
@@ -126,7 +126,7 @@ def test_sse_replays_all_batches_before_reading_live_messages(monkeypatch):
 def test_create_thread_replays_first_response_with_same_key(monkeypatch):
     from finance_multiagent.api.deps import db_session
     from finance_multiagent.main import app
-    from finance_multiagent.services import threads
+    from finance_multiagent.runtime.turns import threads
 
     session = Mock()
     user = SimpleNamespace(id=uuid4())
@@ -246,7 +246,7 @@ def test_task_graph_steps_allow_more_than_three_model_tool_cycles():
 
 
 def test_schedule_tick_limits_running_plans_to_three(monkeypatch):
-    from finance_multiagent.services import plan_executor as engine
+    from finance_multiagent.runtime.planning import plan_executor as engine
 
     plan_id = uuid4()
     plan = SimpleNamespace(id=plan_id, status="planned")
@@ -268,7 +268,7 @@ def test_schedule_tick_limits_running_plans_to_three(monkeypatch):
 
 
 def test_slot_available_ignores_internal_and_enforces_limits():
-    from finance_multiagent.services.plan_executor import slot_available
+    from finance_multiagent.runtime.planning.plan_executor import slot_available
 
     agent = SimpleNamespace(kind="agent", profile="leader")
     internal = SimpleNamespace(kind="gate", profile=None)
@@ -283,7 +283,7 @@ def test_slot_available_ignores_internal_and_enforces_limits():
                                    DomainError("output_contract_violation", "bad verdict"),
                                    DomainError("internal_error", "runtime")])
 def test_review_runtime_errors_retry_then_wait_for_attention(monkeypatch, error):
-    from finance_multiagent.services import plan_executor as engine
+    from finance_multiagent.runtime.planning import plan_executor as engine
 
     plan = SimpleNamespace(source="workflow", template_name="report_comment",
                            activated_optional_task_keys=["review"])
@@ -299,7 +299,7 @@ def test_review_runtime_errors_retry_then_wait_for_attention(monkeypatch, error)
 
 
 def test_review_resource_error_stays_failed(monkeypatch):
-    from finance_multiagent.services import plan_executor as engine
+    from finance_multiagent.runtime.planning import plan_executor as engine
 
     plan = SimpleNamespace(source="workflow", template_name="report_comment",
                            activated_optional_task_keys=["review"])
@@ -316,7 +316,7 @@ def test_review_resource_error_stays_failed(monkeypatch):
 
 
 def test_tool_event_locks_thread_before_append(monkeypatch):
-    from finance_multiagent.services import runner
+    from finance_multiagent.runtime import runner
 
     order = []
     session, turn = Mock(), SimpleNamespace(id=uuid4(), thread_id=uuid4(), workspace_id=uuid4())

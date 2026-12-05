@@ -12,7 +12,7 @@ def test_stage4_routes():
 
 
 def test_graph_rejects_cycle_and_non_dependency_output():
-    from finance_multiagent.services.task_graph import validate_graph
+    from finance_multiagent.runtime.tasks.task_graph import validate_graph
 
     base = {"kind": "agent", "profile": "leader", "outputs_spec": {"summary": "text"}}
     a, b = dict(base, task_key="a"), dict(base, task_key="b", deps=["a"])
@@ -33,7 +33,7 @@ def test_graph_rejects_cycle_and_non_dependency_output():
 
 
 def test_missing_capabilities_checked_after_deny_and_profile():
-    from finance_multiagent.services.task_graph import effective_tools
+    from finance_multiagent.runtime.tasks.task_graph import effective_tools
     from finance_multiagent.data.surface import classify_tool
 
     tools = [classify_tool("fuyao", "get_income"), classify_tool("financekb", "search_research")]
@@ -47,7 +47,7 @@ def test_attempt_can_only_finish_while_current_and_leased():
     from datetime import timedelta
     from types import SimpleNamespace as Row
     from finance_multiagent.core.clock import now
-    from finance_multiagent.services.plan_executor import active
+    from finance_multiagent.runtime.planning.plan_executor import active
 
     plan, task = Row(status="running"), Row(status="RUNNING", current_task_run_id="new")
     run = Row(id="new", status="running", lease_expires_at=now() + timedelta(seconds=30))
@@ -62,7 +62,7 @@ def test_attempt_can_only_finish_while_current_and_leased():
 
 def test_input_identity_binds_graph_version_ports_and_skill():
     from types import SimpleNamespace as Row
-    from finance_multiagent.services.plan_executor import input_identity
+    from finance_multiagent.runtime.planning.plan_executor import input_identity
 
     plan = Row(id="p", plan_version=1, inputs={}, template_snapshot_hash=None)
     task = Row(task_key="extract", skill_binding=None, tool_grant={})

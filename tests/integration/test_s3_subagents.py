@@ -11,7 +11,8 @@ pytestmark = pytest.mark.skipif(os.getenv("FMA_S1_TEST") != "1", reason="isolate
 
 
 def seed(factory, planned):
-    from finance_multiagent.services import dynamic_plan as graph, root_execution as root
+    from finance_multiagent.runtime.planning import dynamic_plan as graph
+    from finance_multiagent.runtime.roots import root_execution as root
     with factory() as s:
         owner = root.claim(s, planned)
         graph.write_todos(s, owner, {"request_id":"draft","base_version":1,"reason":"两家公司",
@@ -23,7 +24,8 @@ def seed(factory, planned):
 
 
 def test_dispatch_registration_and_parallel_instance_isolation(factory, planned, monkeypatch):
-    from finance_multiagent.services import branch_runtime as branch, subagents, subagent_runtime
+    from finance_multiagent.runtime.roots import branch_runtime as branch
+    from finance_multiagent.runtime.subagents import subagents, subagent_runtime
     owner = seed(factory, planned)
     with factory() as s:
         assert branch.claim(s, planned, capacity=2) == []
@@ -43,7 +45,7 @@ def test_dispatch_registration_and_parallel_instance_isolation(factory, planned,
     finish = Event()
 
     def model(**kwargs):
-        from finance_multiagent.services.subagent_roles import active
+        from finance_multiagent.runtime.subagents.subagent_roles import active
         assert kwargs["prompt"].startswith(active("financial_analyst").instructions)
         frozen = json.loads(kwargs["user_text"])["inputs"]
         observed[frozen["company"]] = kwargs["checkpoint_thread"]
@@ -53,7 +55,7 @@ def test_dispatch_registration_and_parallel_instance_isolation(factory, planned,
         return json.dumps({"summary": frozen["company"] + " 已分析"}), {}, None
 
     monkeypatch.setattr(subagent_runtime, "run_agent", model)
-    from finance_multiagent.services import dynamic_plan
+    from finance_multiagent.runtime.planning import dynamic_plan
     with ThreadPoolExecutor(max_workers=2) as pool:
         futures = [pool.submit(branch.dispatch, item) for item in work]
         try:
@@ -77,8 +79,8 @@ def test_dispatch_registration_and_parallel_instance_isolation(factory, planned,
 
 def test_dispatch_rejects_nested_unknown_role_and_instruction_override(factory, planned):
     from finance_multiagent.core.domain import DomainError
-    from finance_multiagent.services import subagents
-    from finance_multiagent.services.execution_context import TASK_OWNER
+    from finance_multiagent.runtime.subagents import subagents
+    from finance_multiagent.runtime.tasks.execution_context import TASK_OWNER
     owner = seed(factory, planned)
     data = {"task_key":"alpha","role_id":"financial_analyst","base_version":2}
     with factory() as s:
@@ -96,7 +98,8 @@ def test_dispatch_rejects_nested_unknown_role_and_instruction_override(factory, 
 
 def test_wait_restores_same_task_in_a_new_instance(factory, planned, monkeypatch):
     from finance_multiagent.db.models import Plan, TaskRun
-    from finance_multiagent.services import branch_runtime as branch, subagents, subagent_runtime
+    from finance_multiagent.runtime.roots import branch_runtime as branch
+    from finance_multiagent.runtime.subagents import subagents, subagent_runtime
     from finance_multiagent.core.clock import now
 
     owner = seed(factory, planned)
@@ -138,9 +141,11 @@ def test_main_agent_dispatch_and_resume_through_runtime(factory, planned, monkey
     from finance_multiagent.agent.tool_invocations import tool_call_id
     from finance_multiagent.db.execution import BudgetAccount
     from finance_multiagent.db.models import CostLedger, Plan
-    from finance_multiagent.services import branch_runtime as branch, planning_runtime as planning
+    from finance_multiagent.runtime.roots import branch_runtime as branch
+    from finance_multiagent.runtime.planning import planning_runtime as planning
     from finance_multiagent.governance import budget
-    from finance_multiagent.services import root_execution as root, subagent_runtime
+    from finance_multiagent.runtime.roots import root_execution as root
+    from finance_multiagent.runtime.subagents import subagent_runtime
 
     def planner(**kwargs):
         tools = {t.name: t for t in kwargs["tools"]}
@@ -199,7 +204,9 @@ def test_skill_loaded_from_object_store_and_revoked_before_resume(factory, plann
     from sqlalchemy import select
     from finance_multiagent.db.models import Plan, TaskRun
     from finance_multiagent.db.orchestration import Skill
-    from finance_multiagent.services import branch_runtime as branch, skills, subagent_tools, subagents
+    from finance_multiagent.runtime.roots import branch_runtime as branch
+    from finance_multiagent.services import skills
+    from finance_multiagent.runtime.subagents import subagent_tools, subagents
     from finance_multiagent.core.clock import now
 
     owner = seed(factory, planned)
@@ -243,7 +250,8 @@ def test_skill_loaded_from_object_store_and_revoked_before_resume(factory, plann
 
 def test_role_methods_are_readable_from_published_bundles(factory, planned):
     from finance_multiagent.db.models import Plan
-    from finance_multiagent.services import skills, subagent_roles, subagent_tools
+    from finance_multiagent.services import skills
+    from finance_multiagent.runtime.subagents import subagent_roles, subagent_tools
 
     with factory() as session:
         skills.publish(session)
@@ -291,7 +299,7 @@ def test_instance_api_checks_workspace_and_hides_internal_fields(factory, planne
     from finance_multiagent.db.models import Plan, User
     from finance_multiagent.core.ids import encode_id
     from finance_multiagent.main import app
-    from finance_multiagent.services import subagents
+    from finance_multiagent.runtime.subagents import subagents
     from finance_multiagent.governance.auth import hash_password
 
     owner = seed(factory, planned)
@@ -336,7 +344,9 @@ def test_gateway_rechecks_tool_grant_and_reviewer_cannot_forge_outcome(factory, 
     from finance_multiagent.agent.tool_invocations import tool_call_id
     from finance_multiagent.db.execution import ToolInvocation
     from finance_multiagent.db.models import ProvenanceRecord
-    from finance_multiagent.services import branch_runtime as branch, subagent_runtime, subagents, task_runtime
+    from finance_multiagent.runtime.roots import branch_runtime as branch
+    from finance_multiagent.runtime.subagents import subagent_runtime, subagents
+    from finance_multiagent.runtime.tasks import task_runtime
 
     owner = seed(factory, planned)
     fixture = uuid4()

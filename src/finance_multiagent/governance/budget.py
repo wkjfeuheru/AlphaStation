@@ -48,11 +48,11 @@ class ModelBudget:
         self.agent = agent
         self.turn_id = turn_id
         self.plan_id = plan_id
-        from ..services.execution_context import owner_columns
+        from ..runtime.tasks.execution_context import owner_columns
         owner = owner_columns(plan_id, task_run_id)
         self.task_run_id = owner['task_run_id']
         self.plan_run_id = owner['plan_run_id']
-        from ..services.execution_context import ROOT_OWNER, TASK_OWNER
+        from ..runtime.tasks.execution_context import ROOT_OWNER, TASK_OWNER
         self.root_identity = ROOT_OWNER.get() if self.plan_run_id else None
         self.task_identity = TASK_OWNER.get() if self.task_run_id else None
         self.closure = closure
@@ -94,10 +94,10 @@ class ModelBudget:
             if self.plan_run_id or self.task_identity:
                 from . import execution_budget as execution
                 if self.task_identity:
-                    from ..services.subagent_tools import task_scope
+                    from ..runtime.subagents.subagent_tools import task_scope
                     plan, _, _, _, _, _ = task_scope(session, self.task_identity)
                 else:
-                    from ..services.root_execution import guard
+                    from ..runtime.roots.root_execution import guard
                     plan, _ = guard(session, self.root_identity)
                 execution.check_time(session, plan)
                 execution.hold(session, self.plan_id, 'tokens', str(call_id), prompt_tokens + max_output_tokens, closure=self.closure)

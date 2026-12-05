@@ -7,7 +7,7 @@ from langchain_core.messages import AIMessage
 from langchain_core.language_models.fake_chat_models import FakeMessagesListChatModel
 from langgraph.checkpoint.memory import InMemorySaver
 
-from finance_multiagent.services import runner
+from finance_multiagent.runtime import runner
 from finance_multiagent.core.clock import now
 from finance_multiagent.agent.runtime import run_agent
 
@@ -52,7 +52,7 @@ def test_before_model_includes_pending_steer_in_checkpoint():
 
 
 def test_stale_tokens_are_never_published(monkeypatch):
-    from finance_multiagent.services import turn_queue
+    from finance_multiagent.runtime.turns import turn_queue
     from contextlib import nullcontext
     import pytest
 
@@ -75,7 +75,7 @@ def test_reclaimed_turn_reuses_committed_plan_with_new_model_call_id(monkeypatch
     import json
     from contextlib import nullcontext
     from finance_multiagent.knowledge import research
-    from finance_multiagent.services.task_graph import digest
+    from finance_multiagent.runtime.tasks.task_graph import digest
 
     turn = SimpleNamespace(id=uuid4(), thread_id=uuid4(), workspace_id=uuid4(), skill_binding=None)
     args = {"execution_mode":"delegated", "mode_rationale":"research", "question":"sales"}

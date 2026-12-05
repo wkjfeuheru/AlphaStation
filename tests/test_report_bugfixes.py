@@ -10,7 +10,8 @@ import pytest
 from finance_multiagent.api import approvals as approval_api
 from finance_multiagent.api.planning import report_fields
 from finance_multiagent.core.domain import DomainError
-from finance_multiagent.services import plan_executor, plans, report_workflow, reports
+from finance_multiagent.runtime.planning import plan_executor, plans
+from finance_multiagent.services import report_workflow, reports
 
 
 @pytest.fixture

@@ -13,7 +13,7 @@ from .automation_schedule import ticks
 from ..core.clock import now
 from ..events.outbox import enqueue
 from finance_multiagent.services.release_control import admits_new, permit_work, require_admission
-from finance_multiagent.services.task_graph import digest, require
+from ..runtime.tasks.task_graph import digest, require
 
 STREAM = "job:automation"
 LEASE = timedelta(seconds=60)

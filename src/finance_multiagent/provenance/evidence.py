@@ -12,7 +12,7 @@ from finance_multiagent.db.knowledge import EvidenceItem, ProvenanceAccess, Sour
 from ..core.domain import DomainError
 from ..core.ids import decode_id, encode_id, new_uuid
 from ..core.clock import now
-from finance_multiagent.services.task_graph import digest, require
+from ..runtime.tasks.task_graph import digest, require
 
 
 def enabled():

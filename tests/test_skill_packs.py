@@ -21,7 +21,7 @@ FRONTMATTER_KEYS = {"name", "description", "version", "allowed-tools"}
 
 
 def test_shipped_skills_are_the_shared_method_and_sop_packs():
-    from finance_multiagent.services.subagent_roles import catalog
+    from finance_multiagent.runtime.subagents.subagent_roles import catalog
 
     directories = {path.name for path in PACK_ROOT.iterdir() if path.is_dir() and path.name != "__pycache__"}
     assert directories == set(ALL_PACKS) == set(skills.CATALOG)
@@ -213,7 +213,7 @@ def test_review_verdict_consistency(verdict, ok):
 
 def test_workflow_agent_objectives_come_from_the_frozen_template():
     import yaml
-    from finance_multiagent.services.task_graph import workflow_graph
+    from finance_multiagent.runtime.tasks.task_graph import workflow_graph
 
     files, _, _ = skills.pack_files("report_comment")
     template = yaml.safe_load(files["workflow.yaml"])

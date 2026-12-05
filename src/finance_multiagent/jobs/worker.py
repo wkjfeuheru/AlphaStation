@@ -26,8 +26,8 @@ from ..core.infra import redis_client
 from finance_multiagent.services.connectors import ensure_builtins
 from ..events import outbox as _outbox  # noqa: F401
 from ..core.clock import now
-from finance_multiagent.services.runner import claim_turn, execute_turn, requeue_stale
-from finance_multiagent.services.turn_queue import LEASE
+from ..runtime.runner import claim_turn, execute_turn, requeue_stale
+from ..runtime.turns.turn_queue import LEASE
 
 log = logging.getLogger(__name__)
 
@@ -41,8 +41,8 @@ def main():
     consumer = f"{socket.gethostname()}-{uuid.uuid4().hex}"
     # Concurrent index creation must finish before a turn holds a database snapshot.
     checkpointer()
-    from finance_multiagent.services.plan_executor import serve
-    from finance_multiagent.services.root_runtime import serve as serve_roots
+    from ..runtime.planning.plan_executor import serve
+    from ..runtime.roots.root_runtime import serve as serve_roots
     from finance_multiagent.jobs.automation_worker import serve as serve_automations
     threading.Thread(target=serve_automations, args=(stopping,), name="automation-worker", daemon=True).start()
     threading.Thread(target=serve,args=(stopping,),name="plan-scheduler",daemon=True).start()
@@ -209,7 +209,7 @@ def _run_one(fields):
                 try:
                     initiator = turn_actor(session, turn)
                 except DomainError as exc:
-                    from finance_multiagent.services.runner import _terminal
+                    from ..runtime.runner import _terminal
                     _terminal(session, turn, "failed", exc.message, exc.code, token)
                     return
                 marker = actor_id.set(initiator)

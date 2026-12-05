@@ -4,7 +4,8 @@ from uuid import uuid4
 import pytest
 
 from finance_multiagent.core.domain import DomainError
-from finance_multiagent.services import direct_plan, plans, task_runtime
+from finance_multiagent.runtime.planning import direct_plan, plans
+from finance_multiagent.runtime.tasks import task_runtime
 
 
 def parameters(operation="percent_change", values=None):
@@ -191,7 +192,7 @@ def test_leader_calculator_creates_a_compute_only_plan(monkeypatch):
 
 def test_chat_only_links_complete_calculation_receipts():
     from unittest.mock import Mock
-    from finance_multiagent.services import runner
+    from finance_multiagent.runtime import runner
 
     db = Mock()
     ref = {"artifact_id":"art_ok", "version":1, "content_hash":"sha256:example"}
@@ -201,7 +202,7 @@ def test_chat_only_links_complete_calculation_receipts():
 
 
 def test_chat_history_exposes_receipt_separately_from_market_citations():
-    from finance_multiagent.services.conversation import _assistant_message
+    from finance_multiagent.runtime.turns.conversation import _assistant_message
     ref = {"artifact_id":"art_fixture", "version":1, "content_hash":"sha256:digest"}
     turn = Row(id=uuid4(),thread_id=uuid4(),status="succeeded",
                answer_json={"content":"25%", "calculation_receipt":ref})

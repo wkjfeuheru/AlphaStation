@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 from uuid import uuid4
 
-from finance_multiagent.services import supplemental
+from finance_multiagent.runtime.tasks import supplemental
 
 
 def test_direct_emits_event_and_does_not_append(monkeypatch):

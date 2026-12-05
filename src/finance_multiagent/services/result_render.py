@@ -10,7 +10,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 from finance_multiagent.services import reports
 from finance_multiagent.services.result_quality import NUMBER, decimal
-from finance_multiagent.services.task_graph import require
+from ..runtime.tasks.task_graph import require
 
 DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"

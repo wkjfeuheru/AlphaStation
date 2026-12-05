@@ -15,7 +15,7 @@ from ..core.domain import DomainError
 from ..core.ids import new_uuid
 from ..governance.access import can_access_workspace
 from ..core.clock import now
-from finance_multiagent.services.task_graph import digest, require
+from ..runtime.tasks.task_graph import digest, require
 
 
 def allowed_workspace(workspace):
@@ -142,7 +142,7 @@ def completed(session, event):
     actor = UUID(info["initiator_id"]) if info.get("initiator_id") else None
     if not actor or not _workspace(session, actor, plan.workspace_id):
         return
-    from finance_multiagent.services.dynamic_plan import rows
+    from ..runtime.planning.dynamic_plan import rows
     tasks = rows(session,plan)
     verified = sum(task.status == "SUCCEEDED" for task in tasks.values())
     from collections import Counter
@@ -311,7 +311,7 @@ def recall_for_run(workspace, actor, query, plan):
     try:
         return semantic_lookup(workspace,ident,query)
     except DomainError as exc:
-        from finance_multiagent.services.root_execution import emit, locked
+        from ..runtime.roots.root_execution import emit, locked
         with session_factory()() as session:
             locked(session,plan)
             emit(session,plan,"memory.recall_degraded",{"reason":exc.code})
@@ -365,8 +365,8 @@ def required_memory(workspace, actor, references):
 
 def leader_tools(turn):
     from finance_multiagent.agent.runtime import ToolCall
-    from finance_multiagent.services.turn_queue import guard_write
-    from finance_multiagent.services.subagent_tools import wrapped, Search
+    from ..runtime.turns.turn_queue import guard_write
+    from ..runtime.subagents.subagent_tools import wrapped, Search
 
     raw_actor = (turn.input_json or {}).get("initiator_id")
     if not raw_actor:

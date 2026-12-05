@@ -40,7 +40,7 @@ LOG = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(_app):
     from .db.session import session_factory
-    from .services.conversation import concurrency_limit
+    from finance_multiagent.runtime.turns.conversation import concurrency_limit
 
     def warm_database():
         # Hold each connection until the pool has room for the first eight simultaneous turns.

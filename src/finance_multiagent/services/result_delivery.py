@@ -11,9 +11,10 @@ from ..core.domain import DomainError
 from ..core.ids import decode_id, encode_id, new_uuid
 from finance_multiagent.provenance import evidence
 from finance_multiagent.provenance.locators import locates_content
-from finance_multiagent.services import result_quality as quality, root_execution as root
+from . import result_quality as quality
+from ..runtime.roots import root_execution as root
 from ..core.clock import now
-from finance_multiagent.services.task_graph import digest, require
+from ..runtime.tasks.task_graph import digest, require
 
 SENSITIVE_PURPOSES = {"external_publication", "investment_decision"}
 FORMATS = {"docx", "pdf", "csv", "xlsx"}
@@ -455,7 +456,7 @@ def prepare_delivery(session, delivery, result, plan):
 
 
 def request_revision(session, result, plan, actor, payload, key, *, request_id=None, turn_id=None):
-    from finance_multiagent.services import research_admission
+    from ..routing import research_admission
     from ..governance.audit import record as audit
 
     root.locked(session, result.logical_id)

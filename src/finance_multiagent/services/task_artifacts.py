@@ -3,7 +3,7 @@
 from pathlib import PurePosixPath
 import httpx
 
-from finance_multiagent.services.task_graph import require
+from ..runtime.tasks.task_graph import require
 
 
 def checked_name(name):

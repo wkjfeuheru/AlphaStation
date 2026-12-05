@@ -9,7 +9,7 @@ from ..governance.audit import record
 from .automation_schedule import ticks
 from ..core.clock import now
 from ..events.idempotency import find_receipt, save_receipt
-from finance_multiagent.services.task_graph import digest, require
+from ..runtime.tasks.task_graph import digest, require
 from ..workspace.workspaces import _require_match
 
 KINDS = {"daily_news", "close_summary", "price_alert", "important_news"}

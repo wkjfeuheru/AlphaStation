@@ -115,7 +115,7 @@ def _handle(session, row):
     if topic == 'root.event':
         from finance_multiagent.db.orchestration import PlanEvent
         from finance_multiagent.db.models import TurnEvent
-        from finance_multiagent.services.root_execution import consume
+        from ..runtime.roots.root_execution import consume
         item = session.get(PlanEvent, UUID(payload['event_id']))
         if item is None:
             raise ValueError('missing durable root event')
@@ -130,7 +130,8 @@ def _handle(session, row):
                         {'event': item.type, 'persistent': True, 'seq': mirror.thread_seq, **mirror.payload}, default=str))
         if consume(session, 'root.scheduler', item.id):
             if item.type.startswith(('task.', 'supplement.')):
-                from finance_multiagent.services import planning_runtime, root_execution
+                from ..runtime.planning import planning_runtime
+                from ..runtime.roots import root_execution
                 planning_runtime.advance(session, root_execution.locked(session, item.plan_id), event=item)
             elif item.type == "plan.succeeded":
                 from ..knowledge.research_memory import completed

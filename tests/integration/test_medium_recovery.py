@@ -14,13 +14,13 @@ from finance_multiagent.db.execution import BudgetAccount
 from finance_multiagent.core.domain import DomainError
 from finance_multiagent.core.ids import encode_id
 from finance_multiagent.core.clock import now
-from finance_multiagent.services import root_execution as root
+from finance_multiagent.runtime.roots import root_execution as root
 
 pytestmark = pytest.mark.skipif(os.getenv("FMA_S1_TEST") != "1", reason="requires isolated database")
 
 
 def test_waiting_research_applies_initial_budget_only(factory, planned, monkeypatch):
-    from finance_multiagent.services import research_controls as controls
+    from finance_multiagent.runtime.roots import research_controls as controls
     with factory() as s:
         p = root.locked(s, planned)
         user = s.get(User, UUID(p.root_spec["initiator_id"]))
@@ -83,7 +83,9 @@ def test_initial_budget_http_retries_only_missing_caps(factory, planned, monkeyp
 
 
 def test_pure_ptc_blocks_host_tool_nodes(factory, planned):
-    from finance_multiagent.services import dynamic_plan as graph, branch_runtime, ptc_runtime
+    from finance_multiagent.runtime.planning import dynamic_plan as graph
+    from finance_multiagent.runtime.roots import branch_runtime
+    from finance_multiagent.runtime.ptc import ptc_runtime
     with factory() as s:
         p = root.locked(s, planned)
         p.execution_mode = "ptc"
@@ -166,7 +168,7 @@ def test_historical_turn_requires_audited_initiator(factory, planned):
 
 
 def test_replays_successful_visible_turns_after_checkpoint(factory, planned):
-    from finance_multiagent.services import runner
+    from finance_multiagent.runtime import runner
     with factory() as s:
         p = s.get(Plan,planned)
         thread = make_thread(s,p).id

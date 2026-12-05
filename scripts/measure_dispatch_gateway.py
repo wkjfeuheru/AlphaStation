@@ -12,7 +12,7 @@ from finance_multiagent.agent.context import compact, summarize
 from finance_multiagent.data.registry import McpRegistry
 from finance_multiagent.db.session import session_factory
 from finance_multiagent.core.ids import decode_id
-from finance_multiagent.services import plans, plan_executor
+from finance_multiagent.runtime.planning import plans, plan_executor
 
 
 def measure(name, samples):

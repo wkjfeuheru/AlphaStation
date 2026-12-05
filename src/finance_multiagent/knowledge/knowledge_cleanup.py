@@ -14,7 +14,7 @@ from finance_multiagent.provenance.evidence import latest
 from ..workspace.file_store import checked_upload_path, verify_upload
 from ..workspace.workspaces import policy_from_env
 from finance_multiagent.services.release_control import permit_work
-from finance_multiagent.services.task_graph import digest, require
+from ..runtime.tasks.task_graph import digest, require
 
 
 def impact(session,file):

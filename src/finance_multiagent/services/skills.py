@@ -11,7 +11,7 @@ from ..core.domain import DomainError
 from ..core.ids import new_uuid
 from ..core.infra import bucket_name, object_store
 from ..core.clock import now
-from finance_multiagent.services.task_graph import digest, require
+from ..runtime.tasks.task_graph import digest, require
 
 CATALOG = {
     "evidence_research": (

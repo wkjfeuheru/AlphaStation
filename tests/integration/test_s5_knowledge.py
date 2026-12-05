@@ -159,7 +159,8 @@ def test_authorized_financekb_evidence_and_expiry(factory,planned,monkeypatch):
             cached = request(s)
             assert cached["cache_hit"] and cached["fetched_at"]==result["fetched_at"] and len(calls)==1
             assert cached["evidence_ids"]!=result["evidence_ids"]
-            from finance_multiagent.services import research_admission, request_router, root_execution
+            from finance_multiagent.routing import research_admission, request_router
+            from finance_multiagent.runtime.roots import root_execution
             plan = root_execution.locked(s,planned)
             for dynamic,program in [(False,False),(True,False),(False,True),(True,True)]:
                 for objective,refresh in [("按最新披露取样", True),("允许使用缓存",False)]:
@@ -209,8 +210,8 @@ def test_context_rebuild_uses_live_plan_and_persists_fenced_snapshot(factory,pla
 
     from finance_multiagent.agent.runtime import run_agent
     from finance_multiagent.db.knowledge import ContextSnapshot
-    from finance_multiagent.services import root_execution
-    from finance_multiagent.services.execution_context import ROOT_OWNER
+    from finance_multiagent.runtime.roots import root_execution
+    from finance_multiagent.runtime.tasks.execution_context import ROOT_OWNER
 
     monkeypatch.setenv("FMA_S5_CONTEXT_LIMIT","12000")
     with factory() as s:

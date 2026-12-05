@@ -1,7 +1,7 @@
 import pytest
 
 from finance_multiagent.core.domain import DomainError
-from finance_multiagent.services.direct_plan import build_direct_plan
+from finance_multiagent.runtime.planning.direct_plan import build_direct_plan
 
 
 def test_direct_plan_has_one_leader_task_and_research_grant():

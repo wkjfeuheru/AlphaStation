@@ -8,7 +8,7 @@ pytestmark = pytest.mark.skipif(os.getenv("FMA_S1_TEST")!="1", reason="isolated 
 
 
 def test_budget_extension_is_owner_version_and_cap_bound(factory, planned):
-    from finance_multiagent.services import root_execution as root
+    from finance_multiagent.runtime.roots import root_execution as root
     from finance_multiagent.governance import execution_budget as budget
     from finance_multiagent.db.delivery import PendingAction
     from finance_multiagent.db.models import User, Workspace
@@ -56,7 +56,7 @@ def test_budget_extension_is_owner_version_and_cap_bound(factory, planned):
 
 
 def test_gateway_breaker_shared_with_scope_isolation():
-    from finance_multiagent.services import ptc_limits as pressure
+    from finance_multiagent.runtime.ptc import ptc_limits as pressure
     from uuid import uuid4
     scope=pressure.key(uuid4(),"provider","auth")
     for _ in range(5):
@@ -85,7 +85,7 @@ def test_maintenance_keeps_active_context_and_expires_terminal(factory, planned)
     from sqlalchemy import text
     from uuid import uuid4
     from finance_multiagent.governance import retention
-    from finance_multiagent.services import root_execution
+    from finance_multiagent.runtime.roots import root_execution
     from finance_multiagent.core.clock import now
     from finance_multiagent.db.knowledge import ContextSnapshot
     import psycopg
@@ -139,7 +139,8 @@ def test_source_conflict_parks_only_dependent_branch(factory, planned, monkeypat
     from finance_multiagent.db.models import ProvenanceRecord
     from finance_multiagent.data.financekb import normalize_result
     from finance_multiagent.provenance.evidence import publish
-    from finance_multiagent.services import dynamic_plan as graph, root_execution as root, branch_runtime as branch
+    from finance_multiagent.runtime.planning import dynamic_plan as graph
+    from finance_multiagent.runtime.roots import root_execution as root, branch_runtime as branch
     from finance_multiagent.core.clock import now
     from finance_multiagent.core.ids import encode_id
     monkeypatch.delenv("FMA_SOURCE_PRIORITY",raising=False)
@@ -174,7 +175,7 @@ def test_source_conflict_parks_only_dependent_branch(factory, planned, monkeypat
 def test_memory_input_hooks_update_personal_revision_and_scope_corrections(factory,planned,monkeypatch):
     from uuid import uuid4
     from finance_multiagent.knowledge import research_memory as memory
-    from finance_multiagent.services import root_execution
+    from finance_multiagent.runtime.roots import root_execution
     with factory() as s:
         plan=root_execution.locked(s,planned)
         actor=UUID(plan.root_spec["initiator_id"])
@@ -198,7 +199,8 @@ def test_retention_keeps_historical_audit_for_retained_result(factory,planned):
     from datetime import timedelta
     from uuid import uuid4
     from finance_multiagent.governance import retention
-    from finance_multiagent.services import result_delivery, root_execution as root
+    from finance_multiagent.services import result_delivery
+    from finance_multiagent.runtime.roots import root_execution as root
     from finance_multiagent.services.result_quality import ResultBody
     from finance_multiagent.db.models import AuditLog
     from finance_multiagent.core.clock import now

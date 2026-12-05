@@ -7,7 +7,7 @@ import re
 import subprocess
 from tempfile import TemporaryDirectory
 
-from finance_multiagent.services.task_graph import require
+from ..runtime.tasks.task_graph import require
 from ..core.domain import DomainError
 from .report_evidence import METRICS
 

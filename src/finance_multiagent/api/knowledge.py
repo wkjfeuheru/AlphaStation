@@ -18,7 +18,7 @@ from finance_multiagent.workspace import research_files as files
 from ..governance.access import current_user, network_admin, owned_workspace, parse_id
 from ..governance.audit import record
 from ..core.clock import now
-from finance_multiagent.services.task_graph import require
+from ..runtime.tasks.task_graph import require
 
 router = APIRouter(prefix="/api/v1")
 DB = Depends(db_session)

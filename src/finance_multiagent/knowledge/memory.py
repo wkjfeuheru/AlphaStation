@@ -224,7 +224,7 @@ def leader_tools(turn):
         def invoke(args):
             with session_factory()() as session:
                 if token is not None:
-                    from finance_multiagent.services.turn_queue import guard_write
+                    from ..runtime.turns.turn_queue import guard_write
 
                     guard_write(session, turn, token)
                 return json.dumps(fn(workspace_root(session, workspace_id), args or {}), ensure_ascii=False)

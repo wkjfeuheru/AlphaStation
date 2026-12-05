@@ -6,7 +6,7 @@ import re
 
 from ..core.domain import DomainError
 from finance_multiagent.provenance.locators import locates_content
-from finance_multiagent.services.task_graph import digest
+from ..runtime.tasks.task_graph import digest
 
 DOMAINS = {
     "financekb": {"search_research":"data.disclosure", "search_policy":"data.disclosure"},

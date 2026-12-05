@@ -11,12 +11,13 @@ from finance_multiagent.db import delivery as db
 from finance_multiagent.db.models import Plan, Workspace
 from ..core.domain import DomainError
 from ..core.ids import encode_id, new_uuid
-from finance_multiagent.services import research_controls, result_delivery as results, result_exports, root_execution as root
+from ..runtime.roots import research_controls, root_execution as root
+from ..services import result_delivery as results, result_exports
 from ..governance.access import current_user, network_admin, owned_workspace, parse_id
 from ..governance.audit import record as audit
 from ..core.clock import now
 from finance_multiagent.services.result_quality import Format, Purpose, ResultBody
-from finance_multiagent.services.task_graph import require
+from ..runtime.tasks.task_graph import require
 
 router = APIRouter(prefix="/api/v1")
 DB = Depends(db_session)
@@ -417,7 +418,7 @@ def respond(id: str, body: Decision, request: Request, s: Session = DB):
 
 def budget_decision(s, row, body, request):
     from ..governance import execution_budget as budget
-    from ..services import dynamic_plan
+    from ..runtime.planning import dynamic_plan
     from ..db.models import Task
     from ..db.orchestration import PlanEvent
     plan = root.locked(s, row.plan_id)

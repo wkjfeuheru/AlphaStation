@@ -15,7 +15,8 @@ def task(key, deps=(), args=None):
 
 
 def test_write_todos_atomic_versions_and_replay(factory, planned):
-    from finance_multiagent.services import dynamic_plan as graph, root_execution as root
+    from finance_multiagent.runtime.planning import dynamic_plan as graph
+    from finance_multiagent.runtime.roots import root_execution as root
     from finance_multiagent.db.models import Plan, Task
     from finance_multiagent.core.domain import DomainError
 
@@ -41,7 +42,8 @@ def test_write_todos_atomic_versions_and_replay(factory, planned):
 
 def test_invalidated_branch_cannot_publish_late_success(factory, planned):
     from finance_multiagent.db.models import Task
-    from finance_multiagent.services import dynamic_plan as graph, root_execution as root, branch_runtime as branch
+    from finance_multiagent.runtime.planning import dynamic_plan as graph
+    from finance_multiagent.runtime.roots import root_execution as root, branch_runtime as branch
     with factory() as s:
         owner = root.claim(s, planned)
         s.commit()
@@ -63,7 +65,8 @@ def test_invalidated_branch_cannot_publish_late_success(factory, planned):
 
 def test_local_change_waits_for_old_run_and_keeps_independent_work(factory, planned):
     from finance_multiagent.db.models import Task, TaskRun
-    from finance_multiagent.services import dynamic_plan as graph, root_execution as root, branch_runtime as branch
+    from finance_multiagent.runtime.planning import dynamic_plan as graph
+    from finance_multiagent.runtime.roots import root_execution as root, branch_runtime as branch
     with factory() as s:
         owner = root.claim(s, planned)
         s.commit()
@@ -90,8 +93,10 @@ def test_local_change_waits_for_old_run_and_keeps_independent_work(factory, plan
 
 
 def test_minimum_coverage_never_finishes_before_all_started_work_settles(factory, planned):
-    from finance_multiagent.services import dynamic_plan as graph, root_execution as root
-    from finance_multiagent.services import branch_runtime as branch, planning_runtime as planner
+    from finance_multiagent.runtime.planning import dynamic_plan as graph
+    from finance_multiagent.runtime.roots import root_execution as root
+    from finance_multiagent.runtime.roots import branch_runtime as branch
+    from finance_multiagent.runtime.planning import planning_runtime as planner
     with factory() as s:
         p = root.locked(s, planned)
         group = [{'tasks':['a','b'], 'min_success':1}]
@@ -154,7 +159,7 @@ def test_turn_admission_uses_original_request_and_steer_stays_on_same_plan(facto
     from finance_multiagent.db.models import Plan, Turn
     from finance_multiagent.core.ids import decode_id, encode_id
     from finance_multiagent.governance.auth import actor_id
-    from finance_multiagent.services.conversation import steer_turn
+    from finance_multiagent.runtime.turns.conversation import steer_turn
     from finance_multiagent.knowledge.research import admit_turn
 
     thread, turn, lease = uuid4(), uuid4(), uuid4()
@@ -190,7 +195,8 @@ def test_only_clarifications_seen_by_accepted_route_are_applied(factory, planned
     from uuid import UUID
     from finance_multiagent.db.models import Plan, User
     from finance_multiagent.db.planning import Supplement
-    from finance_multiagent.services import planning_runtime as planner, research_controls as controls, root_execution as root
+    from finance_multiagent.runtime.planning import planning_runtime as planner
+    from finance_multiagent.runtime.roots import research_controls as controls, root_execution as root
 
     requests = [f"约束 {i}" for i in range(6)]
     # A repeat clarification and a restart must preserve the first batch.

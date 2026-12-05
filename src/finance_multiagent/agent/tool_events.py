@@ -7,7 +7,7 @@ from math import ceil
 from finance_multiagent.agent.tool_invocations import tool_call_id
 from ..core.domain import DomainError
 from ..core.ids import encode_id
-from finance_multiagent.services.task_graph import digest
+from ..runtime.tasks.task_graph import digest
 
 EMIT = ContextVar("tool_event_emit", default=None)
 SCOPE = ContextVar("tool_event_scope", default=None)
@@ -45,7 +45,7 @@ def public_scope(*, turn_id=None, task_run_id=None):
     if turn_id is not None:
         fields["turn_id"] = encode_id("tu", turn_id)
     if task_run_id is not None:
-        from finance_multiagent.services.execution_context import ROOT_OWNER
+        from ..runtime.tasks.execution_context import ROOT_OWNER
         root = ROOT_OWNER.get()
         if root and root['run_id'] == task_run_id:
             fields['plan_run_id'] = encode_id('prun', task_run_id)

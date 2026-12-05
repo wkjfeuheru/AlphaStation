@@ -7,7 +7,7 @@ from uuid import UUID
 from langgraph.graph import StateGraph, START, END
 from finance_multiagent.agent.runtime import checkpointer
 from finance_multiagent.db.session import session_factory
-from finance_multiagent.services import root_execution as root
+from finance_multiagent.runtime.roots import root_execution as root
 
 assert os.getenv('FMA_S1_TEST') == '1' and os.environ['POSTGRES_DB'].endswith('_s1_test')
 plan_id, crash = UUID(sys.argv[1]), sys.argv[2] == 'crash'

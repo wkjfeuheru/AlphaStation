@@ -19,7 +19,7 @@ from ..governance.notifications import Notification
 from ..db.delivery import ResultVersion
 from ..governance import notifications as notice_store
 from ..events import cursor as event_cursor
-from ..services.task_graph import require
+from ..runtime.tasks.task_graph import require
 
 router = APIRouter(prefix="/api/v1")
 

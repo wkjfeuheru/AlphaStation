@@ -14,7 +14,7 @@ def test_requested_formats(request_text, formats):
     ("按最新披露的数据对比五家公司", True), ("只需要截至2023年的历史数据", False),
     ("允许使用缓存", False), ("不需要最新行情", False)])
 def test_freshness_for_batch_research(objective, expected):
-    from finance_multiagent.services.request_router import route
+    from finance_multiagent.routing.request_router import route
     decision = route(objective, capabilities={"ptc"}, classify=lambda _: {
         "intent":"compare","scope":{},"completion":"对比","dynamic":False,"programmatic":True,"missing":[],"reason":"批量"})
     assert decision.features.get("fresh") is expected
@@ -40,7 +40,7 @@ def test_resources_and_pending_action_filters():
 
 
 def test_safe_gateway_substitution_and_hard_program_requirement():
-    from finance_multiagent.services import request_router as r
+    from finance_multiagent.routing import request_router as r
     source = dict(intent="quote",scope={"ticker":"600519.SH"},completion="最新股价",dynamic=False,
                   programmatic=True,requirements=["data.market"],reason="仅为便捷取数",missing=[])
     def run(intent):

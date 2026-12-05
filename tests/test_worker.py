@@ -32,7 +32,7 @@ def test_run_one_ignores_deleted_turn(monkeypatch):
 
 
 def test_run_one_refuses_missing_workspace(monkeypatch):
-    from finance_multiagent.services import runner
+    from finance_multiagent.runtime import runner
     turn = SimpleNamespace(workspace_id=uuid4(), input_json={"initiator_id":str(uuid4())})
     terminal = Mock()
     monkeypatch.setattr(runner, "_terminal", terminal)
