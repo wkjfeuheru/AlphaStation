@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
+from pydantic import BaseModel, ConfigDict, Field, StrictBool
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -9,12 +10,43 @@ from finance_multiagent.api.deps import db_session
 from finance_multiagent.api.present import iso, money
 from finance_multiagent.db.models import CostLedger, Workspace
 from finance_multiagent.services.access import workspace_scope
-from finance_multiagent.domain import DomainError
-from finance_multiagent.ids import encode_id
+from ..core.domain import DomainError
+from ..core.ids import encode_id
 from finance_multiagent.services.access import current_user, owned_workspace
 from finance_multiagent.services.budget import unknown_summary
 
 router = APIRouter(prefix="/api/v1")
+
+
+class NoticePreferences(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    expected_version: int = Field(ge=0, strict=True)
+    enabled: dict[str, StrictBool] = Field(min_length=1, max_length=4)
+
+
+@router.get("/settings/notifications")
+def notice_preferences(session: Session = Depends(db_session)):
+    from finance_multiagent.services.notifications import preferences
+    return preferences(session,current_user(session).id)
+
+
+@router.patch("/settings/notifications")
+def update_notice_preferences(body: NoticePreferences, session: Session = Depends(db_session)):
+    from finance_multiagent.services.notifications import set_preferences
+    result = set_preferences(session,current_user(session).id,body.expected_version,body.enabled)
+    session.commit()
+    return result
+
+
+@router.get("/settings/resources")
+def resources(session: Session = Depends(db_session)):
+    from finance_multiagent.api.accounts import admin
+    from finance_multiagent.services.sandbox_store import setting
+    from finance_multiagent.services.sandbox_contract import MAX_CALLS, MAX_INFLIGHT, MAX_QUEUE_SECONDS
+    admin(session)
+    return {"global_sandbox_slots":setting("GLOBAL_SLOTS",4,64), "workspace_sandbox_slots":setting("WORKSPACE_SLOTS",2,64),
+            "sandbox_queue_seconds":setting("QUEUE_SECONDS", MAX_QUEUE_SECONDS, MAX_QUEUE_SECONDS),
+            "ptc_max_calls":MAX_CALLS,"ptc_max_inflight":MAX_INFLIGHT}
 
 
 @router.get("/settings/models")
@@ -78,3 +110,28 @@ def _parse(value):
     except ValueError as error:
         raise DomainError("invalid_argument", "时间区间格式无效") from error
     return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
+
+
+class WorkspaceCaps(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    expected_version: int = Field(ge=1)
+    caps: dict[str, str]
+
+
+@router.put("/settings/resources/workspaces/{workspace_id}/budget-caps")
+def set_budget_caps(workspace_id: str, body: WorkspaceCaps, request: Request, session: Session = Depends(db_session)):
+    from .accounts import admin
+    from ..services.execution_budget import validate_amounts
+    from ..services.audit import record
+    admin(session)
+    actor = current_user(session)
+    ws = owned_workspace(session, actor, workspace_id, for_update=True)
+    if ws.version != body.expected_version:
+        raise DomainError("stale_version", "工作区版本已变更")
+    caps = {k:str(v) for k,v in validate_amounts(body.caps).items()} if body.caps else {}
+    ws.budget_caps = caps
+    ws.version += 1
+    record(session, actor=actor, workspace_id=ws.id, action="budget.caps_changed", target_type="workspace",
+           target_id=ws.id, detail={"caps":caps}, request_id=request.state.request_id)
+    session.commit()
+    return {"caps":caps, "version":ws.version}

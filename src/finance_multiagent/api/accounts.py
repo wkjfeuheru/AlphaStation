@@ -9,12 +9,12 @@ from sqlalchemy.exc import IntegrityError
 from .deps import db_session
 from .present import iso
 from ..db.models import User
-from ..domain import DomainError
-from ..ids import LOCAL_USER_ID, encode_id, new_uuid
-from ..infrastructure import redis_client
+from ..core.domain import DomainError
+from ..core.ids import LOCAL_USER_ID, encode_id, new_uuid
+from ..core.infra import redis_client
 from ..services.access import current_user, parse_id
 from ..services.auth import account_mode, csrf, hash_password, session_key, verify_password
-from ..services.clock import now
+from ..core.clock import now
 from ..services.task_graph import require
 
 router = APIRouter(prefix="/api/v1")

@@ -12,17 +12,20 @@ from pathlib import Path
 from threading import Event
 
 from redis.exceptions import RedisError, ResponseError
-from sqlalchemy import update
+from sqlalchemy import select, update
 from sqlalchemy.exc import SQLAlchemyError
 
 from finance_multiagent.agent.runtime import checkpointer
-from finance_multiagent.db.models import Turn, Workspace
+from finance_multiagent.db.models import AuditLog, Turn, User, Workspace
+from ..core.domain import DomainError
+from ..core.ids import decode_id
+from finance_multiagent.services.access import network_admin
 from finance_multiagent.services.auth import actor_id
 from finance_multiagent.db.session import session_factory
-from finance_multiagent.infrastructure import redis_client
+from ..core.infra import redis_client
 from finance_multiagent.services.connectors import ensure_builtins
 from finance_multiagent.services import outbox as _outbox  # noqa: F401
-from finance_multiagent.services.clock import now
+from ..core.clock import now
 from finance_multiagent.services.runner import claim_turn, execute_turn, requeue_stale
 from finance_multiagent.services.turn_queue import LEASE
 
@@ -39,9 +42,17 @@ def main():
     # Concurrent index creation must finish before a turn holds a database snapshot.
     checkpointer()
     from finance_multiagent.services.plan_executor import serve
+    from finance_multiagent.services.root_runtime import serve as serve_roots
     from finance_multiagent.jobs.automation_worker import serve as serve_automations
     threading.Thread(target=serve_automations, args=(stopping,), name="automation-worker", daemon=True).start()
     threading.Thread(target=serve,args=(stopping,),name="plan-scheduler",daemon=True).start()
+    threading.Thread(target=serve_roots,args=(stopping,),name='root-scheduler',daemon=True).start()
+    from finance_multiagent.jobs.knowledge_worker import serve as serve_knowledge
+    threading.Thread(target=serve_knowledge,args=(stopping,),name="knowledge-worker",daemon=True).start()
+    from finance_multiagent.services.result_exports import serve as serve_exports
+    threading.Thread(target=serve_exports, args=(stopping,), name="export-worker", daemon=True).start()
+    from finance_multiagent.services.storage_recovery import serve as serve_cleanup
+    threading.Thread(target=serve_cleanup,args=(stopping,),name="storage-cleanup",daemon=True).start()
     bootstrapped = False
     next_metrics = 0.0
     alerts = set()
@@ -158,6 +169,27 @@ def _pulse_while(done, turn_id, token):
             continue
 
 
+def turn_actor(session, turn):
+    raw = turn.input_json.get("initiator_id")
+    try:
+        if raw is None:
+            # Older submissions carry the authenticated actor in their durable audit entry.
+            public = session.scalar(select(AuditLog.actor_id).where(
+                AuditLog.workspace_id == turn.workspace_id, AuditLog.target_type == "turn",
+                AuditLog.target_id == turn.id, AuditLog.action == "turn.submit").limit(1))
+            ident = decode_id("us", public) if public else None
+        else:
+            ident = uuid.UUID(str(raw))
+    except (ValueError, AttributeError):
+        ident = None
+    user = session.get(User, ident) if ident else None
+    workspace = session.get(Workspace, turn.workspace_id)
+    if not (workspace and workspace.status == "active" and user and user.status == "active"
+            and (workspace.owner_id == user.id or network_admin(user))):
+        raise DomainError("permission_denied", "回合发起人缺少当前工作区的执行权限")
+    return ident
+
+
 def _run_one(fields):
     raw = fields.get("turn_id") or fields.get(b"turn_id")
     if isinstance(raw, bytes):
@@ -174,10 +206,15 @@ def _run_one(fields):
                 if turn is None:
                     return
                 threading.Thread(target=_pulse_while, args=(done, claimed, token), daemon=True).start()
-                workspace = session.get(Workspace, turn.workspace_id)
-                marker = actor_id.set(workspace.owner_id if workspace else None)
                 try:
-                    from ..telemetry import span
+                    initiator = turn_actor(session, turn)
+                except DomainError as exc:
+                    from finance_multiagent.services.runner import _terminal
+                    _terminal(session, turn, "failed", exc.message, exc.code, token)
+                    return
+                marker = actor_id.set(initiator)
+                try:
+                    from ..core.telemetry import span
                     with span("turn.execute",turn.input_json.get("trace_context"),turn_id=str(claimed)):
                         execute_turn(session, claimed, token)
                 finally:

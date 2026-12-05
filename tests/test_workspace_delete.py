@@ -1,3 +1,4 @@
+from hashlib import sha256
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -5,8 +6,8 @@ from uuid import uuid4
 
 import pytest
 
-from finance_multiagent.domain import DomainError
-from finance_multiagent.ids import encode_id
+from finance_multiagent.core.domain import DomainError
+from finance_multiagent.core.ids import encode_id
 from finance_multiagent.services import workspaces
 from finance_multiagent.services.workspace_roots import RootPolicy
 
@@ -47,6 +48,7 @@ def test_delete_rejects_active_workspace(monkeypatch):
 
 def test_delete_archived_clears_rows_then_storage(monkeypatch, tmp_path):
     session = Mock()
+    session.scalar.return_value = None
     row = _archived()
     actor = SimpleNamespace(id=uuid4(), role="member")
     snapshot = {
@@ -57,23 +59,18 @@ def test_delete_archived_clears_rows_then_storage(monkeypatch, tmp_path):
         "plan_ids": [uuid4()],
         "run_ids": [uuid4()],
     }
-    purged = {}
     monkeypatch.setattr(workspaces, "current_user", lambda _: actor)
     monkeypatch.setattr(workspaces, "owned_workspace", lambda *args, **kwargs: row)
     monkeypatch.setattr(workspaces, "collect_workspace_purge", lambda *_: snapshot)
     monkeypatch.setattr(workspaces, "record", lambda *args, **kwargs: None)
-    monkeypatch.setattr(
-        workspaces, "purge_workspace_storage",
-        lambda workspace, collected, **kwargs: purged.update(workspace=workspace, collected=collected),
-    )
-
     workspaces.delete_workspace(session, encode_id("ws", row.id), "req-1")
 
     session.execute.assert_called()
     session.delete.assert_called_once_with(row)
     session.commit.assert_called_once()
-    assert purged["workspace"] is row
-    assert purged["collected"] == snapshot
+    queued = [call.args[1] for call in session.execute.call_args_list if "INSERT INTO storage_reclamations" in str(call.args[0])]
+    assert {item["kind"] for item in queued} == {"workspace_files","workspace_objects","workspace_checkpoints"}
+    assert all(item["target"] == row.id for item in queued)
     sql = " ".join(str(call.args[0]) for call in session.execute.call_args_list)
     for table in (
         "approvals", "artifacts", "files", "jobs", "task_runs", "task_dependencies",
@@ -81,6 +78,22 @@ def test_delete_archived_clears_rows_then_storage(monkeypatch, tmp_path):
         "provenance_records", "cost_ledger",
     ):
         assert table in sql
+
+
+def test_delete_archived_blocks_retained_knowledge(monkeypatch):
+    session = Mock()
+    row = _archived()
+    session.scalar.side_effect = [None, None, row.id]
+    monkeypatch.setattr(workspaces, "current_user", lambda _: SimpleNamespace(id=uuid4(), role="member"))
+    monkeypatch.setattr(workspaces, "owned_workspace", lambda *args, **kwargs: row)
+
+    with pytest.raises(DomainError) as caught:
+        workspaces.delete_workspace(session, encode_id("ws", row.id), "req")
+
+    assert caught.value.code == "evidence_dependency"
+    session.execute.assert_not_called()
+    session.delete.assert_not_called()
+    session.commit.assert_not_called()
 
 
 def test_purge_storage_removes_isolation_volume_and_blobs(tmp_path):
@@ -96,42 +109,82 @@ def test_purge_storage_removes_isolation_volume_and_blobs(tmp_path):
     leftover.parent.mkdir()
     leftover.write_text("keep", encoding="utf-8")
     row = SimpleNamespace(id=ident, root_path=None)
-    workspaces.purge_workspace_storage(
-        row,
-        {"file_uris": [str(blob)], "artifact_uris": []},
-        policy=policy,
-        objects=lambda *args, **kwargs: None,
-        checkpoints=lambda *args, **kwargs: None,
-    )
+    workspaces.purge_files(ident, [], policy)
     assert not volume.exists()
     assert leftover.read_text(encoding="utf-8") == "keep"
 
 
-def test_purge_storage_bound_root_keeps_user_files(tmp_path):
+def test_purge_storage_bound_root_keeps_user_files(tmp_path, monkeypatch):
+    from finance_multiagent.services.workspace_roots import HostFS
+
     ident = uuid4()
     bound = tmp_path / "research-folder"
+    monkeypatch.setattr(HostFS, "mount_points", lambda _: [str(bound)])
     store = bound / "memos" / ".store"
     store.mkdir(parents=True)
-    blob = store / "file-1"
+    file_id = uuid4()
+    blob = store / str(file_id)
     blob.write_bytes(b"copied")
+    neighbor = store / "personal"
+    neighbor.write_bytes(b"mine")
     (bound / "threads" / "th_demo").mkdir(parents=True)
     (bound / "threads" / "th_demo" / "scratchpad.md").write_text("会话草稿", encoding="utf-8")
     (bound / "memory.md").write_text("工作区记忆", encoding="utf-8")
     original = bound / "年报.pdf"
     original.write_bytes(b"%PDF")
     row = SimpleNamespace(id=ident, root_path=str(bound))
-    workspaces.purge_workspace_storage(
-        row,
-        {"file_uris": [str(blob)], "artifact_uris": []},
-        policy=RootPolicy(str(tmp_path / "workspaces"), ()),
-        objects=lambda *args, **kwargs: None,
-        checkpoints=lambda *args, **kwargs: None,
-    )
+    workspaces.purge_files(ident, [(file_id, str(blob), sha256(b"copied").hexdigest())],
+                           RootPolicy(str(tmp_path / "workspaces"), (str(bound),)))
     assert original.read_bytes() == b"%PDF"
     assert not blob.exists()
-    assert not (bound / "threads").exists()
-    assert not (bound / "memory.md").exists()
-    assert not store.exists()
+    assert (bound / "threads" / "th_demo" / "scratchpad.md").read_text(encoding="utf-8") == "会话草稿"
+    assert (bound / "memory.md").read_text(encoding="utf-8") == "工作区记忆"
+    assert neighbor.read_bytes() == b"mine"
+
+
+def test_purge_preserves_changed_file_and_linked_directory(tmp_path, monkeypatch):
+    from finance_multiagent.services.workspace_roots import HostFS
+    bound = tmp_path / "bound"
+    bound.mkdir()
+    monkeypatch.setattr(HostFS, "mount_points", lambda _: [str(bound)])
+    private = tmp_path / "private"
+    outside = tmp_path / "outside"
+    (outside / ".store").mkdir(parents=True)
+    ident = uuid4()
+    target = outside / ".store" / str(ident)
+    target.write_bytes(b"retained")
+    try:
+        (bound / "memos").symlink_to(outside, target_is_directory=True)
+    except OSError:
+        pytest.skip("directory symlinks unavailable on this host")
+    row = SimpleNamespace(id=uuid4(), root_path=str(bound))
+    file_uri = bound / "memos" / ".store" / str(ident)
+    def purge(checksum):
+        with pytest.raises(DomainError):
+            workspaces.purge_files(row.id, [(ident, str(file_uri), checksum)], RootPolicy(str(private), (str(bound),)))
+    purge(sha256(b"retained").hexdigest())
+    assert target.read_bytes() == b"retained"
+    (bound / "memos").unlink()
+    file_uri.parent.mkdir(parents=True)
+    file_uri.write_bytes(b"changed")
+    purge(sha256(b"retained").hexdigest())
+    assert file_uri.read_bytes() == b"changed"
+
+
+def test_new_bound_memory_cannot_fall_back_to_user_directory(tmp_path, monkeypatch):
+    from finance_multiagent.services import memory
+    bound = tmp_path / "user"
+    bound.mkdir()
+    (bound / "memory.md").write_text("personal")
+    row = SimpleNamespace(id=uuid4(), root_path=str(bound), bound_memory_private=True)
+    session = Mock()
+    session.get.return_value = row
+    monkeypatch.setenv("WORKSPACE_DATA_ROOT", str(tmp_path / "private"))
+    new_root = memory.workspace_root(session, row.id)
+    memory.write(root=new_root, scope="workspace", content="managed")
+    assert (bound / "memory.md").read_text() == "personal"
+    row.bound_memory_private = False
+    assert memory.workspace_root(session, row.id) == str(bound)
 
 
 def test_purge_object_store_removes_workspace_prefixes():

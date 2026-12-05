@@ -11,6 +11,9 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 app = FastAPI(docs_url=None, openapi_url=None)
+from finance_multiagent.jobs.isolated_sandbox import router as isolated_router
+
+app.include_router(isolated_router)
 project = os.environ.get("SANDBOX_PROJECT", "")
 guard = threading.Lock()
 exec_slots = threading.BoundedSemaphore(2)

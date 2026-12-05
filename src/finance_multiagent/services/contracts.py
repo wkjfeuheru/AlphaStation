@@ -6,7 +6,7 @@ bundle inherits the same structure as a built-in one: only its kind matters.
 before the ports are persisted.
 """
 
-from finance_multiagent.domain import DomainError
+from ..core.domain import DomainError
 from finance_multiagent.services import memo
 
 LABEL_HINT = "数字按来源标注 [INPUT]/[CALC]/[MKT]/[EST]；派生数值在 evidence_refs 引用成功回执的 calculation_ref 或已绑定的计算事实。"

@@ -6,8 +6,8 @@ from uuid import uuid4
 import pytest
 import yaml
 
-from finance_multiagent.domain import DomainError
-from finance_multiagent.ids import encode_id
+from finance_multiagent.core.domain import DomainError
+from finance_multiagent.core.ids import encode_id
 from finance_multiagent.services import plans
 
 SNAPSHOT = yaml.safe_load(

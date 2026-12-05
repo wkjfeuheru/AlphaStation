@@ -5,7 +5,7 @@ from uuid import uuid4
 from sqlalchemy.dialects import postgresql
 
 from finance_multiagent.services import conversation
-from finance_multiagent.services.paging import encode_cursor
+from finance_multiagent.core.paging import encode_cursor
 
 
 class _Rows:

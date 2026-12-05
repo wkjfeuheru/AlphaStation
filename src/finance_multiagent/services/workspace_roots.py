@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from pathlib import PurePosixPath
 
-from finance_multiagent.domain import DomainError
+from ..core.domain import DomainError
 
 
 @dataclass(frozen=True)
@@ -92,7 +92,8 @@ def occupied_bind_paths(current_roots, storage_uris=()):
         if not uri:
             continue
         try:
-            extras.append(store.root_from_uri(uri))
+            root = PurePosixPath(store.root_from_uri(uri))
+            extras.append(str(root.parent if root.name.startswith(".fma-") else root))
         except ValueError:
             continue
     paths = []

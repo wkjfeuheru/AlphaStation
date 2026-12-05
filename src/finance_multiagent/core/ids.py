@@ -4,6 +4,10 @@ import uuid
 
 LOCAL_USER_ID = uuid.UUID("01900000-0000-7000-8000-000000000001")
 PREFIXES = {
+    "res": "res_", "rv": "rv_", "rp": "rp_", "pa": "pa_", "dv": "dv_", "ex": "ex_",
+    "ev": "ev_", "kb": "kb_", "fb": "fb_", "mem": "mem_", "del": "del_",
+    'ins': 'ins_',
+    'prun': 'prun_',
     "ws": "ws_", "th": "th_", "tu": "tu_", "pl": "pl_", "tk": "tk_", "tr": "tr_",
     "art": "art_", "apr": "apr_", "file": "file_", "job": "job_", "prv": "prv_",
     "au": "au_", "ntf": "ntf_", "us": "us_", "req": "req_",

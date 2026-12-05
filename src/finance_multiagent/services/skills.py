@@ -5,18 +5,18 @@ from io import BytesIO
 from pathlib import Path, PurePosixPath
 
 import yaml
-from sqlalchemy import select, text
+from sqlalchemy import select, text, update
 from finance_multiagent.db.orchestration import Bundle, Skill, Workflow
-from finance_multiagent.domain import DomainError
-from finance_multiagent.ids import new_uuid
-from finance_multiagent.infrastructure import bucket_name, object_store
-from finance_multiagent.services.clock import now
+from ..core.domain import DomainError
+from ..core.ids import new_uuid
+from ..core.infra import bucket_name, object_store
+from ..core.clock import now
 from finance_multiagent.services.task_graph import digest, require
 
 CATALOG = {
     "evidence_research": (
         "证据研究",
-        ["data-research"],
+        ["data-research", "data_researcher", "leader"],
         ["data.market", "data.financial", "data.disclosure"],
         False,
         "核对标的、报告期和币种。逐条记录来源、获取时间、时点局限和数值单位。",
@@ -30,7 +30,7 @@ CATALOG = {
     ),
     "industry_research": (
         "行业研究",
-        ["domain-research"],
+        ["domain-research", "industry_analyst", "leader"],
         ["data.industry", "data.disclosure"],
         True,
         "从供需、产能与价格核对行业变化，列出能从原始资料复核的观察及适用范围。",
@@ -44,16 +44,21 @@ CATALOG = {
     ),
     "financial_analysis": (
         "财务分析",
-        ["financial-analysis", "domain-research"],
+        ["financial-analysis", "domain-research", "financial_analyst", "leader"],
         [],
         True,
         "从绑定的上游输入核对期间、单位及会计口径。列出计算式、分母、异常值和缺失数据。",
     ),
-    "financial_modeling": ("金融建模", ["financial-analysis"], [], False, "按冻结输入计算并保留模型文件。"),
-    "research_review": ("研究审核", ["review"], [], False, "分别核验事实、逻辑和模型，定位证据与具体问题。"),
+    "financial_modeling": ("金融建模", ["financial-analysis", "valuation_analyst", "quantitative_analyst", "leader"], [], False, "按冻结输入计算并保留模型文件。"),
+    "research_review": ("研究审核", ["review", "reviewer", "risk", "leader"], [], False, "分别核验事实、逻辑和模型，定位证据与具体问题。"),
     "report_comment": ("个股点评", ["leader"], [], True, "按模板组织点评，并保留证据标识。"),
 }
 LEGACY = {"financial_modeling": "金融分析建模技能包", "report_comment": "专业报告生成技能包"}
+# Preserve published fingerprints for historical reads while retiring the former role packs.
+RETIRED_ROLE_PACKS = frozenset({
+    "source_check", "financial_quality", "industry_structure", "valuation_reasoning",
+    "quant_reproducibility", "review_checks", "risk_reasoning",
+})
 METHODS = set(CATALOG) - {"report_comment", "financial_modeling", "research_review"}
 PACK_ROOT = Path(__file__).resolve().parents[1] / "skills"
 
@@ -87,8 +92,16 @@ def _title(raw, fallback):
 
 
 def pack_files(name):
-    """读取包内容：全部技能包统一取自 skills/ 下的同名目录。"""
+    """组装可独立发布的技能包，包括该包需要的共享计算脚本。"""
     files = _read_tree(PACK_ROOT / name)
+    if name == "financial_analysis":
+        # Materialize the shared finance kernels inside this independent published bundle.
+        for script in ("growth.py", "ratios.py", "io_contract.py"):
+            path = "scripts/" + script
+            source = PACK_ROOT / "financial_modeling" / path
+            require(source.is_file() and not source.is_symlink(), "skill_bundle_unavailable",
+                    f"共享计算脚本缺失或无效：{script}")
+            files[path] = source.read_bytes()
     header = _header(files)
     return files, str(header.get("version") or "0.1.0"), header
 
@@ -165,6 +178,10 @@ def publish(session):
             for p in entries
             if p.startswith("references/") and p.endswith(".md")
         ]
+    session.execute(update(Skill).where(Skill.name.in_(RETIRED_ROLE_PACKS))
+                    .values(status="disabled", user_selectable=False))
+    session.execute(update(Bundle).where(Bundle.name.in_(RETIRED_ROLE_PACKS), Bundle.status == "current")
+                    .values(status="archived"))
     session.commit()
 
 

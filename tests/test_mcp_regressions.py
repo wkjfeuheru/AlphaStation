@@ -12,7 +12,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from finance_multiagent.data import registry
 from finance_multiagent.data.mcp_client import McpClient
 from finance_multiagent.data.normalize import normalize_invocation
-from finance_multiagent.domain import DomainError
+from finance_multiagent.core.domain import DomainError
 from finance_multiagent.services import connectors
 from finance_multiagent.services import artifact_content
 
@@ -42,21 +42,41 @@ def test_cache_retains_original_fetch_time_and_separates_configs(monkeypatch):
     row = connector()
     client = registry.McpRegistry()
     upstream = Mock(side_effect=[{"value": "first"}, {"value": "second"}, {"value": "third"}])
-    stamps = [datetime(2026, 1, 1, tzinfo=timezone.utc) + timedelta(seconds=i) for i in range(4)]
-    monkeypatch.setattr(registry, "now", lambda: stamps.pop(0))
-    monkeypatch.setattr(registry, "_insert_provenance", lambda *_: ("prv", None))
+    from itertools import count
+    from finance_multiagent.provenance import evidence
+    from finance_multiagent.core.ids import encode_id
+
+    counter = count()
+    clock = datetime.now(timezone.utc)
+    monkeypatch.setattr(registry, "now", lambda: clock + timedelta(seconds=next(counter)))
+    monkeypatch.setenv("FMA_S5_DATA_ENABLED", "1")
+    row.discovered_tools[0]["input_schema"] = {"type":"object"}
+    session = Mock()
+    session.scalar.return_value = SimpleNamespace(id=uuid4(), valid_until=clock+timedelta(days=1),
+        use={"retention":"response", "read":True, "retention_days":1, "ttl_seconds":60,
+             "schema_hash":evidence.schema_hash(row,"lookup")})
+    saved = {}
+    def persist(_session, record, _connector, workspace, *_args):
+        ident = uuid4()
+        saved[ident] = SimpleNamespace(workspace_id=workspace, raw_result=record["raw_result"])
+        return encode_id("prv",ident), None
+    session.get.side_effect = lambda _model, ident: saved[ident]
+    monkeypatch.setattr(registry, "_insert_provenance", persist)
+    monkeypatch.setattr(registry, "read_provenance_result", lambda _session, receipt: receipt.raw_result)
     monkeypatch.setattr(client, "_connector", lambda *_: row)
+    monkeypatch.setattr(registry.pressure, "admit", Mock())
+    monkeypatch.setattr(registry.pressure, "settle", Mock())
     monkeypatch.setattr(client, "_upstream", upstream)
     params = dict(connector_name=row.name, original_name="lookup", params={},
                   workspace_id=uuid4(), turn_id=None, plan_id=None, task_run_id=None, agent="leader")
-    first = client.call(Mock(), **params)
-    second = client.call(Mock(), **params)
+    first = client.call(session, **params)
+    second = client.call(session, **params)
     assert second["cache_hit"] and second["fetched_at"] == first["fetched_at"]
     row.updated_at += timedelta(seconds=1)
-    amended = client.call(Mock(), **params)
+    amended = client.call(session, **params)
     assert not amended["cache_hit"] and amended["raw_result"] == {"value": "second"}
     row.endpoint = "https://other.test/mcp"
-    moved = client.call(Mock(), **params)
+    moved = client.call(session, **params)
     assert not moved["cache_hit"] and moved["raw_result"] == {"value": "third"}
     assert moved["endpoint"] == row.endpoint
 

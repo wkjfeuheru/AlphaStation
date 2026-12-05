@@ -1,9 +1,11 @@
+from pathlib import Path
+
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from finance_multiagent.db.models import Artifact, File, Plan, Thread, User, Workspace
-from finance_multiagent.domain import DomainError
-from finance_multiagent.ids import LOCAL_USER_ID, decode_id
+from ..core.domain import DomainError
+from ..core.ids import LOCAL_USER_ID, decode_id
 from finance_multiagent.services.workspace_roots import default_volume_path, occupied_bind_paths
 
 
@@ -22,6 +24,10 @@ def network_admin(user):
     return user.id != LOCAL_USER_ID and user.role == "admin"
 
 
+def can_access_workspace(user, workspace):
+    return workspace.owner_id == user.id or network_admin(user)
+
+
 def workspace_scope(user):
     from sqlalchemy import true
     return true() if network_admin(user) else Workspace.owner_id == user.id
@@ -37,7 +43,7 @@ def parse_id(kind, public, message="对象不存在"):
 def owned_workspace(session: Session, user: User, public_id: str, *, for_update=False) -> Workspace:
     row = session.get(Workspace, parse_id("ws", public_id, "工作区不存在"),
                       with_for_update=True if for_update else None, populate_existing=for_update)
-    if row is None or (row.owner_id != user.id and not network_admin(user)):
+    if row is None or not can_access_workspace(user, row):
         raise DomainError("not_found", "工作区不存在")
     return row
 
@@ -71,5 +77,5 @@ def occupied_roots(session: Session, policy, skip=None):
 
 def fs_root(workspace, policy):
     if workspace.root_path:
-        return workspace.root_path
+        return str(Path(workspace.root_path) / (".fma-" + str(workspace.id)))
     return default_volume_path(policy, workspace.id)

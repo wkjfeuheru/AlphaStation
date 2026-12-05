@@ -4,7 +4,7 @@ from uuid import uuid4
 
 import pytest
 
-from finance_multiagent.domain import DomainError
+from finance_multiagent.core.domain import DomainError
 from finance_multiagent.services import budget
 from finance_multiagent.services.budget import assess_budget, ledger_cost
 

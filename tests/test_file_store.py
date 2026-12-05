@@ -34,3 +34,46 @@ def test_preview_prefix_skips_unpreviewable_without_consuming():
     stream = BytesIO(b"\x89PNG")
     assert preview_prefix("image/png", stream) is None
     assert stream.tell() == 0
+
+
+def test_streamed_preview_handles_nuls_and_multibyte_boundaries():
+    from io import BytesIO
+    from finance_multiagent.services.file_store import bounded_text
+    payload = bytes(9000) + "好啊吧".encode()
+    assert bounded_text(BytesIO(payload), 2) == ("好啊", True)
+    assert bounded_text(BytesIO(payload), 3) == ("好啊吧", False)
+
+
+@pytest.mark.parametrize(("pages", "limit", "expected", "read", "truncated"), [
+    ([], 8, "", 0, False),
+    (["", "", ""], 1, "\n", 2, True),
+    (["", "", ""], 2, "\n\n", 3, False),
+    (["abc", "def", "ghi"], 5, "abc\nd", 2, True),
+])
+def test_pdf_reports_real_pages_and_truncation(tmp_path, monkeypatch, pages, limit, expected, read, truncated):
+    from types import SimpleNamespace
+    from uuid import uuid4
+    from pypdf import PdfWriter
+    from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
+    from finance_multiagent.core.ids import encode_id
+    from finance_multiagent.services import workspace_files
+
+    path = tmp_path / "document.pdf"
+    writer = PdfWriter()
+    font = DictionaryObject({NameObject("/Type"): NameObject("/Font"), NameObject("/Subtype"): NameObject("/Type1"),
+                             NameObject("/BaseFont"): NameObject("/Helvetica")})
+    for content in pages:
+        page = writer.add_blank_page(width=200, height=200)
+        if content:
+            page["/Resources"][NameObject("/Font")] = DictionaryObject({NameObject("/F1"): font})
+            stream = DecodedStreamObject()
+            stream.set_data(f"BT /F1 12 Tf ({content}) Tj ET".encode())
+            page[NameObject("/Contents")] = stream
+    writer.write(str(path))
+    row = SimpleNamespace(id=uuid4(), workspace_id=uuid4(), storage_uri=path, name=path.name,
+                          mime="application/pdf", sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+    session = SimpleNamespace(get=lambda *_: row)
+    monkeypatch.setattr(workspace_files, "TOKEN_CHARS", limit)
+    result = workspace_files.invoke(session, row.workspace_id, "files.parse_pdf", {"file_id": encode_id("file", row.id)})
+    assert (result["text"], result["pages"], result["pages_read"], result["truncated"]) == (
+        expected, len(pages), read, truncated)

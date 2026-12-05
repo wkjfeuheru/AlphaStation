@@ -40,3 +40,21 @@ def test_b10_bound_copy_rejects_missing_original(tmp_path):
     with pytest.raises(ValueError, match="missing"):
         snapshots().copy_bound(tmp_path, tmp_path / "bound.json", tmp_path / "blobs",
                                [("research/memos/.store/missing", "0" * 64)])
+
+
+def test_cleaned_bound_upload_requires_both_receipt_and_absence(tmp_path, monkeypatch):
+    module = snapshots()
+    present = tmp_path / "soft-deleted"
+    present.write_bytes(b"retained")
+    sha = hashlib.sha256(present.read_bytes()).hexdigest()
+    archive, blobs = tmp_path / "bound.json", tmp_path / "blobs"
+    inventory = [(present.name, sha, False), ("removed", "0" * 64, True)]
+    assert module.copy_bound(tmp_path, archive, blobs, inventory) == 1
+    dest = tmp_path / "restore"
+    dest.mkdir()
+    monkeypatch.setattr(module.os, "chown", lambda *_: None, raising=False)
+    module.restore_bound(dest, archive, blobs)
+    assert (dest / present.name).read_bytes() == b"retained"
+    assert not (dest / "removed").exists()
+    with pytest.raises(ValueError, match="still exists"):
+        module.copy_bound(tmp_path, archive, blobs, [(present.name, sha, True)])

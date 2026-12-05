@@ -1,7 +1,7 @@
 import hashlib
 import json
 
-from finance_multiagent.domain import DomainError
+from ..core.domain import DomainError
 
 
 def idempotency_identity(header, client_msg_id):

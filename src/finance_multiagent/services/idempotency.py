@@ -1,11 +1,12 @@
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import select, text
+from sqlalchemy.orm import defer
 
 from finance_multiagent.db.models import ApiIdempotency
-from finance_multiagent.domain import DomainError
-from finance_multiagent.ids import new_uuid
-from finance_multiagent.services.clock import now
+from ..core.domain import DomainError
+from ..core.ids import new_uuid
+from ..core.clock import now
 
 
 def find_receipt(session, actor_id, path, key, request_hash, *, durable=False):
@@ -13,9 +14,12 @@ def find_receipt(session, actor_id, path, key, request_hash, *, durable=False):
         text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
         {"key": f"{actor_id}/{path}/{key}"},
     )
-    row = session.scalar(select(ApiIdempotency).where(
+    query = select(ApiIdempotency).where(
         ApiIdempotency.actor_id == actor_id, ApiIdempotency.path == path, ApiIdempotency.key == key,
-    ))
+    )
+    # Durable receipts do not depend on expiry. Older max-UTC sentinels can
+    # exceed Python's datetime range when PostgreSQL renders them in UTC+offset.
+    row = session.scalar(query.options(defer(ApiIdempotency.expires_at)) if durable else query)
     if row is not None and not durable and row.expires_at <= now():
         session.delete(row)
         session.flush()
@@ -29,5 +33,5 @@ def save_receipt(session, actor_id, path, key, request_hash, status, body, *, du
     session.add(ApiIdempotency(
         id=new_uuid(), actor_id=actor_id, path=path, key=key, request_hash=request_hash,
         response_status=status, response_json=body,
-        expires_at=datetime.max.replace(tzinfo=timezone.utc) if durable else now() + timedelta(hours=24),
+        expires_at=datetime(9998, 12, 31, tzinfo=timezone.utc) if durable else now() + timedelta(hours=24),
     ))

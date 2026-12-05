@@ -2,10 +2,18 @@ from fastapi import Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from finance_multiagent.domain import DomainError
+from ..core.domain import DomainError
 
 STATUS = {
+    'confirmation_required': 409,
+    'state_conflict': 409, 'stale_execution': 409, 'unknown_call': 409,
+    'permission_denied': 403, 'resource_not_found': 404, 'contract_violation': 422,
+    'quota_exceeded': 429, 'budget_unconfigured': 503, 'dependency_unavailable': 503,
+    'release_in_progress': 503,
+    'cursor_invalid': 400, 'cursor_expired': 410, 'provenance_write_failed': 503,
     "context_overflow": 422,
+    "source_authorization_required":403, "evidence_dependency":409, "context_pending_call":409,
+    "memory_unavailable":503, "embedding_unavailable":503, "embedding_contract":502,
     "optional_task_degrade_denied":409,
     "approval_expired":409, "approval_not_pending":409, "artifact_not_exportable":409,
     "render_binding_mismatch":409, "provenance_incomplete":409,

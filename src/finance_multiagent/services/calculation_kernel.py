@@ -9,6 +9,8 @@ def evaluate(operation, values):
     with localcontext() as ctx:
         ctx.prec = 34
         nums = [Decimal(x) for x in values]
+        if not nums or (operation in {"subtract", "divide", "percent_change"} and len(nums) != 2):
+            raise ValueError("invalid operand count")
         if operation == "add":
             value = sum(nums)
         elif operation == "subtract":

@@ -5,7 +5,7 @@ from math import isfinite
 from operator import ge, gt, le, lt
 from zoneinfo import ZoneInfo
 
-from finance_multiagent.domain import DomainError
+from ..core.domain import DomainError
 
 SHANGHAI = ZoneInfo("Asia/Shanghai")
 COMPARISONS = {"gte": ge, "gt": gt, "lte": le, "lt": lt}

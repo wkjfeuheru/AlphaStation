@@ -1,4 +1,4 @@
-from finance_multiagent.infrastructure import bucket_name, object_store
+from ..core.infra import bucket_name, object_store
 from finance_multiagent.services.task_graph import require
 
 

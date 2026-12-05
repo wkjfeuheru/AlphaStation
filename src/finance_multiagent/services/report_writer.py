@@ -5,7 +5,7 @@ import json
 import re
 
 from ..agent.runtime import run_agent
-from ..domain import DomainError
+from ..core.domain import DomainError
 from .report_evidence import METRICS, format_context
 from .reports import GAP, LIMITATIONS, SECTIONS, compile_report, single_statement
 from .task_graph import require

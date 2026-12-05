@@ -1,7 +1,7 @@
 ---
 name: evidence_research
 description: 证据研究：经数据网关取数并汇编为可核验的事实清单，登记缺口，不做判断与估值
-version: 1.0.1
+version: 1.0.2
 allowed-tools:
   - load_skill
 ---

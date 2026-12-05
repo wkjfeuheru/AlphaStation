@@ -13,14 +13,14 @@ from finance_multiagent.api.provenance import listing as sources
 from finance_multiagent.db.models import ApiIdempotency, Artifact, CostLedger, Plan, Task, TaskRun, Workspace
 from finance_multiagent.db.orchestration import Bundle, PlanEvent, Skill
 from finance_multiagent.db.session import session_factory
-from finance_multiagent.domain import DomainError
-from finance_multiagent.ids import encode_id, new_uuid
+from ..core.domain import DomainError
+from ..core.ids import encode_id, new_uuid
 from finance_multiagent.services import plans, skills
 from finance_multiagent.services.artifact_content import read_artifact
 from finance_multiagent.services.access import current_user, owned_workspace, parse_id
 from finance_multiagent.services.audit import record
-from finance_multiagent.services.clock import now
-from finance_multiagent.services.paging import decode_cursor, encode_cursor
+from ..core.clock import now
+from ..core.paging import decode_cursor, encode_cursor
 from finance_multiagent.services.task_graph import digest, require
 from finance_multiagent.services.workspaces import _limit
 
@@ -36,11 +36,47 @@ def owned(session, plan_id, lock=False):
     return p
 
 
+@router.get("/agent-roles")
+def agent_roles(s: Session = DB):
+    from finance_multiagent.services.subagent_roles import catalog
+
+    current_user(s)
+    return {"items": [
+        {"id": role.id, "name": role.name, "description": role.description,
+         "version": role.version, "enabled": role.enabled}
+        for role in catalog().values()
+    ]}
+
+
+@router.get("/plans/{plan_id}/instances")
+def plan_instances(plan_id: str, s: Session = DB):
+    from finance_multiagent.services.subagents import instances
+
+    return {"items": instances(s, owned(s, plan_id).id)}
+
+
+@router.get("/instances/{instance_id}")
+def instance_detail(instance_id: str, s: Session = DB):
+    from finance_multiagent.db.subagents import SubagentDispatch, SubagentInstance
+    from finance_multiagent.services.subagents import detail
+
+    ident = parse_id("ins", instance_id)
+    instance = s.get(SubagentInstance, ident)
+    row = s.get(SubagentDispatch, instance.dispatch_id if instance else ident)
+    require(row, "not_found", "子 Agent 实例不存在")
+    owned(s, encode_id("pl", row.plan_id))
+    return detail(s, row, instance)
+
+
 def task_view(s, t, history=False):
+    from finance_multiagent.provenance.evidence import run_content, redact_result
     view = {
         "id": encode_id("tk", t.id),
         "plan_id": encode_id("pl", t.plan_id),
         "task_key": t.task_key,
+        "task_version": getattr(t, 'task_version', 1),
+        "logical_step_id": str(t.logical_step_id) if getattr(t, 'logical_step_id', None) else None,
+        "replaces_task_id": encode_id('tk', t.replaces_task_id) if getattr(t, 'replaces_task_id', None) else None,
         "kind": t.kind,
         "profile": t.profile,
         "status": t.status,
@@ -53,21 +89,26 @@ def task_view(s, t, history=False):
         "skill_binding": t.skill_binding,
         "input_ports": list(t.input_bindings),
         "output_ports": list(t.outputs_spec),
-        "brief": t.brief,
+        "brief": redact_result(s, {key: value for key, value in t.brief.items() if key != "program"}, workspace=t.workspace_id),
         "input_bindings": t.input_bindings,
         "outputs_spec": t.outputs_spec,
     }
     if history:
+        from finance_multiagent.db.sandbox import SandboxExecution
+        from finance_multiagent.services.sandbox_store import public
+
+        view["sandbox_executions"] = [public(item) for item in s.scalars(select(SandboxExecution)
+            .where(SandboxExecution.task_id == t.id).order_by(SandboxExecution.queued_at.desc()).limit(32))]
         view["task_runs"] = [
             {
                 "id": encode_id("tr", r.id),
                 "task_id": view["id"],
                 "attempt": r.attempt,
                 "status": r.status,
-                "resolved_inputs": r.resolved_inputs,
+                "resolved_inputs": run_content(s, r, r.resolved_inputs),
                 "input_fingerprint": r.input_fingerprint,
                 "skill_binding": r.skill_binding,
-                "output_ports": r.output_ports,
+                "output_ports": run_content(s, r, r.output_ports),
                 "usage": r.usage_json,
                 "tool_surface_hash": r.tool_surface_hash,
                 "error": r.error,
@@ -80,18 +121,24 @@ def task_view(s, t, history=False):
     return view
 
 
-def plan_view(s, p, detail=False):
-    rows = plans.task_rows(s, p)
-    summary = {
-        k: 0 for k in ("pending", "ready", "running", "retrying", "succeeded", "failed", "waiting", "cancelled")
-    }
-    for t in rows:
-        summary[t.status.lower()] += 1
-    cost, tokens = s.execute(
-        select(
-            func.sum(CostLedger.cost_cny), func.sum(CostLedger.prompt_tokens + CostLedger.completion_tokens)
-        ).where(CostLedger.plan_id == p.id)
-    ).one()
+def plan_view(s, p, detail=False, batch=None):
+    root = getattr(p, 'runtime_version', 1) == 2
+    if root and detail:
+        p = plans.locked(s, p.id)
+    summary = dict.fromkeys(("pending", "ready", "running", "retrying", "recovering", "cancelling",
+                             "succeeded", "failed", "waiting", "cancelled"), 0)
+    if batch is None:
+        rows = plans.task_rows(s, p)
+        if p.orchestration is not None:
+            superseded = {task.replaces_task_id for task in rows if task.replaces_task_id}
+            rows = [task for task in rows if task.id not in superseded]
+        for task in rows:
+            summary[task.status.lower()] += 1
+        cost, tokens = s.execute(select(func.sum(CostLedger.cost_cny),
+            func.sum(CostLedger.prompt_tokens + CostLedger.completion_tokens)).where(CostLedger.plan_id == p.id)).one()
+    else:
+        summary.update(batch["tasks"].get(p.id, {}))
+        cost, tokens = batch["costs"].get(p.id, (0, 0))
     view = {
         "id": encode_id("pl", p.id),
         "workspace_id": encode_id("ws", p.workspace_id),
@@ -109,7 +156,7 @@ def plan_view(s, p, detail=False):
         "plan_version": p.plan_version,
         "completion_policy": p.completion_policy,
         "completion_verdict": p.completion_verdict,
-        "task_summary": {"total": len(rows), **summary},
+        "task_summary": {"total": sum(summary.values()), **summary},
         "cost_cny": money(cost or 0),
         "tokens": tokens or 0,
         "created_by": p.created_by,
@@ -143,10 +190,82 @@ def plan_view(s, p, detail=False):
             approvals=approvals,
             pending_approvals=[a for a in approvals if a["status"] == "pending" and not a["overdue"]],
         )
+    if root:
+        from finance_multiagent.db.execution import PlanRun, BudgetAccount
+        from finance_multiagent.events.cursor import encode
+        from finance_multiagent.services.result_delivery import public_run_ports, status_view
+        view.update(execution_status=p.execution_status, execution_mode=p.execution_mode or ('direct' if p.source == 'direct' else None),
+            current_plan_run_id=encode_id('prun', p.current_plan_run_id) if p.current_plan_run_id else None,
+            snapshot_seq=p.event_seq,
+            event_cursor=encode('plan', p.id, p.workspace_id, (batch['actor'] if batch else current_user(s).id), p.event_seq),
+            active_ms=p.active_ms)
+        view.update(batch["deliveries"].get(p.id, {}) if batch else status_view(s, p))
+        if p.orchestration is not None:
+            from finance_multiagent.db.planning import RouteDecision
+            decision = (batch["routes"].get(p.route_decision_id) if batch else s.get(RouteDecision, p.route_decision_id)) if p.route_decision_id else None
+            view.update(routing_status=p.orchestration.get('routing'),
+                        route_decision_id=str(decision.id) if decision else None,
+                        route_candidate=decision.decision['candidate'] if decision else None)
+        if p.execution_status == 'WAITING':
+            waiting = batch['waits'].get(p.id) if batch else s.scalar(select(PlanEvent).where(PlanEvent.plan_id == p.id, PlanEvent.type == 'plan.waiting')
+                               .order_by(PlanEvent.seq.desc()).limit(1))
+            view["can_complete_initial_budget"] = bool(detail and waiting and waiting.payload.get("reason") == "budget_unconfigured"
+                and not p.current_plan_run_id and not p.pause_requested and (p.root_spec or {}).get("initiator_id") == str(current_user(s).id))
+            view['waiting_condition'] = {'reason': waiting.payload.get('reason'), 'event_id': str(waiting.id)} if waiting else None
+        if detail:
+            view['plan_runs'] = [{'id': encode_id('prun', r.id), 'attempt': r.attempt, 'status': r.status,
+                'checkpoint_id': r.checkpoint_id, 'output_ports': public_run_ports(s, p, r.output_ports, run=r), 'error': r.error,
+                'started_at': iso(r.started_at), 'ended_at': iso(r.ended_at)}
+                for r in s.scalars(select(PlanRun).where(PlanRun.plan_id == p.id).order_by(PlanRun.attempt))]
+            view['budget'] = {a.dimension: {'limit': str(a.limit_amount) if a.limit_amount is not None else None,
+                'spent': str(a.spent), 'held': str(a.held), 'closure_reserve': str(a.closure_reserve)}
+                for a in s.scalars(select(BudgetAccount).where(BudgetAccount.plan_id == p.id))}
     return view
 
 
-def paginate(s, query, key, cursor, limit, view, descending=False):
+def list_views(s, rows):
+    from uuid import UUID
+    from sqlalchemy.orm import aliased
+    from ..db.delivery import DeliveryRecord
+    from ..db.planning import RouteDecision
+
+    ids = [row.id for row in rows]
+    if not ids:
+        return []
+    replacement = aliased(Task)
+    dynamic = [row.id for row in rows if row.orchestration is not None]
+    counts = select(Task.plan_id, Task.status, func.count()).where(Task.plan_id.in_(ids))
+    if dynamic:
+        replaced = select(replacement.id).where(replacement.plan_id == Task.plan_id,
+                                                  replacement.replaces_task_id == Task.id).exists()
+        counts = counts.where(~Task.plan_id.in_(dynamic) | ~replaced)
+    tasks = {}
+    for ident, status, count in s.execute(counts.group_by(Task.plan_id, Task.status)):
+        tasks.setdefault(ident, {})[status.lower()] = count
+    costs = {ident: (cost, tokens) for ident, cost, tokens in s.execute(select(CostLedger.plan_id,
+        func.sum(CostLedger.cost_cny), func.sum(CostLedger.prompt_tokens + CostLedger.completion_tokens))
+        .where(CostLedger.plan_id.in_(ids)).group_by(CostLedger.plan_id))}
+    routes = {r.id: r for r in s.scalars(select(RouteDecision).where(RouteDecision.id.in_(
+        [row.route_decision_id for row in rows if row.route_decision_id])))}
+    waits = {e.plan_id: e for e in s.scalars(select(PlanEvent).where(PlanEvent.type == 'plan.waiting',
+        PlanEvent.plan_id.in_([row.id for row in rows if row.execution_status == 'WAITING']))
+        .distinct(PlanEvent.plan_id).order_by(PlanEvent.plan_id, PlanEvent.seq.desc()))}
+    configs = {row.id: row.orchestration["delivery"] for row in rows if (row.orchestration or {}).get("delivery")}
+    records = {}
+    for record in s.scalars(select(DeliveryRecord).where(DeliveryRecord.result_version_id.in_(
+            [UUID(c["candidate"]) for c in configs.values() if c.get("candidate")])).order_by(DeliveryRecord.purpose)):
+        records.setdefault(record.result_version_id, {})[record.purpose] = record.status
+    deliveries = {}
+    for ident, config in configs.items():
+        candidate = UUID(config["candidate"]) if config.get("candidate") else None
+        statuses = records.get(candidate, {})
+        deliveries[ident] = {"result_version_id": encode_id("rv", candidate) if candidate else None,
+            "delivery_status": statuses.get(config["purpose"], next(iter(statuses.values()), "incomplete"))}
+    batch = dict(tasks=tasks, costs=costs, waits=waits, routes=routes, deliveries=deliveries, actor=current_user(s).id)
+    return [plan_view(s, row, batch=batch) for row in rows]
+
+
+def paginate(s, query, key, cursor, limit, view=None, descending=False, *, batch_view=None):
     limit = _limit(limit)
     if cursor:
         val = decode_cursor(cursor, 1)[0]
@@ -165,7 +284,7 @@ def paginate(s, query, key, cursor, limit, view, descending=False):
         query = query.where(key < val if descending else key > val)
     rows = list(s.scalars(query.order_by(key.desc() if descending else key).limit(limit + 1)))
     return page(
-        [view(x) for x in rows[:limit]],
+        batch_view(s, rows[:limit]) if batch_view else [view(x) for x in rows[:limit]],
         encode_cursor([getattr(rows[limit - 1], key.key)]) if len(rows) > limit else None,
     )
 
@@ -190,8 +309,14 @@ def create(
                 "idempotency_conflict",
                 "幂等键对应不同请求",
             )
+            owned(s, old.response_json['id'])
             return old.response_json
-    p = plans.create(s, body)
+    if 'objective' in body:
+        from finance_multiagent.services.research_admission import admit
+        p = admit(s, body)
+    else:
+        require(body.get('source') == 'direct', 'execution_mode_invalid', '新研究请提交 objective 与可选 requested_mode')
+        p = plans.create(s, body)
     result = plan_view(s, p)
     if key:
         s.add(
@@ -230,6 +355,7 @@ def listing(
     workspace_id: str | None = None,
     status: str | None = None,
     source: str | None = None,
+    execution_mode: str | None = None,
     ticker: str | None = None,
     q: str | None = None,
     waiting_reason: str | None = None,
@@ -245,6 +371,8 @@ def listing(
         query = query.where(Plan.status.in_(status.split(",")))
     if source:
         query = query.where(Plan.source == source)
+    if execution_mode:
+        query = query.where(Plan.execution_mode == execution_mode)
     if ticker:
         query = query.where(Plan.inputs["ticker"].astext == ticker)
     if waiting_reason:
@@ -257,12 +385,102 @@ def listing(
             except DomainError:
                 pass
         query = query.where(or_(*conditions))
-    return paginate(s, query, Plan.id, cursor, limit, lambda p: plan_view(s, p), True)
+    return paginate(s, query, Plan.id, cursor, limit, descending=True, batch_view=list_views)
 
 
 @router.get("/plans/{plan_id}")
 def detail(plan_id: str, s: Session = DB):
     return plan_view(s, owned(s, plan_id), True)
+
+
+@router.get('/plans/{plan_id}/tasks')
+def plan_tasks(plan_id: str, s: Session = DB):
+    snapshot = plan_view(s, owned(s, plan_id), True)
+    return {k: snapshot[k] for k in ('tasks', 'dependencies', 'plan_version')}
+
+
+@router.get('/plans/{plan_id}/supplements')
+def list_supplements(plan_id: str, s: Session = DB):
+    from finance_multiagent.db.planning import PlanChange, Supplement
+    from finance_multiagent.services.research_controls import supplement_view
+    p = owned(s, plan_id)
+    rows=list(s.scalars(select(Supplement).where(Supplement.plan_id==p.id).order_by(Supplement.created_at.desc()).limit(100)))
+    versions={row.applied_plan_version for row in rows if row.applied_plan_version is not None}
+    changes={row.new_version:row.outcome for row in s.scalars(select(PlanChange).where(
+        PlanChange.plan_id==p.id,PlanChange.new_version.in_(versions)))} if versions else {}
+    stage=((p.orchestration or {}).get("pending_edit") or {}).get("payload",{})
+    pending=set(stage.get("apply_supplements",[]))
+    return {"items":[{**supplement_view(row),"application_status":
+        "pending" if str(row.id) in pending and row.status=="received" else row.status,
+        "affected_steps":changes.get(row.applied_plan_version,{}).get("affected",[])} for row in rows]}
+
+
+def mutation_receipt(s, path, key, body, version):
+    from finance_multiagent.services.idempotency import find_receipt
+    require(key and len(key) <= 160, 'invalid_argument', '请提供 Idempotency-Key')
+    actor = encode_id('us', current_user(s).id)
+    signature = digest({'body': body, 'version': version}).removeprefix('sha256:')
+    return actor, signature, find_receipt(s, actor, path, key, signature, durable=True)
+
+
+@router.post('/plans/{plan_id}/supplements', status_code=202)
+def supplement(plan_id: str, body: dict, request: Request, s: Session = DB,
+               key: str | None = Header(None, alias='Idempotency-Key')):
+    from finance_multiagent.services import research_controls as control, idempotency
+    path = request.url.path
+    actor, signature, receipt = mutation_receipt(s, path, key, body, None)
+    p = owned(s, plan_id, True)
+    if receipt:
+        return receipt.response_json
+    result = control.submit_supplement(s, p, current_user(s), body)
+    idempotency.save_receipt(s, actor, path, key, signature, 202, result, durable=True)
+    audit(s, p, 'supplement', request, {'supplement_id': result['id']})
+    s.commit()
+    return result
+
+
+@router.post('/plans/{plan_id}/route-confirmation', status_code=202)
+def route_confirmation(plan_id: str, body: dict, request: Request, s: Session = DB,
+                       key: str | None = Header(None, alias='Idempotency-Key'),
+                       expected: str | None = Header(None, alias='If-Match')):
+    from finance_multiagent.services import research_controls as control, idempotency
+    path = request.url.path
+    actor, signature, receipt = mutation_receipt(s, path, key, body, expected)
+    p = owned(s, plan_id, True)
+    if receipt:
+        return receipt.response_json
+    control.version(p, expected)
+    control.confirm_route(s, p, current_user(s), body)
+    audit(s, p, 'route_confirmation', request, {'decision_id': body['decision_id']})
+    result = plan_view(s, p)
+    idempotency.save_receipt(s, actor, path, key, signature, 202, result, durable=True)
+    s.commit()
+    return result
+
+
+@router.post('/tasks/{task_id}/cancel', status_code=202)
+def cancel_task(task_id: str, body: dict, request: Request, s: Session = DB,
+                key: str | None = Header(None, alias='Idempotency-Key'),
+                expected: str | None = Header(None, alias='If-Match')):
+    from finance_multiagent.services import dynamic_plan, research_controls as control, idempotency
+    path = request.url.path
+    actor, signature, receipt = mutation_receipt(s, path, key, body, expected)
+    ident = parse_id('tk', task_id)
+    row = s.get(Task, ident)
+    require(row, 'not_found', '任务不存在')
+    p = owned(s, encode_id('pl', row.plan_id), True)
+    if receipt:
+        return receipt.response_json
+    control.authorized(s, p, current_user(s))
+    control.version(p, expected)
+    reason = body.get('reason') or '用户取消分支'
+    require(isinstance(reason, str) and len(reason) <= 2000, 'invalid_argument', '取消原因无效')
+    row = dynamic_plan.cancel_branch(s, p.id, ident, reason=reason)
+    audit(s, p, 'cancel_task', request, {'task_id': task_id})
+    result = task_view(s, row)
+    idempotency.save_receipt(s, actor, path, key, signature, 202, result, durable=True)
+    s.commit()
+    return result
 
 
 @router.get("/tasks/{task_id}")
@@ -274,16 +492,28 @@ def task(task_id: str, s: Session = DB):
 
 
 @router.get("/plans/{plan_id}/events")
-def events(plan_id: str, request: Request, last: str = Header("0", alias="Last-Event-ID"), s: Session = DB):
-    ident = owned(s, plan_id).id
+def events(plan_id: str, request: Request, last: str | None = Header(None, alias="Last-Event-ID"),
+           cursor: str | None = None, s: Session = DB):
+    p = owned(s, plan_id)
+    ident, workspace, user = p.id, p.workspace_id, current_user(s).id
+    root_stream = p.runtime_version == 2
+    from finance_multiagent.events import cursor as event_cursor
     try:
-        start = int(last)
+        token = last or cursor
+        if root_stream:
+            low, high = s.execute(select(func.min(PlanEvent.seq),func.max(PlanEvent.seq))
+                                  .where(PlanEvent.plan_id==ident)).one()
+            after = None if token=="0" else token
+            start = event_cursor.position(after, "plan", ident, workspace, user, earliest=low, latest=high or 0)
+        else:
+            start = int(token or "0")
     except ValueError as exc:
         raise DomainError("invalid_argument", "无效事件游标") from exc
     s.rollback()
 
     def batch(cursor):
         with session_factory()() as db:
+            owned_workspace(db, current_user(db), encode_id('ws', workspace))
             return list(
                 db.scalars(
                     select(PlanEvent)
@@ -301,9 +531,10 @@ def events(plan_id: str, request: Request, last: str = Header("0", alias="Last-E
         while not await request.is_disconnected():
             for row in await asyncio.to_thread(batch, cursor):
                 cursor = row.seq
+                public_cursor = event_cursor.encode('plan', ident, workspace, user, cursor) if root_stream else cursor
                 yield (
-                    f"id: {cursor}\nevent: {row.type}\ndata: "
-                    + json.dumps({**row.payload, "seq": cursor}, ensure_ascii=False)
+                    f"id: {public_cursor}\nevent: {row.type}\ndata: "
+                    + json.dumps({**row.payload, 'event_id': str(row.id), "seq": cursor}, ensure_ascii=False)
                     + "\n\n"
                 )
             if time.monotonic() - heartbeat >= 15:
@@ -319,6 +550,17 @@ def events(plan_id: str, request: Request, last: str = Header("0", alias="Last-E
     )
 
 
+@router.get("/plans/{plan_id}/timeline")
+def timeline(plan_id: str, s: Session=DB):
+    plan=owned(s,plan_id)
+    events=list(s.scalars(select(PlanEvent).where(PlanEvent.plan_id==plan.id)
+                          .order_by(PlanEvent.seq.desc()).limit(100)))
+    permitted={"task_id","task_key","tool","status","reason","language","error_code","plan_seq","ts"}
+    return {"items":[{"type":event.type,"seq":event.seq,
+        **{key:value for key,value in event.payload.items() if key in permitted}}
+        for event in reversed(events)]}
+
+
 @router.post("/plans/{plan_id}/pause", status_code=202)
 def pause(plan_id: str, request: Request, s: Session = DB):
     p = owned(s, plan_id, True)
@@ -328,6 +570,14 @@ def pause(plan_id: str, request: Request, s: Session = DB):
         "计划当前不可暂停",
     )
     p.pause_requested = True
+    if p.runtime_version == 2:
+        from finance_multiagent.services.root_execution import transition
+        if p.execution_status == 'PENDING':
+            transition(s, p, 'WAITING', reason='paused')
+        plans.event(s, p, 'plan.pause_requested')
+        audit(s, p, 'pause', request)
+        s.commit()
+        return plan_view(s, p)
     if not any(t.status == "RUNNING" for t in plans.task_rows(s, p)):
         p.status, p.waiting_reason = "waiting", "paused"
     plans.event(s, p, "plan.pause_requested")
@@ -336,9 +586,32 @@ def pause(plan_id: str, request: Request, s: Session = DB):
     return plan_view(s, p)
 
 
+@router.post("/plans/{plan_id}/initial-budget", status_code=202)
+def complete_initial_budget(plan_id: str, request: Request, s: Session = DB,
+                            expected: str | None = Header(None, alias="If-Match")):
+    from finance_multiagent.services import research_controls
+    p = owned(s, plan_id, True)
+    research_controls.complete_initial_budget(s, p, current_user(s), expected)
+    audit(s, p, "initial_budget.completed", request)
+    s.commit()
+    return plan_view(s, p)
+
+
 @router.post("/plans/{plan_id}/resume", status_code=202)
 def resume(plan_id: str, request: Request, s: Session = DB):
     p = owned(s, plan_id, True)
+    if p.runtime_version == 2:
+        require(p.execution_status == 'WAITING' and p.pause_requested,
+                'plan_not_paused', '研究没有可恢复的用户暂停')
+        from finance_multiagent.services.root_execution import resume as resume_root
+        p.pause_requested = False
+        resume_root(s, p.id)
+        audit(s, p, 'resume', request)
+        s.commit()
+        return plan_view(s, p)
+    from finance_multiagent.services.release_control import require_resumption
+
+    require_resumption(s, p.id)
     require(p.pause_requested and p.status in {"waiting", "running"}, "plan_not_paused", "计划没有暂停")
     p.pause_requested, p.status, p.waiting_reason = False, "planned", None
     plans.event(s, p, "plan.resumed")
@@ -375,6 +648,7 @@ def member(s, p, task_id):
 @router.post("/plans/{plan_id}/tasks/{task_id}/retry", status_code=202)
 def retry(plan_id: str, task_id: str, request: Request, s: Session = DB):
     p = owned(s, plan_id, True)
+    require(p.orchestration is None, 'state_conflict', '请通过补充要求由主 Agent 组织补救')
     t = member(s, p, task_id)
     require(p.status != "cancelled" and t.status == "FAILED", "task_not_failed", "仅失败任务可重试")
     require(t.attempts < t.max_attempts, "attempt_limit_reached", "已达尝试上限")
@@ -477,9 +751,15 @@ def report_fields(s, row):
 
 def assert_exportable(s, row, download):
     from ..services.reports import FINAL
+    from finance_multiagent.provenance.evidence import require_artifact_access
+    from finance_multiagent.services.result_exports import artifact_access
+
+    require_artifact_access(s,row,"export" if download else "read")
+    export = artifact_access(s, row)
 
     if row.kind in FINAL or (download and row.kind in {"draft", "report_json"}):
         require(report_fields(s, row).get("exportable"), "artifact_not_exportable", "此版本尚未获批并完成渲染")
+    return export
 
 
 def audit_export(s, row, request):
@@ -579,7 +859,7 @@ def artifact_versions(artifact_id: str, cursor: str | None = None, limit: int = 
 @router.get("/artifacts/{artifact_id}/content")
 def artifact_content(artifact_id: str, request: Request, download: bool = False, s: Session = DB):
     row = owned_artifact(s, artifact_id)
-    assert_exportable(s, row, download)
+    export = assert_exportable(s, row, download)
     raw = read_artifact(row)
     headers = {}
     if download:
@@ -590,7 +870,8 @@ def artifact_content(artifact_id: str, request: Request, download: bool = False,
             "final_pdf": "pdf",
             "report_json": "json",
         }.get(row.kind, "bin")
-        headers["Content-Disposition"] = f'attachment; filename="{row.kind}-v{row.version}.{suffix}"'
+        filename = export.filename if export else f"{row.kind}-v{row.version}.{suffix}"
+        headers["Content-Disposition"] = f'attachment; filename="{filename}"'
         audit_export(s, row, request)
         s.commit()
     return Response(
@@ -609,10 +890,13 @@ def artifact_content(artifact_id: str, request: Request, download: bool = False,
 
 def card(s, row):
     b = s.get(Bundle, row.current_bundle_id)
+    manifest=b.manifest or {}
     return {
         "name": row.name,
         "kind": row.kind,
         "description": row.description,
+        "method_summary":manifest.get("method_summary") or row.description,
+        "materials":manifest.get("materials") or [],
         "status": row.status,
         "adapter": row.adapter,
         "workflow_name": row.workflow_name,
@@ -650,7 +934,7 @@ def catalog(
     s: Session = DB,
 ):
     current_user(s)
-    query = select(Skill)
+    query = select(Skill).where(Skill.name.not_in(skills.RETIRED_ROLE_PACKS))
     if kind:
         query = query.where(Skill.kind == kind)
     if user_selectable is not None:
@@ -676,6 +960,8 @@ def skill(name: str, s: Session = DB):
 def toggle(name: str, body: dict, s: Session = DB):
     require(current_user(s).role == "admin", "forbidden", "需要管理员权限")
     require(body.get("status") in {"enabled", "disabled"}, "invalid_argument", "无效的技能状态")
+    require(name not in skills.RETIRED_ROLE_PACKS or body["status"] == "disabled",
+            "skill_selection_invalid", "此技能已归档")
     row = skills.find(s, name)
     row.status = body["status"]
     s.commit()

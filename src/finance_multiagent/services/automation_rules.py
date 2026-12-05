@@ -9,7 +9,7 @@ from sqlalchemy import select
 
 from finance_multiagent.data.registry import McpRegistry
 from finance_multiagent.db.models import Connector
-from finance_multiagent.domain import DomainError
+from ..core.domain import DomainError
 from finance_multiagent.services.access import current_user, owned_workspace
 from finance_multiagent.services.automation_market import (
     COMPARISONS,
@@ -19,7 +19,7 @@ from finance_multiagent.services.automation_market import (
     quote_result,
 )
 from finance_multiagent.services.automation_news import news_result
-from finance_multiagent.services.clock import now
+from ..core.clock import now
 
 NEWS = ("daily_news", "important_news")
 MARKET = ("price_alert", "close_summary")

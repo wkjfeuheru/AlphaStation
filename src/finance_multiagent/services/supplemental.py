@@ -1,7 +1,7 @@
 """Apply supplemental_task_suggestions after a Task succeeds."""
 
-from finance_multiagent.domain import DomainError
-from finance_multiagent.ids import encode_id
+from ..core.domain import DomainError
+from ..core.ids import encode_id
 from finance_multiagent.services import plans
 
 

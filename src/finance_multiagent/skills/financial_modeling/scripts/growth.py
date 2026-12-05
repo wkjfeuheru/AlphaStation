@@ -1,21 +1,50 @@
 """Growth and period changes with explicit comparability; Decimal only."""
 
 from decimal import Decimal, localcontext
+from typing import NamedTuple
 import re
 from io_contract import cli, comparable, number, positive, scalar, decimal
 
 
-def endpoint(period):
+class ReportingPeriod(NamedTuple):
+    year: int
+    first_quarter: int
+    last_quarter: int
+    granularity: str
+
+
+def reporting_period(period, basis=""):
     match = re.fullmatch(r"((?:19|20)\d{2})(?:Q([1-4])|H1)?", period)
     if not match:
         raise ValueError("Explicit annual/quarter period required")
-    return int(match[1]), int(match[2] or (2 if period.endswith("H1") else 4))
+    year = int(match[1])
+    if match[2]:
+        quarter = int(match[2])
+        cumulative = any(t in basis.lower() for t in ("cumulative", "ytd", "累计"))
+        return ReportingPeriod(year, 1 if cumulative else quarter, quarter, "quarter")
+    if "single_quarter" in basis.lower() or "单季度" in basis:
+        raise ValueError("Single-quarter basis requires an explicit quarter")
+    if period.endswith("H1"):
+        return ReportingPeriod(year, 1, 2, "half")
+    return ReportingPeriod(year, 1, 4, "year")
+
+
+def endpoint(period):
+    window = reporting_period(period)
+    return window.year, window.last_quarter
 
 
 def calculate(method, current, base, years=None):
     comparable([current, base], ("entity", "unit", "currency", "basis"))
-    cy, cq = endpoint(current["context"]["period"])
-    by, bq = endpoint(base["context"]["period"])
+    current_period, base_period = (reporting_period(item["context"]["period"], item["context"]["basis"])
+                                   for item in (current, base))
+    cy, cq = current_period.year, current_period.last_quarter
+    by, bq = base_period.year, base_period.last_quarter
+    if method in {"yoy", "cagr"} and (
+        current_period.granularity != base_period.granularity
+        or cq - current_period.first_quarter != bq - base_period.first_quarter
+    ):
+        raise ValueError("Growth requires comparable reporting windows")
     span = Decimal((cy - by) * 4 + cq - bq) / 4
     a, b = number(current), positive(number(base), "base")
     with localcontext() as ctx:

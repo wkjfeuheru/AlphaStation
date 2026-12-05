@@ -7,7 +7,7 @@ from sqlalchemy.orm import aliased
 from finance_multiagent.agent.runtime import TurnCancelled
 from finance_multiagent.db.models import Turn
 from finance_multiagent.events.store import append_event, lock_thread, publish_thread
-from finance_multiagent.services.clock import now
+from ..core.clock import now
 from finance_multiagent.services.conversation import concurrency_limit, public_steer
 
 LEASE = timedelta(seconds=90)

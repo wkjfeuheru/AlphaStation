@@ -8,17 +8,17 @@ from fastapi.responses import StreamingResponse
 from finance_multiagent.db.session import session_factory
 from finance_multiagent.events.replay import deliver
 from finance_multiagent.events.store import REPLAY_BATCH_SIZE, events_after
-from finance_multiagent.infrastructure import redis_client
+from ..core.infra import redis_client
 
 
-def event_stream(thread_id, cursor, request, turn_id=None):
+def event_stream(thread_id, cursor, request, turn_id=None, *, encode_seq=str):
     from finance_multiagent.services.auth import session_stream
-    return StreamingResponse(session_stream(request, _events(thread_id, cursor, request, turn_id)), media_type="text/event-stream", headers={
+    return StreamingResponse(session_stream(request, _events(thread_id, cursor, request, turn_id, encode_seq)), media_type="text/event-stream", headers={
         "Cache-Control": "no-cache", "X-Accel-Buffering": "no",
     })
 
 
-async def _events(thread_id, cursor, request, turn_id=None):
+async def _events(thread_id, cursor, request, turn_id=None, encode_seq=str):
     client = redis_client()
     pubsub = client.pubsub()
     heartbeat = time.monotonic()
@@ -33,7 +33,7 @@ async def _events(thread_id, cursor, request, turn_id=None):
                 frames, cursor = deliver(cursor, page, [], lambda _seq: None)
                 for frame in frames:
                     if turn_id is None or frame.get("turn_id") == turn_id:
-                        yield _format(frame)
+                        yield _format(frame,encode_seq)
                 needs_replay = len(page) == REPLAY_BATCH_SIZE
                 if needs_replay:
                     continue
@@ -41,7 +41,7 @@ async def _events(thread_id, cursor, request, turn_id=None):
                 frames, cursor = deliver(cursor, [], [pending], lambda _seq: None)
                 for frame in frames:
                     if turn_id is None or frame.get("turn_id") == turn_id:
-                        yield _format(frame)
+                        yield _format(frame,encode_seq)
                 pending = None
             message = await asyncio.to_thread(pubsub.get_message, timeout=1.0)
             if message and message.get("type") == "message":
@@ -62,11 +62,11 @@ def _replay(thread_id, cursor):
         return events_after(session, thread_id, cursor)
 
 
-def _format(frame):
+def _format(frame, encode_seq=str):
     payload = {key: value for key, value in frame.items() if key not in {"event", "persistent"}}
     lines = []
     if frame.get("persistent") and frame.get("seq") is not None:
-        lines.append("id: " + str(frame["seq"]))
+        lines.append("id: " + encode_seq(frame["seq"]))
     lines.append("event: " + frame["event"])
     lines.append("data: " + json.dumps(payload, ensure_ascii=False, default=str))
     return "\n".join(lines) + "\n\n"

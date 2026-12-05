@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
-from finance_multiagent.ids import encode_id
+from ..core.ids import encode_id
 
 SHANGHAI = ZoneInfo("Asia/Shanghai")
 

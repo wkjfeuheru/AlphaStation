@@ -8,7 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from finance_multiagent.db.models import ApiIdempotency
-from finance_multiagent.domain import DomainError
+from finance_multiagent.core.domain import DomainError
 
 
 def test_plan_input_name_requires_a_string():

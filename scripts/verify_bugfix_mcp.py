@@ -20,8 +20,8 @@ from finance_multiagent.data import registry
 from finance_multiagent.data.secrets import read_secret
 from finance_multiagent.db.models import Connector, ProvenanceRecord
 from finance_multiagent.db.session import session_factory
-from finance_multiagent.domain import DomainError
-from finance_multiagent.ids import LOCAL_USER_ID, decode_id
+from finance_multiagent.core.domain import DomainError
+from finance_multiagent.core.ids import LOCAL_USER_ID, decode_id
 from finance_multiagent.services import connectors
 from finance_multiagent.services.artifact_content import read_artifact
 from finance_multiagent.services.auth import actor_id

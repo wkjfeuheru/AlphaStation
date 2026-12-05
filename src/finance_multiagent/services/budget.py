@@ -10,9 +10,9 @@ from sqlalchemy import func, select, text
 from finance_multiagent.agent import require_tier
 from finance_multiagent.db.models import CostLedger, Turn, Workspace
 from finance_multiagent.db.session import session_factory
-from finance_multiagent.domain import DomainError
+from ..core.domain import DomainError
 from finance_multiagent.services.access import network_admin
-from finance_multiagent.services.clock import now
+from ..core.clock import now
 
 
 def reservation_ttl_hours():
@@ -43,12 +43,19 @@ def ledger_cost(*, tier, model_name, prompt_tokens, completion_tokens, price_per
 
 
 class ModelBudget:
-    def __init__(self, workspace_id, agent, *, turn_id=None, plan_id=None, task_run_id=None, job_id=None):
+    def __init__(self, workspace_id, agent, *, turn_id=None, plan_id=None, task_run_id=None, job_id=None, closure=False):
         self.workspace_id = workspace_id
         self.agent = agent
         self.turn_id = turn_id
         self.plan_id = plan_id
-        self.task_run_id = task_run_id
+        from .execution_context import owner_columns
+        owner = owner_columns(plan_id, task_run_id)
+        self.task_run_id = owner['task_run_id']
+        self.plan_run_id = owner['plan_run_id']
+        from .execution_context import ROOT_OWNER, TASK_OWNER
+        self.root_identity = ROOT_OWNER.get() if self.plan_run_id else None
+        self.task_identity = TASK_OWNER.get() if self.task_run_id else None
+        self.closure = closure
         self.job_id = job_id
         self.scope = str(turn_id or plan_id or job_id)
         self.ledger_scope = CostLedger.turn_id == turn_id if turn_id else CostLedger.plan_id == plan_id
@@ -84,6 +91,17 @@ class ModelBudget:
             Decimal(".000001"), rounding=ROUND_HALF_UP
         )
         with session_factory()() as session:
+            if self.plan_run_id or self.task_identity:
+                from . import execution_budget as execution
+                if self.task_identity:
+                    from .subagent_tools import task_scope
+                    plan, _, _, _, _, _ = task_scope(session, self.task_identity)
+                else:
+                    from .root_execution import guard
+                    plan, _ = guard(session, self.root_identity)
+                execution.check_time(session, plan)
+                execution.hold(session, self.plan_id, 'tokens', str(call_id), prompt_tokens + max_output_tokens, closure=self.closure)
+                execution.hold(session, self.plan_id, 'cost_cny', str(call_id), ceiling, closure=self.closure)
             self._lock(session)
             workspace = session.get(Workspace, self.workspace_id)
             used = self._spent(session) + self._held(session)
@@ -95,10 +113,10 @@ class ModelBudget:
                     or (self.task_run_id and (task_used >= 2 or task_used + ceiling > 2))):
                 raise DomainError("budget_exceeded", "本次模型调用将超过研究预算")
             session.execute(text(
-                "INSERT INTO model_budget_reservations(id,scope,task_run_id,tier,model_name,price,cost_cny) "
-                "VALUES (:id,:scope,:task,:tier,:model,:price,:cost)"
+                "INSERT INTO model_budget_reservations(id,scope,task_run_id,plan_run_id,tier,model_name,price,cost_cny) "
+                "VALUES (:id,:scope,:task,:root,:tier,:model,:price,:cost) ON CONFLICT(id) DO NOTHING"
             ), {"id": call_id, "scope": self.scope, "task": self.task_run_id, "tier": tier,
-                "model": config["model_name"], "price": price, "cost": ceiling})
+                "root": self.plan_run_id, "model": config["model_name"], "price": price, "cost": ceiling})
             session.commit()
 
     def mark_unknown(self, call_id):
@@ -110,6 +128,9 @@ class ModelBudget:
 
     def settle(self, call_id, prompt_tokens, completion_tokens, duration_ms):
         with session_factory()() as session:
+            if self.plan_run_id or self.task_identity:
+                from .execution_budget import _lock
+                _lock(session, self.plan_id)
             self._lock(session)
             held = session.execute(text(
                 "DELETE FROM model_budget_reservations WHERE id=:id AND scope=:scope "
@@ -122,8 +143,12 @@ class ModelBudget:
                               completion_tokens=completion_tokens, price_per_mtok=held["price"],
                               duration_ms=duration_ms)
             amount = Decimal(row.pop("cost_cny"))
+            if self.plan_run_id or self.task_identity:
+                from . import execution_budget as execution
+                execution.settle(session, self.plan_id, 'tokens', str(call_id), prompt_tokens + completion_tokens)
+                execution.settle(session, self.plan_id, 'cost_cny', str(call_id), amount)
             session.add(CostLedger(id=call_id, workspace_id=self.workspace_id, turn_id=self.turn_id, job_id=self.job_id,
-                                   plan_id=self.plan_id, task_run_id=self.task_run_id, agent=self.agent,
+                                   plan_id=self.plan_id, task_run_id=self.task_run_id, plan_run_id=self.plan_run_id, agent=self.agent,
                                    cost_cny=amount, created_at=now(), **row))
             workspace = session.get(Workspace, self.workspace_id)
             total = spent + amount
@@ -137,7 +162,7 @@ class ModelBudget:
 
     def _warn(self, session, workspace, total):
         from finance_multiagent.events.store import append_event, lock_thread
-        from finance_multiagent.ids import encode_id
+        from ..core.ids import encode_id
         from finance_multiagent.services.notifications import notify
 
         root = "#/workspace/" + encode_id("ws", workspace.id)
@@ -161,7 +186,9 @@ def release_unknown(session):
     if ttl <= 0:
         return 0
     result = session.execute(
-        text("DELETE FROM model_budget_reservations WHERE usage_unknown AND created_at < :cutoff"),
+        text("""DELETE FROM model_budget_reservations r WHERE r.usage_unknown AND r.plan_run_id IS NULL
+             AND r.created_at < :cutoff AND NOT EXISTS
+             (SELECT 1 FROM subagent_instances i WHERE i.task_run_id = r.task_run_id)"""),
         {"cutoff": now() - timedelta(hours=ttl)},
     )
     return result.rowcount or 0

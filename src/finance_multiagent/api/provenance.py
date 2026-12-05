@@ -6,10 +6,10 @@ from finance_multiagent.api.deps import db_session
 from finance_multiagent.api.present import iso, page
 from finance_multiagent.db.models import ProvenanceRecord, Workspace
 from finance_multiagent.services.access import workspace_scope
-from finance_multiagent.domain import DomainError
-from finance_multiagent.ids import encode_id
+from ..core.domain import DomainError
+from ..core.ids import encode_id
 from finance_multiagent.services.access import current_user, owned_workspace, parse_id
-from finance_multiagent.services.paging import decode_cursor, slice_page, typed
+from ..core.paging import decode_cursor, slice_page, typed
 from finance_multiagent.services.workspaces import _limit
 
 router = APIRouter(prefix="/api/v1")
@@ -40,7 +40,7 @@ def listing(session: Session = Depends(db_session), turn_id: str | None = None, 
     rows = session.scalars(stmt.order_by(ProvenanceRecord.created_at.desc(), ProvenanceRecord.id.desc()).limit(limit + 1)).all()
     visible = [row for row in rows if _visible(session, user, row)]
     visible, nxt = slice_page(visible, limit, ("created_at", "id"))
-    return page([provenance_body(row) for row in visible], nxt)
+    return page([provenance_body(row,session) for row in visible], nxt)
 
 
 @router.get("/provenance/{provenance_id}")
@@ -49,11 +49,11 @@ def detail(provenance_id: str, session: Session = Depends(db_session)):
     row = session.get(ProvenanceRecord, parse_id("prv", provenance_id, "来源不存在"))
     if row is None or not _visible(session, user, row):
         raise DomainError("not_found", "来源不存在")
-    return provenance_body(row)
+    return provenance_body(row,session)
 
 
-def provenance_body(row):
-    return {
+def provenance_body(row,session=None):
+    payload = {
         "id": encode_id("prv", row.id), "workspace_id": encode_id("ws", row.workspace_id),
         "turn_id": encode_id("tu", row.turn_id) if row.turn_id else None,
         "plan_id": encode_id("pl", row.plan_id) if row.plan_id else None,
@@ -66,6 +66,18 @@ def provenance_body(row):
         "request_id": row.request_id, "cache_hit": row.cache_hit, "confidence": None,
         "warnings": row.warnings or [], "created_at": iso(row.created_at),
     }
+    if session is not None:
+        from finance_multiagent.provenance.evidence import access_state, refs_for
+        availability = access_state(session,row.id)
+        payload["availability"] = availability
+        payload["evidence_ids"] = refs_for(session,row.id)
+        if availability not in {"available","legacy"}:
+            for key in ("params_redacted","snippet","uri","locator","result_artifact_ref","endpoint","warnings"):
+                payload[key] = None
+            payload["review_limit"] = "当前来源授权限制复核"
+    if (payload.get("result_artifact_ref") or {}).get("path"):
+        payload["result_artifact_ref"] = {k:v for k,v in payload["result_artifact_ref"].items() if k!="path"}
+    return payload
 
 
 def _visible(session, user, row):

@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+import re
 import socket
 import time
 
@@ -14,14 +15,15 @@ from finance_multiagent.agent.runtime import TurnCancelled, run_agent
 from finance_multiagent.agent.tool_events import EMIT, SCOPE
 from finance_multiagent.api.present import iso
 from finance_multiagent.db.session import session_factory
-from finance_multiagent.db.models import ProvenanceRecord, Turn
-from finance_multiagent.domain import DomainError
+from finance_multiagent.db.models import Plan, ProvenanceRecord, Turn
+from ..core.domain import DomainError
 from finance_multiagent.events.store import append_event, lock_thread, publish_thread
-from finance_multiagent.ids import encode_id
+from ..core.ids import decode_id, encode_id
 from finance_multiagent.services import pure_calculation, turn_queue
 from finance_multiagent.services.budget import ModelBudget
-from finance_multiagent.services.clock import now
-from finance_multiagent.services.research import discovery, make_calculator_tool, make_plan_tool, recovered_plans
+from ..core.clock import now
+from finance_multiagent.services.release_control import permit_work
+from finance_multiagent.services.research import _direct_result, admit_turn, discovery, make_calculator_tool, recovered_plans, routed_research_tool
 
 
 def skill_cards(session):
@@ -44,6 +46,47 @@ def _tool_event(session, turn, kind, fields):
         event_type=kind,
         fields=fields,
     )
+
+
+def committed_history(session, turn, read_checkpoint):
+    """Seed from the latest readable committed checkpoint, then replay visible answers in order."""
+    from finance_multiagent.provenance.evidence import redact_result
+
+    prior = select(Turn).where(Turn.thread_id == turn.thread_id, Turn.workspace_id == turn.workspace_id,
+                              Turn.seq < turn.seq, Turn.status == "succeeded")
+    history, watermark = [], 0
+    for previous in session.scalars(prior.where(Turn.checkpoint_id.is_not(None)).order_by(Turn.seq.desc())):
+        parent = f"chat:{turn.thread_id}"
+        if previous.lease_token:
+            parent += f":{previous.lease_token}"
+        state = read_checkpoint({"configurable":{"thread_id":parent, "checkpoint_id":previous.checkpoint_id}})
+        if state and "messages" in state.get("channel_values", {}):
+            history = list(state["channel_values"]["messages"])
+            watermark = previous.seq
+            break
+    for completed in session.scalars(prior.where(Turn.seq > watermark).order_by(Turn.seq)):
+        question = (completed.input_json or {}).get("content")
+        answer = completed.answer_json or {}
+        content = answer.get("content")
+        if not isinstance(question,str) or not isinstance(content,str):
+            continue
+        # Earlier shortcut turns stored the link only in the final line.
+        summary, marker, suffix = content.rpartition("\n\n研究记录：")
+        public = answer.get("research_plan_id") or (suffix if marker else None)
+        if isinstance(public, str) and re.fullmatch(r"pl_[a-f0-9]{32}", public):
+            replay = "研究记录：" + public
+            plan = session.get(Plan, decode_id("pl", public))
+            if plan and plan.workspace_id == turn.workspace_id and plan.origin_thread_id == turn.thread_id:
+                refs = [encode_id("prv", ident) for ident in session.scalars(select(ProvenanceRecord.id)
+                        .where(ProvenanceRecord.plan_id == plan.id))]
+                visible = redact_result(session, answer, dependencies=refs, workspace=turn.workspace_id)
+                if "content" in visible:
+                    replay = (summary if marker else content)[:3900] + "\n" + replay
+        else:
+            visible = redact_result(session, answer, workspace=turn.workspace_id)
+            replay = (visible.get("content") or "此前答复的来源当前不可用")[:4000]
+        history.extend([{"role":"user", "content":question[:2000]}, {"role":"assistant", "content":replay}])
+    return history
 
 
 def execute_turn(session, turn_id, token):
@@ -93,8 +136,19 @@ def execute_turn(session, turn_id, token):
         if should_stop():
             raise TurnCancelled()
         content = (turn.input_json or {}).get("content") or ""
-        require_tier("standard")
         attachments = (turn.input_json or {}).get("attachments") or []
+        from finance_multiagent.services.request_router import simple_request
+        raw = turn.input_json or {}
+        if raw.get('requested_mode') or (not attachments and simple_request(content.strip())):
+            accepted = admit_turn(turn)
+            answer = accepted['reason']
+            if accepted.get('execution_mode') == 'direct':
+                result = json.loads(_direct_result(accepted['plan_id'], should_stop, wait_seconds=8))
+                answer = result.get('summary') or result.get('message') or answer
+            if _succeed(session, turn, f"{answer}\n\n研究记录：{accepted['plan_id']}", {}, None, token,
+                        research_plan_id=accepted["plan_id"]):
+                return
+        require_tier("standard")
         untrusted = []
         receipts, existing_plans = recovered_plans(session, turn, should_stop)
         if existing_plans:
@@ -105,20 +159,20 @@ def execute_turn(session, turn_id, token):
             content += "\n附件沿用原 file_id 与 sha256，使用 files_read 按绑定读取。"
         if turn.skill_binding:
             content += "\n本回合选定技能：" + json.dumps(turn.skill_binding, ensure_ascii=False)
-        from finance_multiagent.services.memory import index as memory_index, leader_tools as memory_tools, workspace_root
+        from finance_multiagent.services.research_memory import leader_tools as memory_tools
         from finance_multiagent.services.workspace_files import leader_tools as file_tools
         from finance_multiagent.db.models import Workspace
         workspace = session.get(Workspace, turn.workspace_id)
         cards = skill_cards(session)
-        root = workspace_root(session, turn.workspace_id)
         baseline_hash, baseline = freeze_baseline(
             workspace={"name": None if workspace is None else workspace.name},
-            memory_index=memory_index(root=root, thread_id=thread_id),
             skill_cards=cards,
             agent_md="",
         )
+        if turn.input_json.get("memory_event_id"):
+            content += "\n宿主已保存用户明确要求的长期偏好。"
         from finance_multiagent.services.automation_draft import draft_tool
-        tools = [make_plan_tool(turn, should_stop, recovered=receipts),
+        tools = [routed_research_tool(turn, should_stop),
                  make_calculator_tool(turn, should_stop, recovered=receipts), draft_tool(turn, token), discovery(turn.skill_binding),
                  *memory_tools(turn), *file_tools(turn)]
         schema = json.dumps([{"name": item.name, "description": item.description} for item in tools], ensure_ascii=False)
@@ -147,31 +201,7 @@ def execute_turn(session, turn_id, token):
         scope_tok = SCOPE.set({"turn_id": turn.id, "agent": "leader"})
         try:
             from finance_multiagent.agent.runtime import checkpointer
-            # Each attempt owns its checkpoints; seed only from the previous committed answer.
-            previous = session.scalar(select(Turn).where(
-                Turn.thread_id == thread_id, Turn.seq < turn.seq,
-                Turn.status == "succeeded", Turn.checkpoint_id.is_not(None),
-            ).order_by(Turn.seq.desc()).limit(1))
-            history = []
-            if previous is not None:
-                parent_key = f"chat:{thread_id}"
-                if previous.lease_token:
-                    parent_key += f":{previous.lease_token}"
-                state = checkpointer().get({"configurable":{
-                    "thread_id":parent_key, "checkpoint_id": previous.checkpoint_id}})
-                if state:
-                    history = state["channel_values"].get("messages", [])
-            # Older checkpointless calculation turns still belong to the conversation history.
-            calculations = session.scalars(select(Turn).where(
-                Turn.thread_id == thread_id, Turn.seq < turn.seq, Turn.seq > (previous.seq if previous else 0),
-                Turn.status == "succeeded", Turn.checkpoint_id.is_(None),
-                Turn.answer_json["calculation_receipt"].is_not(None),
-            ).order_by(Turn.seq))
-            for completed in calculations:
-                history.extend([
-                    {"role": "user", "content": completed.input_json["content"]},
-                    {"role": "assistant", "content": completed.answer_json["content"]},
-                ])
+            history = committed_history(session, turn, lambda config: checkpointer().get(config))
             total = {"prompt_tokens": 0, "completion_tokens": 0}
             while True:
                 answer, usage, checkpoint = run_model(
@@ -202,6 +232,8 @@ def execute_turn(session, turn_id, token):
 
 
 def requeue_stale(session, queue):
+    if not permit_work(session):
+        return
     # A committed receipt survives a process stop between HTTP acceptance and Redis delivery.
     queued = session.scalars(select(Turn.id).where(
         Turn.status == "queued", turn_queue.head_of_queue()
@@ -230,6 +262,8 @@ def requeue_stale(session, queue):
 
 
 def claim_turn(session, turn_id, token):
+    if not permit_work(session):
+        return None
     thread_id = session.scalar(select(Turn.thread_id).where(Turn.id == turn_id))
     if thread_id is None:
         session.rollback()
@@ -254,7 +288,7 @@ def claim_turn(session, turn_id, token):
     return turn.id
 
 
-def _succeed(session, turn, answer, usage, checkpoint, token):
+def _succeed(session, turn, answer, usage, checkpoint, token, *, research_plan_id=None):
     locked = _lock_turn(session, turn.thread_id, turn.id)
     if not turn_queue.owns(locked, token):
         session.rollback()
@@ -271,6 +305,7 @@ def _succeed(session, turn, answer, usage, checkpoint, token):
     locked.usage_json = usage
     locked.answer_json = {
         "content": answer, "citations": citations,
+        **({"research_plan_id": research_plan_id} if research_plan_id else {}),
         **({"calculation_receipt": receipts[-1], "calculation_receipts": receipts} if receipts else {}),
         "data_status": "failed" if plans_failed else ("ok" if citations else "none"),
     }
@@ -332,7 +367,18 @@ def _calculation_receipts(session, turn):
                Plan.inputs["direct_mode"].astext == pure_calculation.MODE,
                Plan.status == "succeeded", TaskRun.status == "succeeded")
         .order_by(Plan.created_at, Plan.id))
-    return [ref for ports in rows if (ref := pure_calculation.receipt_reference(ports))]
+    refs = [ref for ports in rows if (ref := pure_calculation.receipt_reference(ports))]
+    from finance_multiagent.db.execution import PlanRun
+    root_rows = session.scalars(select(PlanRun.output_ports).select_from(Plan)
+        .join(PlanEvent, PlanEvent.plan_id == Plan.id)
+        .join(PlanRun, PlanRun.id == Plan.current_plan_run_id)
+        .where(PlanEvent.type == 'plan.created',
+            PlanEvent.payload['origin_turn_id'].astext == encode_id('tu', turn.id),
+            Plan.workspace_id == turn.workspace_id, Plan.origin_thread_id == turn.thread_id,
+            Plan.inputs['direct_mode'].astext == pure_calculation.MODE,
+            Plan.execution_status == 'SUCCEEDED', PlanRun.status == 'succeeded'))
+    refs.extend(ref for ports in root_rows if (ref := pure_calculation.receipt_reference(ports)))
+    return list({(ref['artifact_id'], ref['version'], ref['content_hash']): ref for ref in refs}.values())
 
 
 def _failed_plan(session, turn_id):

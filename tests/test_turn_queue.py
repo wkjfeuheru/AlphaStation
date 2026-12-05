@@ -8,7 +8,7 @@ from langchain_core.language_models.fake_chat_models import FakeMessagesListChat
 from langgraph.checkpoint.memory import InMemorySaver
 
 from finance_multiagent.services import runner
-from finance_multiagent.services.clock import now
+from finance_multiagent.core.clock import now
 from finance_multiagent.agent.runtime import run_agent
 
 

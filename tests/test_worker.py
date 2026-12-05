@@ -31,8 +31,11 @@ def test_run_one_ignores_deleted_turn(monkeypatch):
     executed.assert_not_called()
 
 
-def test_run_one_allows_missing_workspace(monkeypatch):
-    turn = SimpleNamespace(workspace_id=uuid4(), input_json={"trace_context": None})
+def test_run_one_refuses_missing_workspace(monkeypatch):
+    from finance_multiagent.services import runner
+    turn = SimpleNamespace(workspace_id=uuid4(), input_json={"initiator_id":str(uuid4())})
+    terminal = Mock()
+    monkeypatch.setattr(runner, "_terminal", terminal)
     session = Mock()
     session.get.side_effect = lambda model, _: turn if model is worker.Turn else None
     seen = []
@@ -40,4 +43,6 @@ def test_run_one_allows_missing_workspace(monkeypatch):
     monkeypatch.setattr(worker, "claim_turn", lambda *_: uuid4())
     monkeypatch.setattr(worker, "execute_turn", lambda *_: seen.append(worker.actor_id.get()))
     worker._run_one({"turn_id": str(uuid4())})
-    assert seen == [None]
+    assert seen == []
+    _, _, status, _, code, _ = terminal.call_args.args
+    assert (status, code) == ("failed", "permission_denied")

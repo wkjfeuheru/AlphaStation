@@ -11,11 +11,14 @@ from .planning import DB, paginate
 from .present import iso
 from ..db.models import Workspace, Plan, Thread, File
 from ..db.session import session_factory
-from ..domain import DomainError
-from ..ids import encode_id
+from ..core.domain import DomainError
+from ..core.ids import encode_id
 from ..services.access import current_user, owned_workspace, parse_id
-from ..services.clock import now
+from ..core.clock import now
 from ..services.notifications import Notification
+from ..db.delivery import ResultVersion
+from ..services import notifications as notice_store
+from ..events import cursor as event_cursor
 from ..services.task_graph import require
 
 router = APIRouter(prefix="/api/v1")
@@ -30,6 +33,7 @@ def search(q: str, scope: str = "all", workspace_id: str | None = None, limit: i
         "threads": (Thread, Thread.title, "th"),
         "plans": (Plan, Plan.title, "pl"),
         "files": (File, File.name, "file"),
+        "results": (ResultVersion, Plan.title, "rv"),
     }
     require(
         2 <= len(term) <= 256 and 1 <= limit <= 100 and (scopes == {"all"} or scopes <= tables.keys()),
@@ -45,6 +49,8 @@ def search(q: str, scope: str = "all", workspace_id: str | None = None, limit: i
         wid = Workspace.id if table is Workspace else table.workspace_id
         score = func.similarity(title, term)
         stmt = select(table.id, title, wid, score).select_from(table)
+        if table is ResultVersion:
+            stmt=stmt.join(Plan,Plan.id==ResultVersion.plan_id)
         if table is not Workspace:
             stmt = stmt.join(Workspace, Workspace.id == wid)
         stmt = stmt.where(
@@ -62,6 +68,7 @@ def search(q: str, scope: str = "all", workspace_id: str | None = None, limit: i
                 "threads": root + "?thread=" + public,
                 "plans": "#/plans/" + public,
                 "files": root + "?file=" + public,
+                "results": "#/drafts/" + public,
             }[kind]
             matches.append(
                 (rank, {"scope": kind, "id": public, "title": label, "snippet": label, "href": href})
@@ -81,6 +88,7 @@ def notice(n):
         "href": n.href,
         "read_at": iso(n.read_at),
         "created_at": iso(n.created_at),
+        "category": n.category,
     }
 
 
@@ -94,13 +102,21 @@ def notifications(unread: bool = False, cursor: str | None = None, limit: int = 
 
 @router.get("/notifications/unread-count")
 def unread_count(s=DB):
-    return {
-        "count": s.scalar(
-            select(func.count())
-            .select_from(Notification)
-            .where(Notification.user_id == current_user(s).id, Notification.read_at.is_(None))
-        )
-    }
+    return {"count": unread_for(s, current_user(s).id)}
+
+
+def unread_for(s, user_id):
+    return s.scalar(select(func.count()).select_from(Notification).where(
+        Notification.user_id == user_id, Notification.read_at.is_(None)))
+
+
+@router.get("/notifications/snapshot")
+def notification_snapshot(s=DB):
+    uid = current_user(s).id
+    notice_store.lock_user(s, uid)
+    _, seq = notice_store.bounds(s, uid)
+    return {"snapshot_seq":seq, "event_cursor":event_cursor.encode("notifications", uid, None, uid, seq),
+            "unread_count":unread_for(s,uid)}
 
 
 @router.post("/notifications/read")
@@ -111,37 +127,33 @@ def mark_read(body: dict, s=DB):
         "invalid_argument",
         "请指定通知编号或全部已读",
     )
+    uid = current_user(s).id
+    notice_store.lock_user(s, uid)
     stmt = update(Notification).where(
-        Notification.user_id == current_user(s).id, Notification.read_at.is_(None)
+        Notification.user_id == uid, Notification.read_at.is_(None)
     )
     if ids:
         stmt = stmt.where(Notification.id.in_([parse_id("ntf", k) for k in ids]))
     count = s.execute(stmt.values(read_at=now())).rowcount
+    if count:
+        notice_store.append(s, uid, "notification.updated", detail={"updated":count})
     s.commit()
     return {"updated": count}
 
 
 @router.get("/notifications/events")
-def notification_events(request: Request, s=DB):
+def notification_events(request: Request, cursor: str | None = None, s=DB):
     uid = current_user(s).id
+    earliest, latest = notice_store.bounds(s, uid)
+    start = event_cursor.position(request.headers.get("last-event-id") or cursor,
+                                 "notifications", uid, None, uid, earliest=earliest, latest=latest)
     s.close()
-    try:
-        start = int(request.headers.get("last-event-id", "0"))
-    except ValueError:
-        raise DomainError("invalid_argument", "事件游标必须是序号") from None
-    require(start >= 0, "invalid_argument", "事件游标无效")
 
     def read(cursor):
         with session_factory()() as db:
-            return [
-                notice(n)
-                for n in db.scalars(
-                    select(Notification)
-                    .where(Notification.user_id == uid, Notification.user_seq > cursor)
-                    .order_by(Notification.user_seq)
-                    .limit(128)
-                )
-            ]
+            Event = notice_store.NotificationEvent
+            return list(db.scalars(select(Event).where(Event.user_id == uid, Event.seq > cursor)
+                                   .order_by(Event.seq).limit(128)))
 
     async def stream():
         cursor = start
@@ -149,10 +161,12 @@ def notification_events(request: Request, s=DB):
         yield ": connected\n\n"
         while not await request.is_disconnected():
             rows = await asyncio.to_thread(read, cursor)
-            for n in rows:
-                cursor = n["seq"]
-                data = {**n, "notification_id": n["id"]}
-                yield f"id: {cursor}\nevent: notification.created\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
+            for event in rows:
+                cursor = event.seq
+                signed = event_cursor.encode("notifications", uid, None, uid, cursor)
+                data = {**event.payload, "seq":cursor, "event_id":str(event.id),
+                        "notification_id":encode_id("ntf",event.notification_id) if event.notification_id else None}
+                yield f"id: {signed}\nevent: {event.type}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
             if time.monotonic() - heartbeat >= 15:
                 yield ": heartbeat\n\n"
                 heartbeat = time.monotonic()

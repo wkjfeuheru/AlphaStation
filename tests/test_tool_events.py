@@ -9,7 +9,7 @@ from finance_multiagent.agent.tool_events import (
     result_fields,
 )
 from finance_multiagent.agent.tool_invocations import tool_call_id
-from finance_multiagent.ids import encode_id
+from finance_multiagent.core.ids import encode_id
 
 
 def test_args_hash_is_stable_and_sensitive_to_payload():

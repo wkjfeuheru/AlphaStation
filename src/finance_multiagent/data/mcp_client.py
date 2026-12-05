@@ -4,7 +4,7 @@ from urllib.parse import urljoin, urlsplit, urlunsplit
 
 import httpx
 
-from finance_multiagent.domain import DomainError
+from ..core.domain import DomainError
 
 PROTOCOL = "2025-03-26"
 LEGACY_PROTOCOL = "2024-11-05"
@@ -95,11 +95,15 @@ class McpClient:
                                  "params": {"name": name, "arguments": arguments or {}}})
         if "error" in message:
             status = message["error"].get("code")
-            code = "rate_limited" if status in (429, -32029) else "upstream_unavailable"
-            raise DomainError(code, "上游调用失败", {"status": status}, retryable=True)
+            code = {429:"rate_limited",-32029:"rate_limited",-32602:"invalid_argument",
+                    401:"permission_denied",403:"permission_denied"}.get(status, "upstream_unavailable")
+            raise DomainError(code, "上游调用失败", {"status": status}, retryable=code in {"rate_limited","upstream_unavailable"})
         result = message.get("result")
-        if not isinstance(result, dict) or result.get("isError"):
-            raise DomainError("upstream_unavailable", "上游返回错误结果", retryable=True)
+        if not isinstance(result, dict):
+            raise _protocol_error("上游返回格式无效")
+        if result.get("isError"):
+            # MCP tool-level errors do not establish a transport or server outage.
+            raise DomainError("upstream_unavailable", "上游工具未能处理请求", {"tool_error":True})
         return _content(result)
 
     def _request(self, payload):
@@ -186,7 +190,11 @@ def _check_status(response, method):
         raise DomainError("rate_limited", "上游限流", {"retry_after": response.headers.get("Retry-After")}, retryable=True)
     if not response.is_success:
         code = "connector_handshake_failed" if method in {"initialize", "tools/list"} else "upstream_unavailable"
-        raise DomainError(code, "数据源返回 " + str(response.status_code), retryable=True)
+        if response.status_code in {401, 403}:
+            code = "permission_denied"
+        elif 400 <= response.status_code < 500:
+            code = "invalid_argument"
+        raise DomainError(code, "数据源返回 " + str(response.status_code), retryable=response.status_code >= 500)
 
 
 def _protocol_error(message):

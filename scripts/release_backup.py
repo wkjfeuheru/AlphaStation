@@ -3,10 +3,12 @@
 import argparse
 from datetime import datetime, timezone
 import json
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 import re
 import subprocess
-from volume_snapshot import BASE_VOLUMES, BOUND_ARCHIVE, VOLUMES
+from volume_snapshot import (
+    ALL_VOLUMES, BOUND_ARCHIVE, QDRANT_VOLUME, VOLUMES, attachment_key, manifest_volumes,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -19,20 +21,38 @@ def docker(*args, capture=False, input_data=None):
     return (result.stdout or "").strip()
 
 
+BOUND_INVENTORY_SQL = """
+SELECT coalesce(json_agg(json_build_array(f.storage_uri, f.sha256, EXISTS (
+    SELECT 1 FROM knowledge_cleanup_jobs j
+    WHERE f.origin = 'upload' AND f.removed_at IS NOT NULL
+      AND j.kind = 'asset' AND j.state = 'succeeded'
+      AND j.target_id = f.id AND j.workspace_id = f.workspace_id
+      AND j.progress->>'sha256' = f.sha256
+      AND j.progress#>>'{objects,upload}' = 'removed'
+))), '[]') FROM files f WHERE f.storage_uri IS NOT NULL
+"""
+
+
 def bound_inventory(compose):
-    result = docker(*compose, "exec", "-T", "postgres", "psql", "-XAtq", "-v", "ON_ERROR_STOP=1",
-                    "-U", "finance", "-d", "finance", "-c",
-                    "SELECT coalesce(json_agg(json_build_array(storage_uri, sha256)), '[]') "
-                    "FROM files WHERE storage_uri IS NOT NULL", capture=True)
+    psql = [*compose, "exec", "-T", "postgres", "psql", "-XAtq", "-v", "ON_ERROR_STOP=1",
+            "-U", "finance", "-d", "finance", "-c"]
+    has_receipts = docker(*psql, "SELECT to_regclass('knowledge_cleanup_jobs') IS NOT NULL", capture=True) == "t"
+    query = BOUND_INVENTORY_SQL if has_receipts else (
+        "SELECT coalesce(json_agg(json_build_array(storage_uri, sha256, false)), '[]') "
+        "FROM files WHERE storage_uri IS NOT NULL")
+    result = docker(*psql, query, capture=True)
     items = []
-    for name, sha in json.loads(result):
-        path = PurePosixPath(name)
-        if path.is_relative_to("/workspaces"):
-            continue
-        if not path.is_relative_to("/mnt/bind") or ".." in path.parts:
-            raise ValueError("Attachment uses a path outside the managed and bound backup roots")
-        items.append((path.relative_to("/mnt/bind").as_posix(), sha))
+    for name, sha, cleaned in json.loads(result):
+        if (relative := attachment_key(name)) is not None:
+            items.append((relative, sha, cleaned))
     return items
+
+
+def verify_mount(container, path, expected):
+    mounts = json.loads(docker("inspect", "--format", "{{json .Mounts}}", container, capture=True))
+    if not any(mount["Destination"] == path and mount["Type"] == "volume"
+               and mount["Name"] == expected for mount in mounts):
+        raise ValueError(f"{path} is not backed by the expected Compose volume")
 
 
 def main():
@@ -42,6 +62,8 @@ def main():
     parser.add_argument("--store", type=Path, required=True)
     parser.add_argument("--snapshot")
     parser.add_argument("--quiesce", action="store_true", help="allow briefly stopping this source deployment")
+    parser.add_argument("--require-sealed", action="store_true", help="refuse backup unless the release gate is sealed")
+    parser.add_argument("--compose-file", action="append", type=Path, default=[])
     parser.add_argument("--image", help="backend image containing Python 3.12")
     parser.add_argument("--recovery-target", help="PostgreSQL WAL target, ISO timestamp with timezone")
     parser.add_argument("--wal-dir", type=Path, help="same source cluster WAL archive; mount it at /wal when starting PostgreSQL")
@@ -62,6 +84,8 @@ def main():
     if not re.fullmatch("[A-Za-z0-9_-]+", snap):
         parser.error("invalid snapshot name")
     compose = ["compose", "-p", project]
+    for path in args.compose_file:
+        compose.extend(["-f", str(path.resolve())])
     running = []
     volumes = VOLUMES
     mounts = []
@@ -71,18 +95,34 @@ def main():
         running = docker(*compose, "ps", "--status", "running", "--services", capture=True).splitlines()
         if not {"api", "job-worker", "minio", "postgres", "redis"} <= set(running):
             parser.error("source deployment must be running")
-        for name in VOLUMES:
-            docker("volume", "inspect", project + "_" + name, capture=True)
+        if args.require_sealed:
+            control = json.loads(docker(*compose, "exec", "-T", "api", "python", "-m",
+                                        "finance_multiagent.services.release_control", "inspect", capture=True))
+            if control["mode"] != "sealed" or control["blockers"]:
+                parser.error("the release gate must be sealed with no unresolved work")
+        existing = set(docker("volume", "ls", "-q", capture=True).splitlines())
+        has_qdrant = project + "_" + QDRANT_VOLUME in existing
+        if has_qdrant:
+            volumes = ALL_VOLUMES
+        expected = [("postgres", "/var/lib/postgresql/data", "pg-data"), ("minio", "/data", "object-data"),
+                    ("redis", "/data", "redis-data"), ("api", "/workspaces", "workspace-data")]
+        if "qdrant" in running:
+            expected.append(("qdrant", "/qdrant/storage", QDRANT_VOLUME))
+        containers = {}
+        for service, path, name in expected:
+            container = docker(*compose, "ps", "-q", service, capture=True)
+            verify_mount(container, path, project + "_" + name)
+            containers[service] = container
         source = project
-        api = docker(*compose, "ps", "-q", "api", capture=True)
-        mounts.extend(["--volumes-from", api + ":ro"])
+        mounts.extend(["--volumes-from", containers["api"] + ":ro"])
     else:
         if not args.snapshot:
             parser.error("choose a completed snapshot")
         manifest = json.loads((store / snap / "manifest.json").read_text(encoding="utf8"))
         source = manifest["source"]
-        volumes = tuple(manifest.get("volumes", BASE_VOLUMES))
-        if volumes not in (BASE_VOLUMES, VOLUMES):
+        try:
+            volumes = manifest_volumes(manifest)
+        except ValueError:
             parser.error("unsupported backup volume manifest")
         if BOUND_ARCHIVE in manifest["files"]:
             dest = args.bind_writable.resolve() if args.bind_writable else None
@@ -95,7 +135,7 @@ def main():
         ):
             parser.error("restore only to a fresh project")
         existing = set(docker("volume", "ls", "-q", capture=True).splitlines())
-        if any(project + "_" + v in existing for v in VOLUMES):
+        if any(project + "_" + v in existing for v in ALL_VOLUMES):
             parser.error("target volumes already exist")
         for v in volumes:
             docker(
@@ -122,6 +162,8 @@ def main():
         "PROJECT=" + project,
         "-e",
         "SNAPSHOT=" + snap,
+        "-e",
+        "SNAPSHOT_VOLUMES=" + ",".join(volumes),
         "-v",
         str(ROOT / "scripts" / "volume_snapshot.py") + ":/tool.py:ro",
         "-v",

@@ -80,7 +80,7 @@ def test_compute_grant_is_reflected_in_frozen_tool_surface():
 
 def test_workflow_focus_is_one_plan_level_research_question():
     import pytest
-    from finance_multiagent.domain import DomainError
+    from finance_multiagent.core.domain import DomainError
     from finance_multiagent.services.plans import validate_inputs
 
     inputs = {"ticker": "DEMO", "as_of": "2026-11-29"}
@@ -134,7 +134,7 @@ def test_direct_and_domain_calculation_tool_returns_a_recorded_reference(monkeyp
 
 def test_manual_calc_claim_cannot_use_a_raw_data_reference_as_calculation_evidence():
     from finance_multiagent.services import contracts
-    from finance_multiagent.domain import DomainError
+    from finance_multiagent.core.domain import DomainError
     import pytest
 
     doc = {"memo_type": "domain_memo", "subject": {"scope": "ticker", "code": "A", "as_of": "2026-11-20"},

@@ -21,7 +21,8 @@ RESEARCH_PACKS = [
     "company_research",
 ]
 ALL_PACKS = [*RESEARCH_PACKS, "research_review", "financial_modeling", "report_comment"]
-VERSION = {"financial_analysis": "1.0.2", "financial_modeling": "1.1.1", "report_comment": "0.3.2"}
+VERSION = {"financial_analysis": "1.0.4", "financial_modeling": "1.1.3", "report_comment": "0.3.2",
+           "evidence_research": "1.0.2", "industry_research": "1.0.2", "research_review": "1.0.2"}
 LEGACY = {"financial_modeling", "report_comment"}
 
 
@@ -63,12 +64,9 @@ def offline():
 
     files, version, header = skills.pack_files("financial_analysis")
     assert version == VERSION["financial_analysis"] and header["name"] == "financial_analysis"
-    for script in ("scripts/growth.py", "scripts/ratios.py", "scripts/io_contract.py"):
-        assert script in files, f"financial_analysis 缺少 {script}"
-    for script in ("growth.py", "ratios.py", "io_contract.py"):
-        left = (skills.PACK_ROOT / "financial_analysis" / "scripts" / script).read_bytes()
-        right = (skills.PACK_ROOT / "financial_modeling" / "scripts" / script).read_bytes()
-        assert left == right, f"{script} 副本已分叉"
+    modeling_files, _, _ = skills.pack_files("financial_modeling")
+    for path in ("scripts/growth.py", "scripts/ratios.py", "scripts/io_contract.py"):
+        assert files[path] == modeling_files[path], f"{path} 发布内容不一致"
     print("PASS S2 financial_analysis 携带计算脚本，且与建模包副本一致")
 
     assert contracts.MEMO_SCHEMA["required"] == ["memo_type", "subject", "claims", "gaps", "posture"]

@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, Header, Request
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
 from finance_multiagent.api.deps import db_session, request_id
@@ -46,10 +46,10 @@ def restore_workspace(ws_id: str, request: Request, session: Session = Depends(d
     return workspace_service.restore_workspace(session, ws_id, request_id(request))
 
 
-@router.delete("/workspaces/{ws_id}", status_code=204)
+@router.delete("/workspaces/{ws_id}", status_code=202)
 def delete_workspace(ws_id: str, request: Request, session: Session = Depends(db_session)):
     workspace_service.delete_workspace(session, ws_id, request_id(request))
-    return Response(status_code=204)
+    return {"workspace_id": ws_id, "storage_cleanup": "queued"}
 
 
 @router.put("/workspaces/{ws_id}/root")

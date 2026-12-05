@@ -7,6 +7,10 @@ from .models import Base
 
 
 class Dependency(Base):
+    active: Mapped[bool] = mapped_column(default=True)
+    plan_version: Mapped[int] = mapped_column(primary_key=True, default=1)
+    from_task_version: Mapped[int] = mapped_column(default=1)
+    to_task_version: Mapped[int] = mapped_column(default=1)
     __tablename__ = "task_dependencies"
     plan_id: Mapped[UUID] = mapped_column(primary_key=True)
     from_task_id: Mapped[UUID] = mapped_column(primary_key=True)

@@ -8,8 +8,8 @@ from redis.exceptions import RedisError, ResponseError
 from sqlalchemy.exc import SQLAlchemyError
 
 from finance_multiagent.db.session import session_factory
-from finance_multiagent.domain import DomainError
-from finance_multiagent.infrastructure import redis_client
+from ..core.domain import DomainError
+from ..core.infra import redis_client
 from finance_multiagent.services import automation_runs as runs
 from finance_multiagent.services.auth import actor_id
 

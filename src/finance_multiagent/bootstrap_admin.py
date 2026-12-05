@@ -6,7 +6,7 @@ from sqlalchemy import select, text
 from .api.accounts import create_user
 from .db.models import User
 from .db.session import session_factory
-from .ids import LOCAL_USER_ID
+from .core.ids import LOCAL_USER_ID
 
 
 def main():

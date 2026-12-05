@@ -7,8 +7,8 @@ from sqlalchemy import select, update
 
 from finance_multiagent.db.models import Workspace
 from finance_multiagent.db.session import session_factory
-from finance_multiagent.ids import LOCAL_USER_ID, encode_id, new_uuid
-from finance_multiagent.services.clock import now
+from finance_multiagent.core.ids import LOCAL_USER_ID, encode_id, new_uuid
+from finance_multiagent.core.clock import now
 
 
 def main():

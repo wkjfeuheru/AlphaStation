@@ -1,7 +1,7 @@
 ---
 name: industry_research
 description: 行业研究：从供需、产能与价格核对行业变化，判断标的行业地位与景气位置
-version: 1.0.1
+version: 1.0.2
 allowed-tools:
   - load_skill
 ---

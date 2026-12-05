@@ -5,8 +5,8 @@ from pathlib import Path
 import re
 
 from finance_multiagent.agent.runtime import TurnCancelled
-from finance_multiagent.domain import DomainError
-from finance_multiagent.ids import encode_id
+from ..core.domain import DomainError
+from ..core.ids import encode_id
 from finance_multiagent.services import calculation_kernel
 from finance_multiagent.services.task_graph import digest, require
 
@@ -175,6 +175,11 @@ def execute(plan, task, run, stop, sandbox):
                "task_run_id": encode_id("tr", run.id), "input_fingerprint": run.input_fingerprint,
                "kernel_hash": digest(kernel), "source": source, "operation": op, "values": spec["values"],
                "result": expected, "unit": unit}
+    from .execution_context import ROOT_OWNER
+    if ROOT_OWNER.get():
+        receipt.pop('task_id')
+        receipt.pop('task_run_id')
+        receipt['plan_run_id'] = encode_id('prun', run.id)
     literals = [item["text"] for item in source.get("operands", [])] or spec["values"]
     summary = f"按用户输入 {', '.join(literals)} 计算，{OPERATIONS[op]}为 {expected}{unit}。"
     return {"summary": summary, "calculation_receipt": receipt}, {}, None, None, {}, []

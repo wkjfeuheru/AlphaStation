@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from finance_multiagent.domain import DomainError
+from finance_multiagent.core.domain import DomainError
 from finance_multiagent.services import contracts, memo, skills
 
 PACK_ROOT = Path(skills.PACK_ROOT)
@@ -15,8 +15,20 @@ RESEARCH_PACKS = [
     "company_research",
 ]
 ALL_PACKS = [*RESEARCH_PACKS, "research_review", "financial_modeling", "report_comment"]
-EXPECTED_VERSION = {"financial_analysis": "1.0.2", "financial_modeling": "1.1.1", "report_comment": "0.3.2"}
+EXPECTED_VERSION = {"financial_analysis": "1.0.4", "financial_modeling": "1.1.3", "report_comment": "0.3.2",
+                    "evidence_research": "1.0.2", "industry_research": "1.0.2", "research_review": "1.0.2"}
 FRONTMATTER_KEYS = {"name", "description", "version", "allowed-tools"}
+
+
+def test_shipped_skills_are_the_shared_method_and_sop_packs():
+    from finance_multiagent.services.subagent_roles import catalog
+
+    directories = {path.name for path in PACK_ROOT.iterdir() if path.is_dir() and path.name != "__pycache__"}
+    assert directories == set(ALL_PACKS) == set(skills.CATALOG)
+    roles = catalog()
+    assert roles["risk"].skills == roles["reviewer"].skills == ("research_review",)
+    assert "financial_modeling" in roles["valuation_analyst"].skills
+    assert "python.execute" not in roles["valuation_analyst"].tools
 
 
 def read_pack(name):
@@ -70,21 +82,22 @@ def test_skill_md_no_longer_declares_output_contract():
 
 def test_pack_files_exposes_version_and_scripts():
     files, version, header = skills.pack_files("financial_analysis")
-    assert version == header["version"] == "1.0.2"
+    assert version == header["version"] == EXPECTED_VERSION["financial_analysis"]
     assert "scripts/growth.py" in files
     assert "scripts/ratios.py" in files
     assert "scripts/io_contract.py" in files
     _, evidence_version, _ = skills.pack_files("evidence_research")
-    assert evidence_version == "1.0.1"
+    assert evidence_version == EXPECTED_VERSION["evidence_research"]
     _, report_version, _ = skills.pack_files("report_comment")
     assert report_version == "0.3.2"
 
 
 def test_shared_scripts_stay_identical():
-    for script in ("growth.py", "ratios.py", "io_contract.py"):
-        left = (PACK_ROOT / "financial_analysis" / "scripts" / script).read_bytes()
-        right = (PACK_ROOT / "financial_modeling" / "scripts" / script).read_bytes()
-        assert left == right, f"{script} 副本已分叉，需同步两个包"
+    analysis = skills.pack_files("financial_analysis")[0]
+    modeling = skills.pack_files("financial_modeling")[0]
+    for path in ("scripts/growth.py", "scripts/ratios.py", "scripts/io_contract.py"):
+        assert analysis[path] == modeling[path]
+        assert not (PACK_ROOT / "financial_analysis" / path).exists()
 
 
 def test_memo_schema_and_validation_are_wired():
@@ -209,3 +222,42 @@ def test_workflow_agent_objectives_come_from_the_frozen_template():
         if node["kind"] == "agent":
             assert (node.get("brief") or {}).get("objective")
             assert node["brief"]["objective"] != node["task_key"]
+
+
+@pytest.mark.parametrize("pack", ["financial_modeling", "financial_analysis"])
+def test_growth_and_ratios_require_comparable_reporting_windows(pack, monkeypatch, tmp_path):
+    import runpy
+
+    files, _, _ = skills.pack_files(pack)
+    directory = tmp_path / "scripts"
+    directory.mkdir()
+    for path, data in files.items():
+        if path.startswith("scripts/"):
+            (tmp_path / path).write_bytes(data)
+    monkeypatch.syspath_prepend(str(directory))
+    growth = runpy.run_path(str(directory / "growth.py"))["calculate"]
+    ratio = runpy.run_path(str(directory / "ratios.py"))["calculate"]
+    def item(period):
+        return {"value": "100", "context": {"entity": "A", "period": period, "basis": "consolidated",
+                "currency": "CNY", "unit": "元", "scale": "1"}}
+
+    for current, previous in [("2025", "2024Q4"), ("2025H1", "2024Q2")]:
+        for method in ("yoy", "cagr"):
+            with pytest.raises(ValueError):
+                growth(method, item(current), item(previous))
+    assert growth("yoy", item("2025H1"), item("2024H1"))["value"] == "0"
+    with pytest.raises(ValueError):
+        ratio("gross_margin", {"revenue": item("2025"), "cost": item("2025Q4")})
+    for kind, balance in [("roe", "equity"), ("roa", "assets")]:
+        for suffix in ("Q2", "Q4", "H1"):
+            with pytest.raises(ValueError):
+                ratio(kind, {"net_profit": item("2025"+suffix), "begin_"+balance: item("2024"+suffix),
+                             "end_"+balance: item("2025"+suffix)})
+        quarterly_profit = item("2025")
+        balances = [item("2024Q4"), item("2025Q4")]
+        for entry in [quarterly_profit, *balances]:
+            entry["context"]["basis"] = "consolidated_single_quarter"
+        with pytest.raises(ValueError):
+            ratio(kind, {"net_profit": quarterly_profit, "begin_"+balance: balances[0], "end_"+balance: balances[1]})
+        assert ratio(kind, {"net_profit": item("2025"), "begin_"+balance: item("2024Q4"),
+                            "end_"+balance: item("2025Q4")})["value"] == "1"

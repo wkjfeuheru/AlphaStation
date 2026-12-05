@@ -11,21 +11,26 @@ from finance_multiagent.data.mcp_client import public_endpoint
 from finance_multiagent.data.registry import McpRegistry, business_headers
 from finance_multiagent.data.secrets import delete_secret, save_secret
 from finance_multiagent.db.models import Connector
-from finance_multiagent.domain import DomainError
-from finance_multiagent.ids import encode_id, new_uuid
+from ..core.domain import DomainError
+from ..core.ids import encode_id, new_uuid
 from finance_multiagent.services.access import current_user
 from finance_multiagent.services.audit import record
-from finance_multiagent.services.clock import now
-from finance_multiagent.services.paging import decode_cursor, slice_page, typed
+from ..core.clock import now
+from ..core.paging import decode_cursor, slice_page, typed
 
 SLUG = re.compile(r"^[a-z][a-z0-9_-]{1,31}$")
 HEADER_NAME = re.compile(r"^[!#$%&'*+.^_`|~0-9A-Za-z-]+$")
 LOG = logging.getLogger(__name__)
-RESERVED = {"fuyao", "financekb", "workspace-files"}
+RESERVED = {"fuyao", "financekb", "workspace-files", "financekb-market","financekb-fundamentals",
+            "financekb-macro","financekb-news"}
 REGISTRY = McpRegistry()
 BUILTINS = (
     ("fuyao", "fuyao 行情与财务", "DATA_GATEWAY_URL", "DATA_GATEWAY_KEY"),
     ("financekb", "financekb 知识库", "KNOWLEDGE_URL", "KNOWLEDGE_KEY"),
+    ("financekb-market", "FinanceKB 行情", "FMA_FINANCEKB_MARKET_URL", "FMA_FINANCEKB_MARKET_KEY"),
+    ("financekb-fundamentals", "FinanceKB 财务与估值", "FMA_FINANCEKB_FUNDAMENTALS_URL", "FMA_FINANCEKB_FUNDAMENTALS_KEY"),
+    ("financekb-macro", "FinanceKB 宏观", "FMA_FINANCEKB_MACRO_URL", "FMA_FINANCEKB_MACRO_KEY"),
+    ("financekb-news", "FinanceKB 公告", "FMA_FINANCEKB_NEWS_URL", "FMA_FINANCEKB_NEWS_KEY"),
 )
 
 
@@ -38,6 +43,8 @@ def ensure_builtins(session):
     for name, display, url_key, secret_key in BUILTINS:
         _lock_builtin(session, name)
         url = os.getenv(url_key, "").strip()
+        if name.startswith("financekb-") and not url:
+            continue
         auth_ref = "env:" + secret_key if url and os.getenv(secret_key) else None
         headers = {"auth_type": "bearer" if auth_ref else "none"}
         if name == "fuyao" and auth_ref:

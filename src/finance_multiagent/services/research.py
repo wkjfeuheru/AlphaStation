@@ -1,4 +1,5 @@
 import json
+import re
 import time
 
 from sqlalchemy import select
@@ -7,8 +8,8 @@ from finance_multiagent.agent.tool_events import resolve_id
 from finance_multiagent.db.models import Plan, TaskRun
 from finance_multiagent.db.orchestration import Bundle, Skill, Workflow
 from finance_multiagent.db.session import session_factory
-from finance_multiagent.domain import DomainError
-from finance_multiagent.ids import decode_id, encode_id
+from ..core.domain import DomainError
+from ..core.ids import decode_id, encode_id
 from finance_multiagent.services import plans, pure_calculation
 from finance_multiagent.services.idempotency import find_receipt, save_receipt
 from finance_multiagent.services.task_graph import digest
@@ -44,7 +45,7 @@ def recovered_plans(session, turn, should_stop):
     from finance_multiagent.db.models import ApiIdempotency
 
     receipts = dict(session.execute(select(ApiIdempotency.request_hash, ApiIdempotency.response_json).where(
-        ApiIdempotency.actor_id == encode_id("tu", turn.id), ApiIdempotency.path == "internal/plan.create",
+        ApiIdempotency.actor_id == encode_id("tu", turn.id), ApiIdempotency.path.in_(["internal/plan.create", "internal/research.admit"]),
     )).all())
     summaries = []
     for ack in receipts.values():
@@ -56,6 +57,82 @@ def recovered_plans(session, turn, should_stop):
             detail["result"] = json.loads(_direct_result(ack["plan_id"], should_stop))
         summaries.append(detail)
     return receipts, summaries
+
+
+def admit_turn(turn):
+    from uuid import UUID
+    from finance_multiagent.services.auth import actor_id
+    from finance_multiagent.services.research_admission import admit
+    from finance_multiagent.services.turn_queue import guard_write
+    raw = turn.input_json or {}
+    scope, path = encode_id('tu', turn.id), 'internal/research.admit'
+    body = {'workspace_id': encode_id('ws', turn.workspace_id),
+            'origin_thread_id': encode_id('th', turn.thread_id), 'objective': raw.get('content'),
+            'file_refs': raw.get('attachments') or [], 'skill_refs': turn.requested_skill_refs or [],
+            'constraints': raw.get('constraints') or {}, 'requested_mode': raw.get('requested_mode')}
+    fingerprint = digest(body).removeprefix('sha256:')
+    with session_factory()() as session:
+        guard_write(session, turn, turn.lease_token)
+        prior = find_receipt(session, scope, path, scope, fingerprint, durable=True)
+        if prior:
+            return prior.response_json
+        marker = actor_id.set(UUID(raw['initiator_id'])) if raw.get('initiator_id') else None
+        try:
+            plan = revise_turn(session, turn, body, scope) or admit(session, body, turn_id=turn.id)
+        finally:
+            if marker is not None:
+                actor_id.reset(marker)
+        result = {'plan_id': encode_id('pl', plan.id), 'status': plan.status, 'execution_mode': plan.execution_mode,
+                  'routing_status': plan.orchestration['routing'], 'reason': plan.mode_rationale}
+        save_receipt(session, scope, path, scope, fingerprint, 201, result, durable=True)
+        session.commit()
+        return result
+
+
+def revise_turn(session, turn, body, key):
+    from finance_multiagent.db import delivery
+    from finance_multiagent.services.access import current_user
+    from finance_multiagent.services.result_delivery import request_revision
+    from finance_multiagent.services.task_graph import require
+    objective = body["objective"] or ""
+    references = set(re.findall(r"\brv_[0-9a-fA-F]{32}\b", objective))
+    revise = re.search(r"修订|修正|更新|修改|补充", objective)
+    same_thread = re.search(r"上一版|前一版|这份报告|当前成果|上次的研报|这版成果", objective)
+    if not revise or not (references or same_thread):
+        return None
+    require(len(references) <= 1, "invalid_argument", "请指出要修订的一个成果版本")
+    query = select(delivery.ResultVersion, Plan).join(Plan, Plan.id == delivery.ResultVersion.plan_id).where(
+        Plan.origin_thread_id == turn.thread_id, delivery.ResultVersion.workspace_id == turn.workspace_id,
+        select(delivery.DeliveryRecord.id).where(delivery.DeliveryRecord.result_version_id == delivery.ResultVersion.id,
+                                                 delivery.DeliveryRecord.status == "complete").exists())
+    if references:
+        query = query.where(delivery.ResultVersion.id == decode_id("rv", references.pop()))
+    else:
+        lineages = select(delivery.ResultVersion.logical_id).select_from(delivery.ResultVersion).join(
+            Plan, Plan.id == delivery.ResultVersion.plan_id).where(Plan.origin_thread_id == turn.thread_id,
+            select(delivery.DeliveryRecord.id).where(delivery.DeliveryRecord.result_version_id == delivery.ResultVersion.id,
+                                                      delivery.DeliveryRecord.status == "complete").exists())
+        require(len(list(session.scalars(lineages.distinct().limit(2)))) == 1,
+                "invalid_argument", "请提供本会话要修订的成果版本 ID")
+    target = session.execute(query.order_by(delivery.ResultVersion.version.desc()).limit(1)).first()
+    require(target, "not_found", "请提供本会话已交付的成果版本 ID")
+    result, plan = target
+    next_plan, _ = request_revision(session, result, plan, current_user(session),
+        {"content": objective[:8000], "constraints": body["constraints"], "file_refs": body["file_refs"]},
+        key, turn_id=turn.id)
+    return next_plan
+
+
+def routed_research_tool(turn, should_stop):
+    def invoke(_args):
+        if should_stop():
+            raise TurnCancelled()
+        admission = admit_turn(turn)
+        if admission.get('execution_mode') == 'direct':
+            admission = {**admission, **json.loads(_direct_result(admission['plan_id'], should_stop, wait_seconds=8))}
+        return json.dumps(admission, ensure_ascii=False)
+    return ToolCall('plan_create', '将当前用户请求提交研究路由，返回研究编号和受理状态',
+                    {'type': 'object', 'properties': {}, 'additionalProperties': False}, invoke)
 
 
 def _plan_submitter(turn, should_stop, recovered, *, calculator=False):
@@ -188,13 +265,17 @@ def make_plan_tool(turn, should_stop, *, recovered=None):
     )
 
 
-def _direct_result(public, should_stop):
+def _direct_result(public, should_stop, *, wait_seconds=None):
     plan_id = decode_id("pl", public)
+    deadline = time.monotonic() + wait_seconds if wait_seconds is not None else None
     with session_factory()() as session:
         while True:
             plan = session.get(Plan, plan_id, populate_existing=True)
             if plan.status not in {"planned", "running"}:
                 break
+            if deadline is not None and (time.monotonic() >= deadline or plan.execution_mode != 'direct'):
+                return json.dumps({'ok': False, 'plan_id': public, 'status': plan.status,
+                                   'message': '研究仍在执行' if plan.execution_mode == 'direct' else plan.mode_rationale}, ensure_ascii=False)
             session.commit()
             if should_stop():
                 plan = plans.locked(session, plan_id)
@@ -203,12 +284,30 @@ def _direct_result(public, should_stop):
                     session.commit()
                 raise TurnCancelled()
             time.sleep(0.25)
-        task = plans.task_rows(session, plan)[0]
-        run = session.get(TaskRun, task.current_task_run_id) if task.current_task_run_id else None
+        if getattr(plan, 'runtime_version', 1) == 2:
+            from finance_multiagent.db.execution import PlanRun
+            run = session.get(PlanRun, plan.current_plan_run_id) if plan.current_plan_run_id else None
+            task_error = None
+        else:
+            task = plans.task_rows(session, plan)[0]
+            run = session.get(TaskRun, task.current_task_run_id) if task.current_task_run_id else None
+            task_error = task.last_error
         ports = (run.output_ports or {}) if run else {}
+        from finance_multiagent.services.result_delivery import public_run_ports
+        if (getattr(plan, 'orchestration', None) or {}).get("delivery"):
+            ports = public_run_ports(session, plan, ports, run=run) or {}
         ok = plan.status == "succeeded"
-        message = (run.error if run else None) or task.last_error
+        message = (run.error if run else None) or task_error
         extra = {}
+        delivery_result = ports.get("result_version_id")
+        if ok and delivery_result:
+            from finance_multiagent.db.delivery import DeliveryRecord
+            rows = session.scalars(select(DeliveryRecord).where(
+                DeliveryRecord.result_version_id == decode_id("rv", delivery_result)))
+            extra = {"result_version_id": delivery_result,
+                     "delivery_status": "complete" if any(row.status == "complete" for row in rows) else "incomplete"}
+            if extra["delivery_status"] == "incomplete":
+                message = "研究审核已通过，仍有约定交付项或用途确认待完成"
         if ok and (plan.inputs or {}).get("direct_mode") == pure_calculation.MODE:
             ref = pure_calculation.receipt_reference(ports)
             if run and run.status == "succeeded" and ref:

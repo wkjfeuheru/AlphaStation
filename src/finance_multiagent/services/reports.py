@@ -8,7 +8,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from finance_multiagent.services.task_graph import require
-from finance_multiagent.domain import DomainError
+from ..core.domain import DomainError
 from .report_evidence import METRICS
 
 SECTIONS = ("投资要点", "公司概况", "财务分析", "盈利预测与假设", "估值", "风险提示", "数据来源与免责声明")

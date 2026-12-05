@@ -56,3 +56,32 @@ def test_unhandled_error_returns_json_not_plain_internal_server_error():
         assert "secret-token" not in json.dumps(body)
     finally:
         app.router.routes = [route for route in app.router.routes if getattr(route, "path", None) != "/__test_unhandled_error"]
+
+@pytest.mark.parametrize("failed", ["postgres", "redis", "minio"])
+def test_single_core_failure_marks_service_unready(failed):
+    checks = dict.fromkeys(("postgres", "redis", "minio", "model"), "ok")
+    checks[failed] = "unavailable"
+    app.dependency_overrides[dependency_checks] = lambda: checks
+    try:
+        assert get("/readyz").status_code == 503
+    finally:
+        app.dependency_overrides.pop(dependency_checks)
+
+
+def test_concurrent_readiness_checks_share_a_probe(monkeypatch):
+    from finance_multiagent import main
+    calls = []
+    async def probe():
+        calls.append(1)
+        await asyncio.sleep(0)
+        return {"postgres":"ok"}
+    monkeypatch.setattr(main, "probe_dependencies", probe)
+    monkeypatch.setattr(main, "_ready_snapshot", None)
+    monkeypatch.setattr(main, "_ready_lock", asyncio.Lock())
+    monkeypatch.setattr(main, "_ready_until", 0)
+    async def exercise():
+        assert await asyncio.gather(*(dependency_checks() for _ in range(12))) == [{"postgres":"ok"}] * 12
+        monkeypatch.setattr(main, "_ready_until", 0)
+        await dependency_checks()
+    asyncio.run(exercise())
+    assert len(calls) == 2

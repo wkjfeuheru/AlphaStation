@@ -9,7 +9,7 @@ from decimal import Decimal
 from pathlib import Path
 from types import ModuleType
 
-from finance_multiagent.domain import DomainError
+from ..core.domain import DomainError
 from finance_multiagent.services import skills
 
 PACK_SCRIPTS = (

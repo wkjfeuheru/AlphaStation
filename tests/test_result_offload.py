@@ -6,8 +6,8 @@ import pytest
 
 from finance_multiagent.data import registry
 from finance_multiagent.data.normalize import normalize_invocation
-from finance_multiagent.domain import DomainError
-from finance_multiagent.ids import encode_id
+from finance_multiagent.core.domain import DomainError
+from finance_multiagent.core.ids import encode_id
 
 
 def _record(raw, server_id="fuyao"):

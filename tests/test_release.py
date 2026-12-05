@@ -18,7 +18,7 @@ def test_p0_job_submission_has_no_side_effects(kind):
 
 def test_search_checks_query_before_database_access():
     from finance_multiagent.api.operations import search
-    from finance_multiagent.domain import DomainError
+    from finance_multiagent.core.domain import DomainError
     with pytest.raises(DomainError) as error:
         search("x", s=None)
     assert error.value.code == "invalid_argument"

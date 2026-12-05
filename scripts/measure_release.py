@@ -12,7 +12,7 @@ from sqlalchemy import select, text
 from finance_multiagent.db.models import Artifact, Plan
 from finance_multiagent.db.session import session_factory
 from finance_multiagent.events.store import append_event, lock_thread, publish_thread
-from finance_multiagent.ids import decode_id
+from finance_multiagent.core.ids import decode_id
 from finance_multiagent.services import reports, skills
 from finance_multiagent.services.artifact_content import read_artifact
 from finance_multiagent.data.registry import McpRegistry

@@ -7,7 +7,7 @@ import hashlib
 import json
 import re
 
-from finance_multiagent.domain import DomainError
+from ..core.domain import DomainError
 
 DATA = {"data.market", "data.financial", "data.disclosure", "data.news", "data.macro", "data.industry"}
 PROFILE = {

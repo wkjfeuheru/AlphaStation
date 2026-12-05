@@ -62,14 +62,61 @@ def preview_text(mime, payload):
     return text[:PREVIEW_CHARS], truncated
 
 
+def bounded_text(stream, limit):
+    """Decode UTF-8 incrementally, retaining at most limit visible characters."""
+    import codecs
+
+    decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
+    parts, size = [], 0
+    while True:
+        chunk = stream.read(8192)
+        text = decoder.decode(chunk, final=not chunk).replace("\x00", "")
+        if text and size < limit:
+            parts.append(text[:limit - size])
+        size += len(text)
+        if size > limit or not chunk:
+            return "".join(parts), size > limit
+
+
 def preview_prefix(mime, stream):
     if mime not in PREVIEWABLE:
         return None
-    raw = stream.read(PREVIEW_CHARS * 4 + 1)
-    stream.seek(0)
-    text = raw.decode("utf-8", errors="replace").replace("\x00", "")
-    truncated = len(text) > PREVIEW_CHARS or len(raw) > PREVIEW_CHARS * 4
-    return text[:PREVIEW_CHARS], truncated
+    try:
+        return bounded_text(stream, PREVIEW_CHARS)
+    finally:
+        stream.seek(0)
+
+
+def checked_upload_path(uri, file_id, workspace_id, policy):
+    """Accept registered upload paths only within this volume or an allowed bind mount."""
+    from ..core.domain import DomainError
+    from finance_multiagent.services.workspace_roots import HostFS
+
+    path = Path(uri)
+    local = Path(policy.data_root) / str(workspace_id)
+    roots = [Path(item) for item in policy.bind_roots if path.is_relative_to(Path(item))]
+    if (not path.is_absolute() or path != path.resolve() or path.name != str(file_id)
+            or path.parent.name != ".store" or path.parent.parent.name != "memos"):
+        raise DomainError("input_fingerprint_mismatch", "上传副本路径与登记不一致")
+    root = path.parent.parent.parent
+    if root != local:
+        if not roots:
+            raise DomainError("input_fingerprint_mismatch", "上传副本位于管理范围外")
+        if root.name.startswith(".fma-") and root.name != ".fma-" + str(workspace_id):
+            raise DomainError("input_fingerprint_mismatch", "上传副本属于其他工作区")
+        if not any(str(item) in HostFS().mount_points() for item in roots):
+            raise DomainError("cleanup_unavailable", "绑定卷未挂载")
+    return path
+
+
+def verify_upload(path, expected):
+    from ..core.domain import DomainError
+
+    if path.is_symlink() or not path.is_file():
+        raise DomainError("input_fingerprint_mismatch", "缺少已登记的上传副本")
+    with path.open("rb") as stream:
+        if hashlib.file_digest(stream, "sha256").hexdigest() != expected:
+            raise DomainError("input_fingerprint_mismatch", "上传副本哈希与登记不一致")
 
 
 class FileStore:
@@ -86,6 +133,8 @@ class FileStore:
 
     def write_stream(self, root, file_id, stream, max_bytes=MAX_BYTES):
         path = self.uri_for(root, file_id)
+        if path.resolve() != path.absolute():
+            raise ValueError("unsafe_storage_path")
         path.parent.mkdir(parents=True, exist_ok=True)
         digest = hashlib.sha256()
         size = 0

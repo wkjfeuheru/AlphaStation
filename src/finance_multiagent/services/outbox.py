@@ -9,8 +9,9 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from finance_multiagent.db.models import Base
-from finance_multiagent.ids import decode_id, new_uuid
-from finance_multiagent.services.clock import now
+from ..core.ids import decode_id, new_uuid
+from ..core.clock import now
+from finance_multiagent.services.release_control import permit_work
 
 BACKOFF = (1, 5, 15, 60, 300)
 
@@ -63,6 +64,8 @@ def enqueue(session, topic, payload, *, identity=None):
 
 
 def drain(session, limit=32):
+    if not permit_work(session):
+        return 0
     rows = list(
         session.scalars(
             select(Outbox)
@@ -82,6 +85,8 @@ def drain(session, limit=32):
 
 
 def deliver_ids(session, ids):
+    if not permit_work(session):
+        return
     for ident in ids:
         row = session.get(Outbox, ident, with_for_update=True)
         if row is None or row.status != "pending":
@@ -107,8 +112,36 @@ def deliver(session, row):
 
 def _handle(session, row):
     topic, payload = row.topic, row.payload or {}
+    if topic == 'root.event':
+        from finance_multiagent.db.orchestration import PlanEvent
+        from finance_multiagent.db.models import TurnEvent
+        from finance_multiagent.services.root_execution import consume
+        item = session.get(PlanEvent, UUID(payload['event_id']))
+        if item is None:
+            raise ValueError('missing durable root event')
+        if item.thread_id and item.thread_seq:
+            from sqlalchemy import select
+            mirror = session.scalar(select(TurnEvent).where(TurnEvent.thread_id == item.thread_id,
+                                                            TurnEvent.thread_seq == item.thread_seq))
+            if mirror:
+                from ..core.infra import redis_client
+                with redis_client() as client:
+                    client.publish(f'thread:{item.thread_id}', json.dumps(
+                        {'event': item.type, 'persistent': True, 'seq': mirror.thread_seq, **mirror.payload}, default=str))
+        if consume(session, 'root.scheduler', item.id):
+            if item.type.startswith(('task.', 'supplement.')):
+                from finance_multiagent.services import planning_runtime, root_execution
+                planning_runtime.advance(session, root_execution.locked(session, item.plan_id), event=item)
+            elif item.type == "plan.succeeded":
+                from finance_multiagent.services.research_memory import completed
+                completed(session,item)
+        if item.type in {"delivery.completed", "delivery.action_required", "export.completed", "export.failed", "plan.failed"}:
+            from finance_multiagent.services.notifications import publish_research_event
+            if consume(session, "root.notification", item.id):
+                publish_research_event(session, item)
+        return
     if topic == "automation.dispatch":
-        from finance_multiagent.infrastructure import redis_client
+        from ..core.infra import redis_client
         from finance_multiagent.services.automation_runs import STREAM
         with redis_client() as client:
             client.xadd(STREAM, {"job_id": payload["job_id"]}, maxlen=10000)
@@ -123,34 +156,13 @@ def _handle(session, row):
 
 
 def _notify(session, outbox_id, payload):
-    from finance_multiagent.services.notifications import Notification
-    from sqlalchemy import func, select, text
-
-    uid = payload["user_id"]
-    if not isinstance(uid, UUID):
-        uid = UUID(str(uid))
-    if session.get(Notification, outbox_id) is not None:
-        return
-    session.execute(text("SELECT pg_advisory_xact_lock(hashtextextended(:user, 6201))"), {"user": str(uid)})
-    seq = session.scalar(select(func.max(Notification.user_seq)).where(Notification.user_id == uid)) or 0
-    session.add(
-        Notification(
-            id=outbox_id,
-            user_id=uid,
-            user_seq=seq + 1,
-            tone=payload.get("tone") or "info",
-            title=payload["title"],
-            body=payload.get("body"),
-            href=payload.get("href"),
-            created_at=now(),
-        )
-    )
-    session.flush()
+    from finance_multiagent.services.notifications import publish
+    publish(session, outbox_id, payload)
 
 
 def _audit(session, payload):
     from finance_multiagent.db.models import AuditLog
-    from finance_multiagent.ids import decode_id as parse
+    from ..core.ids import decode_id as parse
 
     target = payload.get("target_id")
     session.add(

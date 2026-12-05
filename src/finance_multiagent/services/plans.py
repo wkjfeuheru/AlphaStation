@@ -10,11 +10,11 @@ from sqlalchemy.orm import Session
 from finance_multiagent.db.models import Artifact, Plan, Task, TaskRun, Thread, Turn
 from finance_multiagent.db.orchestration import Dependency, PlanEvent, Workflow
 from finance_multiagent.events.store import append_event, lock_thread, publish_thread
-from finance_multiagent.ids import encode_id, new_uuid
+from ..core.ids import encode_id, new_uuid
 from finance_multiagent.services import pure_calculation, skills
-from finance_multiagent.domain import DomainError
+from ..core.domain import DomainError
 from finance_multiagent.services.access import current_user, owned_workspace
-from finance_multiagent.services.clock import now
+from ..core.clock import now
 from finance_multiagent.services.direct_plan import build_direct_plan
 from finance_multiagent.services.task_graph import capabilities, digest, require, validate_graph, workflow_graph
 
@@ -38,7 +38,7 @@ def task_rows(session, plan):
 
 
 def edges(session, plan):
-    return list(session.scalars(select(Dependency).where(Dependency.plan_id == plan.id)))
+    return list(session.scalars(select(Dependency).where(Dependency.plan_id == plan.id, Dependency.active.is_(True))))
 
 
 def locked(session, ident):
@@ -113,11 +113,17 @@ def invalidate(session, plan, rows, ids, stamp):
 
 
 def event(session, plan, kind, fields=None, turn_id=None):
+    if getattr(plan, 'runtime_version', 1) == 2:
+        from .root_execution import emit
+        payload = dict(fields or {})
+        if turn_id:
+            payload['origin_turn_id'] = encode_id('tu', turn_id)
+        return emit(session, plan.id, kind, payload)
     seq = (session.scalar(select(func.max(PlanEvent.seq)).where(PlanEvent.plan_id == plan.id)) or 0) + 1
     stamp = now()
     fields = {**(fields or {}), "plan_id": encode_id("pl", plan.id), "plan_seq": seq, "ts": stamp.isoformat()}
     if kind == "plan.created":
-        from ..telemetry import carrier
+        from ..core.telemetry import carrier
         fields["trace_context"] = carrier()
     thread_seq = None
     if plan.origin_thread_id:
@@ -126,7 +132,7 @@ def event(session, plan, kind, fields=None, turn_id=None):
                 select(PlanEvent).where(PlanEvent.plan_id == plan.id, PlanEvent.type == "plan.created")
             )
             if origin and origin.payload.get("origin_turn_id"):
-                from finance_multiagent.ids import decode_id
+                from ..core.ids import decode_id
 
                 turn_id = decode_id("tu", origin.payload["origin_turn_id"])
         lock_thread(session, plan.origin_thread_id)
@@ -252,6 +258,8 @@ def validate_inputs(source, inputs, *, chat_literals=False):
 
 
 def create(session, body, *, turn_id=None):
+    from finance_multiagent.services.release_control import require_admission
+
     user = current_user(session)
     ws = owned_workspace(session, user, body.get("workspace_id"))
     require(ws.status == "active", "conflict", "工作区已归档")
@@ -270,10 +278,12 @@ def create(session, body, *, turn_id=None):
         thread = session.get(Thread, parse_id("th", body["origin_thread_id"]))
         require(thread and thread.workspace_id == ws.id, "not_found", "来源线程不属于该工作区")
         origin = thread.id
+    turn = session.get(Turn, turn_id) if turn_id else None
+    turn_matches = turn is not None and turn.thread_id == origin and turn.workspace_id == ws.id
+    require_admission(session, turn=turn if turn_matches else None)
     if inputs.get("direct_mode") == pure_calculation.MODE:
         require(not body.get("skill_refs"), "execution_mode_forbidden", "纯计算使用内置运算，不能绑定研究技能")
-        turn = session.get(Turn, turn_id) if turn_id else None
-        require(not turn_id or (turn and turn.thread_id == origin and turn.workspace_id == ws.id),
+        require(not turn_id or turn_matches,
                 "validation_failed", "缺少本次任务所属的原始用户消息")
         inputs = pure_calculation.freeze_inputs(inputs, actor=encode_id("us", user.id), turn=turn)
     ref = skills.selection(session, body.get("skill_refs"))
@@ -291,7 +301,7 @@ def create(session, body, *, turn_id=None):
         "validation_failed",
         "完成策略与执行模式不匹配",
     )
-    snapshot = template_ref = None
+    snapshot = template_ref = root_spec = None
     require(
         all(isinstance(c, str) for c in policy.get("required_criteria", [])),
         "validation_failed",
@@ -322,13 +332,19 @@ def create(session, body, *, turn_id=None):
         )
         if ref:
             spec.update(skill=ref["name"], fingerprint=ref["fingerprint"])
-        specs = [spec]
+        root_spec = {**spec, 'initiator_id': str(user.id), 'skill_binding': skills.bind(session, ref['name'],
+            profile='leader', mode='direct', fingerprint=ref['fingerprint']) if ref else None}
+        specs = []
     else:
         require(not body.get("template") and not activated, "execution_mode_forbidden", "Delegated 不接受模板")
         specs = body.get("tasks")
-    validate_graph(specs)
+    if source != 'direct':
+        validate_graph(specs)
     stamp = now()
     plan = Plan(
+        runtime_version=2 if source == 'direct' else 1,
+        execution_status='PENDING' if source == 'direct' else None,
+        root_spec=root_spec,
         id=new_uuid(),
         workspace_id=ws.id,
         origin_thread_id=origin,
@@ -350,6 +366,9 @@ def create(session, body, *, turn_id=None):
     )
     session.add(plan)
     session.flush()
+    if source == 'direct':
+        from .execution_budget import configure, configured_policy
+        configure(session, plan.id, configured_policy(ws))
     tasks = {spec["task_key"]: entry_task(session, plan, spec) for spec in specs}
     session.add_all(tasks.values())
     session.flush()
@@ -384,6 +403,9 @@ def create(session, body, *, turn_id=None):
 
 
 def cancel(session, plan, reason):
+    if getattr(plan, 'runtime_version', 1) == 2:
+        from .root_execution import cancel as cancel_root
+        return cancel_root(session, plan.id, reason)
     require(plan.status not in {"succeeded", "failed", "cancelled"}, "plan_state_invalid", "计划已经结束")
     for task in task_rows(session, plan):
         if task.status in TERMINAL:
@@ -415,6 +437,7 @@ def cancel(session, plan, reason):
 
 
 def revise(session, plan, target, body):
+    require(getattr(plan, 'runtime_version', 1) != 2, 'not_implemented', '根执行的动态重规划由 Planning 编排入口提供')
     require(
         plan.status == "waiting" and plan.waiting_reason == "needs_attention",
         "plan_not_waiting",
@@ -481,6 +504,7 @@ def revise(session, plan, target, body):
 
 
 def append_research(session, plan, body):
+    require(getattr(plan, 'runtime_version', 1) != 2, 'not_implemented', '根执行的动态建图由 Planning 编排入口提供')
     specs = body.get("tasks")
     require(
         isinstance(specs, list) and 1 <= len(specs) <= 3 and all(isinstance(s, dict) for s in specs),

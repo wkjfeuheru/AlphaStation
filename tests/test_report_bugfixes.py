@@ -9,7 +9,7 @@ import pytest
 
 from finance_multiagent.api import approvals as approval_api
 from finance_multiagent.api.planning import report_fields
-from finance_multiagent.domain import DomainError
+from finance_multiagent.core.domain import DomainError
 from finance_multiagent.services import plan_executor, plans, report_workflow, reports
 
 
@@ -171,7 +171,7 @@ def test_approval_assigns_eligible_user_in_account_mode(monkeypatch):
 
 
 def test_legacy_report_metadata_from_frozen_draft(monkeypatch):
-    from finance_multiagent.ids import encode_id
+    from finance_multiagent.core.ids import encode_id
 
     draft = SimpleNamespace(id=uuid4())
     session = Mock()
@@ -187,8 +187,8 @@ def test_legacy_report_metadata_from_frozen_draft(monkeypatch):
 
 def test_pending_approval_brief_preserves_actual_data():
     from finance_multiagent.api.approvals import brief
-    from finance_multiagent.ids import encode_id
-    from finance_multiagent.services.clock import now
+    from finance_multiagent.core.ids import encode_id
+    from finance_multiagent.core.clock import now
 
     approval = SimpleNamespace(
         id=uuid4(), plan_id=uuid4(), task_id=uuid4(), artifact_id=uuid4(),

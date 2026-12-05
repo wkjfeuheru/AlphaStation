@@ -1,0 +1,14 @@
+{
+  "summary": "概念说明与研究声明",
+  "sections": [],
+  "claims": [],
+  "tables": [],
+  "charts": [],
+  "assumptions": ["固定汇率假设"],
+  "limitations": ["历史区间有限"],
+  "disclosures": {
+    "data_cutoff": null,
+    "applicability_scope": "内部分析",
+    "research_specific_limits": ["海外覆盖有限"]
+  }
+}

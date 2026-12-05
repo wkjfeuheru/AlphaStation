@@ -4,7 +4,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from croniter import croniter
 
-from finance_multiagent.domain import DomainError
+from ..core.domain import DomainError
 
 
 def ticks(expression: str, timezone: str, stamp: datetime) -> tuple[datetime, datetime]:

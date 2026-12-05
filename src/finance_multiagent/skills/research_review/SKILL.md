@@ -1,7 +1,7 @@
 ---
 name: research_review
 description: 研究审核：只审不写，分别核验事实、逻辑与模型，输出可定位的 findings 与结论
-version: 1.0.1
+version: 1.0.2
 allowed-tools:
   - load_skill
 ---
@@ -13,7 +13,7 @@ allowed-tools:
 ## 职责边界
 
 - 只审不写：不修改草稿、不补充数据、不重写结论。
-- 只做一致性核对：对照上游 Memo 与草稿的 `evidence_refs`、数字标注与引用编号，**不回查原始数据与溯源记录**。
+- 一致性核对沿授权范围内的冻结引用检查数值、定位及口径。要求确定性核验的任务须附校验工具的执行记录；无法核验时列明缺失依据。逻辑审查按结论、前提、反例和影响组织意见。
 - 原始数据防伪由 `provenance_integrity` 门禁负责，本包不重复。
 - 不通过时不置计划失败，只给出 `request_revision`。
 

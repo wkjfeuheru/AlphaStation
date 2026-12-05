@@ -14,11 +14,11 @@ from finance_multiagent.agent.runtime import TurnCancelled
 from finance_multiagent.db.models import Artifact, Plan, Task, TaskRun
 from finance_multiagent.db.orchestration import PlanEvent
 from finance_multiagent.db.session import session_factory
-from finance_multiagent.domain import DomainError
-from finance_multiagent.ids import encode_id, new_uuid
-from finance_multiagent.infrastructure import bucket_name, object_store
+from ..core.domain import DomainError
+from ..core.ids import encode_id, new_uuid
+from ..core.infra import bucket_name, object_store
 from finance_multiagent.services import plans, task_runtime
-from finance_multiagent.services.clock import now
+from ..core.clock import now
 from finance_multiagent.services.task_graph import digest, plan_input_name, require
 
 log = logging.getLogger(__name__)
@@ -324,6 +324,8 @@ def renew(ids, done, lost):
 
 
 def write_artifact(session, plan, task, run, port, value, kind=None, mime="application/json"):
+    from finance_multiagent.db.execution import PlanRun
+    root_run = isinstance(run, PlanRun)
     raw = value if isinstance(value, bytes) else json.dumps(value, ensure_ascii=False, sort_keys=True).encode()
     identity = new_uuid()
     key = f"artifacts/{plan.workspace_id.hex}/{identity.hex}.json"
@@ -340,8 +342,9 @@ def write_artifact(session, plan, task, run, port, value, kind=None, mime="appli
         workspace_id=plan.workspace_id,
         plan_id=plan.id,
         thread_id=plan.origin_thread_id,
-        task_id=task.id,
-        task_run_id=run.id,
+        task_id=None if root_run else task.id,
+        task_run_id=None if root_run else run.id,
+        plan_run_id=run.id if root_run else None,
         kind=kind or (port if port in {"facts", "evidence", "analysis"} else "file"),
         logical_id=logical,
         version=previous.version + 1 if previous else 1,
@@ -362,7 +365,7 @@ def write_artifact(session, plan, task, run, port, value, kind=None, mime="appli
 
 
 def dispatch(ids):
-    from ..telemetry import span
+    from ..core.telemetry import span
     with session_factory()() as db:
         origin=db.scalar(select(PlanEvent).where(PlanEvent.plan_id==ids[0],PlanEvent.type=="plan.created"))
         parent=origin.payload.get("trace_context") if origin else None
@@ -499,17 +502,21 @@ def dispatch_task(ids):
 
 
 def schedule_tick(pool):
+    from .release_control import permit_work
+
     managed = exists().where(PlanEvent.plan_id == Plan.id, PlanEvent.type == "plan.created")
     runnable = ("planned", "running")
     with session_factory()() as session:
         plan_ids = list(session.scalars(
             select(Plan.id)
-            .where(managed, Plan.status.in_(runnable))
+            .where(managed, Plan.status.in_(runnable), Plan.runtime_version == 1)
             .order_by((Plan.status == "planned"), Plan.created_at, Plan.id)
         ))
     for plan_id in plan_ids:
         try:
             with session_factory()() as session:
+                if not permit_work(session, plan_id=plan_id):
+                    continue
                 session.execute(text("SELECT pg_advisory_xact_lock(782512004)"))
                 plan = plans.locked(session, plan_id)
                 if plan is None or plan.status not in runnable:

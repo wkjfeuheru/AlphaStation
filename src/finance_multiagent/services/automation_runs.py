@@ -7,11 +7,12 @@ from sqlalchemy import exists, or_, select, update
 
 from finance_multiagent.db.automation import Automation, AutomationJob
 from finance_multiagent.db.models import Workspace
-from finance_multiagent.ids import encode_id, new_uuid
+from ..core.ids import encode_id, new_uuid
 from finance_multiagent.services import automations
 from finance_multiagent.services.automation_schedule import ticks
-from finance_multiagent.services.clock import now
+from ..core.clock import now
 from finance_multiagent.services.outbox import enqueue
+from finance_multiagent.services.release_control import admits_new, permit_work, require_admission
 from finance_multiagent.services.task_graph import digest, require
 
 STREAM = "job:automation"
@@ -46,6 +47,8 @@ def _open_run(parent_id):
 
 
 def dispatch_due(session, stamp=None, limit=32):
+    if not admits_new(session):
+        return 0
     stamp = stamp or now()
     rows = list(session.scalars(select(Automation).join(Workspace, Workspace.id == Automation.workspace_id).where(
         Workspace.status == "active", Automation.deleted_at.is_(None), Automation.status == "active",
@@ -72,6 +75,7 @@ def manual(session, public, key):
                                                           AutomationJob.idempotency_key == identity))
     if existing:
         return automations.run_view(existing)
+    require_admission(session)
     require(session.get(Workspace, row.workspace_id).status == "active", "forbidden", "工作区已归档")
     require(row.status in ("active", "paused"), "conflict", "请先确认并启用草稿")
     require(not session.scalar(select(_open_run(row.id))), "conflict", "该定时任务已有运行在等待或执行")
@@ -97,6 +101,8 @@ def _end(row, job, status, stamp):
 
 
 def claim(session, ident, token):
+    if not permit_work(session):
+        return None
     row, job = _locked_run(session, ident)
     stamp = now()
     if not job or job.status not in ("queued", "running"):

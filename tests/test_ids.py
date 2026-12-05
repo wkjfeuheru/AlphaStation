@@ -2,7 +2,7 @@ from uuid import UUID
 
 import pytest
 
-from finance_multiagent.ids import decode_id, encode_id, new_uuid
+from finance_multiagent.core.ids import decode_id, encode_id, new_uuid
 
 
 def test_new_uuid_is_version_7():
@@ -20,7 +20,7 @@ def test_round_trip_workspace_and_file_prefixes():
 
 
 def test_local_user_uses_stable_public_id():
-    from finance_multiagent.ids import LOCAL_USER_ID
+    from finance_multiagent.core.ids import LOCAL_USER_ID
 
     assert encode_id("us", LOCAL_USER_ID) == "us_local"
     assert decode_id("us", "us_local") == LOCAL_USER_ID

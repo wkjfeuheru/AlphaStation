@@ -6,7 +6,7 @@ from io import BytesIO
 from pathlib import Path
 from threading import Lock
 
-from finance_multiagent.telemetry import tracer
+from ..core.telemetry import tracer
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -14,16 +14,17 @@ from finance_multiagent.data.mcp_client import McpClient, SseMcpClient, public_e
 from finance_multiagent.data.normalize import cache_key, normalize_invocation, result_bytes
 from finance_multiagent.data.secrets import read_secret
 from finance_multiagent.data.surface import classify_tool, preset_enabled_tools
-from finance_multiagent.domain import DomainError
-from finance_multiagent.ids import decode_id, encode_id, new_uuid
-from finance_multiagent.infrastructure import bucket_name, object_store
+from ..core.domain import DomainError
+from ..core.ids import decode_id, encode_id, new_uuid
+from ..core.infra import bucket_name, object_store
 from finance_multiagent.provenance.writer import release_result
-from finance_multiagent.services.clock import now
+from ..core.clock import now
+from finance_multiagent.services import ptc_limits as pressure
+from finance_multiagent.services.task_graph import digest
 
 _CACHE = {}
 _CACHE_LOCK = Lock()
-_HITS = {}
-_FAILURES = {}
+
 INLINE_RESULT_BYTES = 200_000
 MAX_RESULT_BYTES = 50 * 1024 * 1024
 TOKEN_EVICT = 40_000
@@ -34,22 +35,33 @@ class McpRegistry:
     @tracer.start_as_current_span("tool.gateway", record_exception=False, set_status_on_exception=False)
     def call(self, session: Session, *, connector_name, original_name, params, workspace_id, turn_id,
              plan_id, task_run_id, agent, thread_id=None, tool_call_id=None, workspace_root=None, fresh=False):
+        from finance_multiagent.provenance import evidence
         connector = self._connector(session, connector_name)
         tool = classify_tool(connector.name, original_name)
         tool.ensure_callable(connector_enabled=connector.enabled, enabled_tools=list(connector.enabled_tools or []))
         if connector.name == "financekb" and any(token in original_name.lower() for token in READ_ONLY_BLOCK):
             raise DomainError("forbidden", "financekb 只允许只读检索")
-        if connector.transport != "internal":
-            self._guard(connector.name)
+        policy = evidence.authorize(session,connector,original_name,workspace_id)
         as_of = None
         if isinstance(params, dict):
             as_of = params.get("as_of") or params.get("date") or params.get("trade_date")
         config = (
             str(connector.id), connector.endpoint, connector.transport, connector.auth_ref,
-            connector.headers_json, str(connector.updated_at),
+            connector.headers_json, str(connector.updated_at), str(policy.id) if policy else None,
         )
         key = cache_key(str(workspace_id), tool.qualified_name, params or {}, as_of, connector_config=config)
-        cached = None if fresh or connector.transport == "internal" else _read_cache(key)
+        ttl = policy.use.get("ttl_seconds",0) if policy else 0
+        cached = None if fresh or not ttl or connector.transport == "internal" else _read_cache(key)
+        if cached is not None and policy:
+            from finance_multiagent.db.models import ProvenanceRecord
+            try:
+                cached_parent = session.get(ProvenanceRecord,decode_id("prv",cached[0]))
+                if not cached_parent or cached_parent.workspace_id != workspace_id:
+                    raise DomainError("provenance_incomplete","缓存来源不可用")
+                previous_raw = read_provenance_result(session,cached_parent)
+                cached = (previous_raw,cached[1],cached[2])
+            except DomainError:
+                cached = None
         cache_hit = cached is not None
         if cache_hit:
             raw, endpoint, fetched_at = cached
@@ -59,27 +71,54 @@ class McpRegistry:
             raw = files_invoke(session, workspace_id, original_name, params or {})
             endpoint, fetched_at = connector.endpoint, now().isoformat(timespec="seconds")
         else:
-            raw = self._upstream(connector, original_name, params or {})
+            scope = pressure.key(workspace_id, str(connector.id), digest([connector.auth_ref,connector.endpoint,connector.headers_json]))
+            ticket = pressure.admit(scope)
+            try:
+                raw = self._upstream(connector, original_name, params or {})
+            except DomainError as error:
+                fault = (error.code in {"upstream_timeout","upstream_unavailable","connector_handshake_failed"}
+                         and not (error.details or {}).get("tool_error"))
+                pressure.settle(scope,ticket,failed=True if fault else None)
+                self._record_failure(connector, original_name, params, error)
+                raise
+            pressure.settle(scope,ticket,failed=False)
             endpoint, fetched_at = public_endpoint(connector.endpoint), now().isoformat(timespec="seconds")
+        if policy:
+            evidence.release_check(session,connector,original_name,workspace_id,policy)
+            raw, adapted = evidence.capture(connector.name,original_name,raw,policy)
+        else:
+            adapted = None
         raw, truncated_bytes = _cap_result(raw)
+        if policy and truncated_bytes:
+            raise DomainError("payload_too_large", "所用数据无法完整留存，请缩小查询范围")
         record = normalize_invocation(
             server_id=connector.name, original_name=original_name, params=params or {}, raw=raw,
             endpoint=endpoint, cache_hit=cache_hit, fetched_at=fetched_at,
         )
         result_ref = None
+        evidence_ids = []
+        if adapted:
+            record["status"] = adapted.status
+            record["as_of"] = None  # FinanceKB envelope generation time is not observation time.
+            record["warnings"] += [adapted.reason] if adapted.reason else []
 
         def persist(item):
-            nonlocal result_ref
+            nonlocal result_ref, evidence_ids
             ident, result_ref = _insert_provenance(
                 session, item, connector, workspace_id, turn_id, plan_id, task_run_id, agent,
-                tool_call_id, thread_id, workspace_root, truncated_bytes,
+                tool_call_id, thread_id, None if policy else workspace_root, truncated_bytes,
             )
+            if policy:
+                evidence_ids = evidence.publish(session,ident,workspace_id,plan_id,policy,adapted)
             return ident
 
         released = release_result(record, persist)
         session.commit()
-        if not cache_hit and result_ref is None and connector.transport != "internal":
-            _write_cache(key, (raw, endpoint, fetched_at))
+        if not cache_hit and connector.transport != "internal" and ttl:
+            if policy and record["status"] in {"ok","empty"}:
+                lease = max(0,(policy.valid_until-now()).total_seconds())
+                if lease:
+                    _write_cache(key,(released["provenance_id"],endpoint,fetched_at),min(ttl,lease))
         from finance_multiagent.agent.tool_events import preview_parts
 
         encoded = result_bytes(raw).decode("utf-8", "replace")
@@ -91,6 +130,7 @@ class McpRegistry:
             "preview_tail": tail,
             "result_file": None if not isinstance(result_ref, dict) else result_ref.get("path"),
             "truncated_bytes": truncated_bytes,
+            "evidence_ids": evidence_ids,
         }
 
     def handshake(self, session: Session, connector, *, commit=True):
@@ -100,7 +140,7 @@ class McpRegistry:
             connector.last_checked_at = now()
             if commit:
                 session.commit()
-            return {"id": connector.name, "status": "ok", "latency_ms": 0,
+            return {"id": connector.name, "status": "ok", "reachable": True, "data_coverage": "unverified", "latency_ms": 0,
                     "checked_at": connector.last_checked_at, "tools_discovered": len(connector.discovered_tools or []),
                     "message": None}
         started = time.perf_counter()
@@ -141,7 +181,7 @@ class McpRegistry:
         connector.last_checked_at = now()
         if commit:
             session.commit()
-        return {"id": connector.name, "status": "ok", "latency_ms": elapsed,
+        return {"id": connector.name, "status": "ok", "reachable": True, "data_coverage":"unverified", "latency_ms": elapsed,
                 "checked_at": connector.last_checked_at, "tools_discovered": len(discovered), "message": None}
 
     def _connector(self, session, name):
@@ -151,28 +191,10 @@ class McpRegistry:
             raise DomainError("not_found", "连接器不存在")
         return row
 
-    def _guard(self, name):
-        opened, until = _FAILURES.get(name, (0, 0))
-        if opened >= 5 and time.monotonic() < until:
-            raise DomainError("upstream_unavailable", "数据源暂时熔断", retryable=True)
-        hits = [item for item in _HITS.get(name, []) if time.monotonic() - item < 60]
-        if len(hits) >= 20:
-            raise DomainError("rate_limited", "数据源请求过于频繁", {"retry_after": 1}, retryable=True)
-        hits.append(time.monotonic())
-        _HITS[name] = hits
-
     def _upstream(self, connector, original_name, params):
-        try:
-            with _client(connector) as client:
-                client.list_tools()
-                raw = client.call_tool(original_name, params)
-        except DomainError as error:
-            count, _until = _FAILURES.get(connector.name, (0, 0))
-            _FAILURES[connector.name] = (count + 1, time.monotonic() + 60)
-            self._record_failure(connector, original_name, params, error)
-            raise
-        _FAILURES[connector.name] = (0, 0)
-        return raw
+        with _client(connector) as client:
+            client.list_tools()
+            return client.call_tool(original_name, params)
 
     def _record_failure(self, connector, original_name, params, error):
         # The caller persists the failed attempt when a session is available.
@@ -234,7 +256,9 @@ def _insert_provenance(session, record, connector, workspace_id, turn_id, plan_i
     from finance_multiagent.agent.tool_events import estimate_tokens, eviction_policy
     from finance_multiagent.db.models import Artifact, ProvenanceRecord
     from finance_multiagent.api.present import parse_timestamp
-    from finance_multiagent.ids import encode_id as public_id
+    from ..core.ids import encode_id as public_id
+    from finance_multiagent.services.execution_context import owner_columns, INVOCATION
+    owner = owner_columns(plan_id, task_run_id)
     identity = new_uuid()
     raw = record["raw_result"]
     content = result_bytes(raw)
@@ -274,7 +298,7 @@ def _insert_provenance(session, record, connector, workspace_id, turn_id, plan_i
         key = f"provenance/{workspace_id.hex}/{artifact_id.hex}.json"
         object_store().put_object(bucket, key, BytesIO(content), len(content), content_type="application/json")
         session.add(Artifact(
-            id=artifact_id, workspace_id=workspace_id, plan_id=plan_id, task_run_id=task_run_id,
+              id=artifact_id, workspace_id=workspace_id, plan_id=plan_id, **owner,
             kind="file", logical_id=f"provenance/{identity.hex}", version=1,
             storage_uri=f"s3://{bucket}/{key}", mime="application/json", size_bytes=len(content),
             sha256=record["result_hash"], created_by="mcp", created_at=now(),
@@ -287,7 +311,8 @@ def _insert_provenance(session, record, connector, workspace_id, turn_id, plan_i
     elif not isinstance(raw, dict):
         raw = {"value": raw}
     session.add(ProvenanceRecord(
-        id=identity, workspace_id=workspace_id, turn_id=turn_id, plan_id=plan_id, task_run_id=task_run_id,
+        id=identity, workspace_id=workspace_id, turn_id=turn_id, plan_id=plan_id,
+        invocation_id=INVOCATION.get(), **owner,
         agent=agent, source=record["source"], tool=record["tool"], endpoint=record["endpoint"],
         params_hash=hashlib.sha256(json.dumps(record["params_redacted"], sort_keys=True).encode()).hexdigest(),
         params_redacted=record["params_redacted"], as_of=parse_timestamp(record["as_of"]),
@@ -313,6 +338,10 @@ def read_by_id(session, provenance_id, workspace_id):
 def read_provenance_result(session, row):
     from finance_multiagent.db.models import Artifact
     from finance_multiagent.services.artifact_content import read_artifact
+    from finance_multiagent.provenance.evidence import require_access
+
+    if getattr(row,"id",None) is not None:
+        require_access(session,row.id)
 
     ref = row.result_artifact_ref
     if ref is None:
@@ -350,11 +379,11 @@ def _read_cache(key):
         return item[1]
 
 
-def _write_cache(key, raw):
+def _write_cache(key, raw, ttl=120):
     with _CACHE_LOCK:
         if key not in _CACHE and len(_CACHE) >= 128:
             _CACHE.pop(next(iter(_CACHE)))
-        _CACHE[key] = (time.monotonic() + 120, raw)
+        _CACHE[key] = (time.monotonic() + ttl, raw)
 
 
 def _safe(params):

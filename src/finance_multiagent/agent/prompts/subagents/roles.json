@@ -1,0 +1,143 @@
+[
+  {
+    "id": "data_researcher",
+    "name": "数据研究员",
+    "description": "核查资料来源、时点、口径与缺口。只读获取已有数据并解释其适用范围，将处理或计算需求交回主 Agent。",
+    "instructions_ref": "data_researcher.md",
+    "version": "1.2.1",
+    "enabled": true,
+    "tools": [
+      "artifact.read",
+      "evidence.read",
+      "artifact.write",
+      "fuyao::get_realtime_quote",
+      "fuyao::get_ohlcv",
+      "financekb::search_research",
+      "financekb::search_policy",
+      "financekb-market::resolve_symbol",
+      "financekb-market::get_ohlcv",
+      "financekb-market::get_realtime_quote",
+      "financekb-news::get_filings"
+    ],
+    "skills": [
+      "evidence_research"
+    ]
+  },
+  {
+    "id": "financial_analyst",
+    "name": "财务分析师",
+    "description": "解读已发布的财报、公告与计算产物。区分会计口径、经营事实和解释；将计算交回主 Agent。",
+    "instructions_ref": "financial_analyst.md",
+    "version": "1.2.1",
+    "enabled": true,
+    "tools": [
+      "artifact.read",
+      "evidence.read",
+      "artifact.write",
+      "fuyao::get_financial_statement",
+      "financekb::search_research",
+      "financekb-fundamentals::get_financial_statements",
+      "financekb-news::get_filings"
+    ],
+    "skills": [
+      "financial_analysis"
+    ]
+  },
+  {
+    "id": "industry_analyst",
+    "name": "行业分析师",
+    "description": "以定性方法研究产业链、竞争、供需、政策与宏观传导。将批量计算需求交回主 Agent。",
+    "instructions_ref": "industry_analyst.md",
+    "version": "1.2.1",
+    "enabled": true,
+    "tools": [
+      "artifact.read",
+      "evidence.read",
+      "artifact.write",
+      "financekb::search_research",
+      "financekb::search_policy",
+      "fuyao::get_macro_indicators",
+      "financekb-macro::get_macro_indicator",
+      "financekb-news::get_filings"
+    ],
+    "skills": [
+      "industry_research"
+    ]
+  },
+  {
+    "id": "valuation_analyst",
+    "name": "估值分析师",
+    "description": "从已有估值指标和模型结果分析方法、可比性及假设。将估值计算和敏感性分析交回主 Agent。",
+    "instructions_ref": "valuation_analyst.md",
+    "version": "1.2.1",
+    "enabled": true,
+    "tools": [
+      "artifact.read",
+      "evidence.read",
+      "artifact.write",
+      "fuyao::get_realtime_quote",
+      "financekb::search_research",
+      "financekb-fundamentals::get_valuation_metrics",
+      "financekb-fundamentals::get_financial_statements"
+    ],
+    "skills": [
+      "financial_modeling"
+    ]
+  },
+  {
+    "id": "quantitative_analyst",
+    "name": "定量分析员",
+    "description": "核对冻结输入的标的、单位和期间。计算须经受控 Python 工具，权限或执行器不足时报告缺口。批量工具编排需求交回主 Agent。",
+    "instructions_ref": "quantitative_analyst.md",
+    "version": "1.2.1",
+    "enabled": true,
+    "tools": [
+      "python.execute",
+      "artifact.read",
+      "evidence.read",
+      "artifact.write",
+      "fuyao::get_ohlcv",
+      "fuyao::get_financial_statement",
+      "financekb-market::get_ohlcv",
+      "financekb-market::get_adjustment_factors",
+      "financekb-market::get_trading_status",
+      "financekb-fundamentals::get_financial_statements"
+    ],
+    "skills": [
+      "financial_modeling"
+    ]
+  },
+  {
+    "id": "reviewer",
+    "name": "质量审核员",
+    "description": "沿冻结引用读取送审产物与证据。调用确定性校验工具组织数值和引用核对。工具失败或依据不足须如实上报，文字意见不能宣布检查通过。",
+    "instructions_ref": "reviewer.md",
+    "version": "1.1.1",
+    "enabled": true,
+    "tools": [
+      "review.check",
+      "artifact.read",
+      "evidence.read",
+      "artifact.write"
+    ],
+    "skills": [
+      "research_review"
+    ]
+  },
+  {
+    "id": "risk",
+    "name": "风险审查员",
+    "description": "沿冻结引用检查证据闭合、假设漏洞、反证和表达边界。只提交审查意见；需要补充检索时交回主 Agent。",
+    "instructions_ref": "risk.md",
+    "version": "1.1.1",
+    "enabled": true,
+    "tools": [
+      "artifact.read",
+      "evidence.read",
+      "artifact.write"
+    ],
+    "skills": [
+      "research_review"
+    ]
+  }
+]

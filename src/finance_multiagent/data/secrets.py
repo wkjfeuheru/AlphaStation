@@ -1,7 +1,7 @@
 import os
 from urllib.parse import quote
 
-from finance_multiagent.infrastructure import redis_client
+from ..core.infra import redis_client
 
 
 def save_secret(value) -> str:

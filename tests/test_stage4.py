@@ -1,6 +1,6 @@
 import pytest
 
-from finance_multiagent.domain import DomainError
+from finance_multiagent.core.domain import DomainError
 
 
 def test_stage4_routes():
@@ -46,7 +46,7 @@ def test_missing_capabilities_checked_after_deny_and_profile():
 def test_attempt_can_only_finish_while_current_and_leased():
     from datetime import timedelta
     from types import SimpleNamespace as Row
-    from finance_multiagent.services.clock import now
+    from finance_multiagent.core.clock import now
     from finance_multiagent.services.plan_executor import active
 
     plan, task = Row(status="running"), Row(status="RUNNING", current_task_run_id="new")

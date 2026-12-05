@@ -1,4 +1,4 @@
-from finance_multiagent.telemetry import carrier
+from ..core.telemetry import carrier
 import os
 from datetime import timedelta
 
@@ -7,12 +7,13 @@ from sqlalchemy.exc import IntegrityError
 
 from finance_multiagent.api.present import iso, thread_body
 from finance_multiagent.db.models import ApiIdempotency, File, Turn, TurnEvent, Workspace
-from finance_multiagent.domain import DomainError
+from ..core.domain import DomainError
 from finance_multiagent.events.store import append_event, publish_thread
-from finance_multiagent.ids import encode_id, new_uuid
+from ..core.ids import encode_id, new_uuid
 from finance_multiagent.services.access import current_user, parse_id
 from finance_multiagent.services.audit import record
-from finance_multiagent.services.clock import now
+from ..core.clock import now
+from finance_multiagent.services.release_control import require_admission
 from finance_multiagent.services.threads import _thread
 from finance_multiagent.services.turn_rules import (
     bind_attachments, idempotency_identity, request_fingerprint,
@@ -42,6 +43,14 @@ def submit_message(session, thread_id, payload, header_key, request_id, *, backg
     from finance_multiagent.services.skills import selection
     key = idempotency_identity(header_key, payload.get("client_msg_id"))
     fingerprint = request_fingerprint(content, payload.get("attachments") or [], skill_refs)
+    requested, constraints = payload.get('requested_mode'), payload.get('constraints')
+    if requested is not None or constraints is not None:
+        from .request_router import MODES
+        from .task_graph import digest, require
+        require(requested is None or isinstance(requested, str) and requested in MODES,
+                'execution_mode_invalid', '请选择有效执行模式')
+        require(constraints is None or isinstance(constraints, dict), 'invalid_argument', '研究约束必须为对象')
+        fingerprint = digest({'message': fingerprint, 'requested_mode': requested, 'constraints': constraints}).removeprefix('sha256:')
     thread = _thread(session, user, thread_id, for_update=True)
     if thread.status != "active":
         raise DomainError("forbidden", "已归档线程不能发送消息")
@@ -56,6 +65,7 @@ def submit_message(session, thread_id, payload, header_key, request_id, *, backg
         if existing.request_hash != fingerprint:
             raise DomainError("idempotency_conflict", "同一幂等键对应了不同的消息内容")
         return Accepted(existing.response_json, replay=True)
+    require_admission(session)
     last_seq = session.scalar(select(func.max(Turn.seq)).where(Turn.thread_id == thread.id))
     binding = selection(session,skill_refs)
     attachments = _attachments(session, thread.workspace_id, payload.get("attachments") or [])
@@ -63,10 +73,17 @@ def submit_message(session, thread_id, payload, header_key, request_id, *, backg
     seq = int(last_seq or 0) + 1
     turn = Turn(
         id=new_uuid(), workspace_id=thread.workspace_id, thread_id=thread.id, seq=seq, status="queued",
-        input_json={"trace_context":carrier(), "kind": "text", "content": content, "attachments": attachments, "client_msg_id": payload.get("client_msg_id")},
+        input_json={"trace_context":carrier(), "kind": "text", "content": content, "attachments": attachments, "client_msg_id": payload.get("client_msg_id"),
+                    'initiator_id': str(user.id),
+                    **({'requested_mode': requested} if requested is not None else {}),
+                    **({'constraints': constraints} if constraints is not None else {})},
         requested_skill_refs=skill_refs or None, skill_binding=binding, idempotency_key=key, created_at=stamp,
     )
     session.add(turn)
+    from finance_multiagent.services.research_memory import observe_input
+    pref = observe_input(session,thread.workspace_id,user.id,turn.id,content)
+    if pref is not None:
+        turn.input_json = {**turn.input_json,"memory_event_id":str(pref.source_event_id)}
     if not thread.title:
         thread.title = content.strip().replace("\n", " ")[:40]
     thread.last_turn_at = stamp
@@ -109,6 +126,27 @@ def public_steer(item):
 def steer_turn(session, thread_id, payload, header_key, request_id):
     from finance_multiagent.services.idempotency import find_receipt, save_receipt
     user = current_user(session)
+    if payload.get('plan_id'):
+        from . import research_controls, root_execution
+        from .task_graph import digest, require
+        thread = _thread(session, user, thread_id)
+        plan_id = parse_id('pl', payload['plan_id'], '研究不存在')
+        from finance_multiagent.db.models import Plan
+        candidate = session.get(Plan, plan_id)
+        require(candidate and candidate.origin_thread_id == thread.id and candidate.workspace_id == thread.workspace_id,
+                'not_found', '研究不存在')
+        key = idempotency_identity(header_key, payload.get('client_msg_id'))
+        actor, path = encode_id('us', user.id), f'/api/v1/threads/{thread_id}/steer'
+        fingerprint = digest(payload).removeprefix('sha256:')
+        prior = find_receipt(session, actor, path, key, fingerprint, durable=True)
+        if prior:
+            return Accepted(prior.response_json, replay=True)
+        plan = root_execution.locked(session, plan_id)
+        body = research_controls.submit_supplement(session, plan, user, payload)
+        body['plan_id'] = payload['plan_id']
+        save_receipt(session, actor, path, key, fingerprint, 202, body, durable=True)
+        session.commit()
+        return Accepted(body)
     thread = _thread(session, user, thread_id, for_update=True)
     content, public = payload.get("content"), payload.get("turn_id")
     if not isinstance(content, str) or not content.strip() or len(content) > 20000 or not isinstance(public, str):
@@ -162,7 +200,7 @@ def cancel_turn(session, thread_id, turn_public, request_id):
 
 
 def list_turns(session, thread_id, status, cursor, limit):
-    from finance_multiagent.services.paging import decode_cursor, slice_page, typed
+    from ..core.paging import decode_cursor, slice_page, typed
     from finance_multiagent.services.workspaces import _limit
     thread = _thread(session, current_user(session), thread_id)
     limit = _limit(limit)
@@ -179,7 +217,7 @@ def list_turns(session, thread_id, status, cursor, limit):
 
 
 def list_messages(session, thread_id, cursor, limit):
-    from finance_multiagent.services.paging import decode_cursor, encode_cursor, typed
+    from ..core.paging import decode_cursor, encode_cursor, typed
     from finance_multiagent.services.workspaces import _limit
 
     thread = _thread(session, current_user(session), thread_id)
@@ -265,9 +303,9 @@ def turn_body(row):
 
 def _attachments(session, workspace_id, requested):
     known = {}
-    for public in requested:
+    for public in sorted(requested):
         try:
-            row = session.get(File, parse_id("file", public, "附件不存在"))
+            row = session.get(File, parse_id("file", public, "附件不存在"),with_for_update=True,populate_existing=True)
         except DomainError:
             row = None
         known[public] = {
@@ -344,7 +382,7 @@ def _dispatch(thread_id, event, turn_id):
 
 
 def _enqueue(turn_id):
-    from finance_multiagent.infrastructure import redis_client
+    from ..core.infra import redis_client
     try:
         with redis_client() as client:
             client.xadd("turn:run", {"turn_id": str(turn_id)}, maxlen=10000)

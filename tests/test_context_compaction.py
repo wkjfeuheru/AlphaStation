@@ -1,7 +1,7 @@
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 import pytest
 from finance_multiagent.agent.context import compact
-from finance_multiagent.domain import DomainError
+from finance_multiagent.core.domain import DomainError
 
 
 def test_archive_before_summary_and_keep_tool_pairs(tmp_path):

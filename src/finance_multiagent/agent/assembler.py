@@ -5,7 +5,7 @@ import json
 from math import ceil
 from pathlib import Path
 
-from finance_multiagent.domain import DomainError
+from ..core.domain import DomainError
 
 PROMPT_ROOT = Path(__file__).resolve().parent / "prompts"
 PROFILE_FILE = {

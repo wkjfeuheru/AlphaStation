@@ -1,4 +1,5 @@
 import re
+from typing import Annotated
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, File, Form, Header, Query, Request, UploadFile
@@ -8,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from finance_multiagent.api.deps import db_session, request_id
 from finance_multiagent.api.present import page
-from finance_multiagent.domain import DomainError
+from ..core.domain import DomainError
 from finance_multiagent.services import files as file_service
 from finance_multiagent.services.file_store import MAX_BYTES
 
@@ -17,11 +18,23 @@ router = APIRouter(prefix="/api/v1")
 
 @router.post("/files", status_code=201)
 async def upload_file(request: Request, workspace_id: str = Form(), path: str | None = Form(default=None),
-                      file: UploadFile = File(), session: Session = Depends(db_session)):
+                      file: UploadFile = File(), session: Session = Depends(db_session),
+                      plan_id: Annotated[str | None,Form()] = None):
     if file.size is not None and file.size > MAX_BYTES:
         raise DomainError("payload_too_large", "单个文件不能超过 200 MB")
-    return await run_in_threadpool(file_service.upload_file, session, workspace_id, path,
-                                   file.filename or "upload.bin", file.content_type, file.file, request_id(request))
+    if plan_id is None:
+        return await run_in_threadpool(file_service.upload_file,session,workspace_id,path,
+                                       file.filename or "upload.bin",file.content_type,file.file,request_id(request))
+    def upload():
+        from finance_multiagent.api.knowledge import _editable_plan
+        from ..core.ids import encode_id
+        from finance_multiagent.services.task_graph import require
+        plan = _editable_plan(session,plan_id)
+        require(encode_id("ws",plan.workspace_id)==workspace_id,
+                "permission_denied","附件工作区与研究不匹配")
+        return file_service.upload_file(session,workspace_id,path,file.filename or "upload.bin",
+                                        file.content_type,file.file,request_id(request),plan=plan)
+    return await run_in_threadpool(upload)
 
 
 @router.get("/files/{file_id}")

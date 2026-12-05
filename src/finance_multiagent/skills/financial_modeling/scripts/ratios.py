@@ -2,7 +2,7 @@
 
 from decimal import localcontext
 from io_contract import cli, comparable, number, positive, scalar
-from growth import endpoint
+from growth import reporting_period
 
 INPUTS = {
     "gross_margin": ("revenue", "cost"),
@@ -18,13 +18,15 @@ def calculate(kind, inputs):
         raise ValueError("Missing or unexpected ratio inputs")
     items = [inputs[k] for k in INPUTS[kind]]
     comparable(items, ("entity", "unit", "currency", "basis"))
-    periods = [endpoint(item["context"]["period"]) for item in items]
+    periods = [reporting_period(item["context"]["period"], item["context"]["basis"]) for item in items]
     if kind in {"roe", "roa"}:
-        if (
-            periods[0] != periods[2]
-            or (periods[0][0] - periods[1][0]) * 4 + periods[0][1] - periods[1][1] != 4
-        ):
+        profit, opening, closing = periods
+        if (profit.granularity != "year" or opening.year != profit.year - 1 or closing.year != profit.year
+                or opening.last_quarter != 4 or closing.last_quarter != 4):
             raise ValueError("Annual profit and beginning/end annual balances required")
+    elif kind == "debt_ratio":
+        if len({(p.year, p.last_quarter) for p in periods}) != 1:
+            raise ValueError("Balance sheet dates differ")
     elif len(set(periods)) != 1:
         raise ValueError("Ratio periods differ")
     with localcontext() as ctx:

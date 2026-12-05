@@ -16,13 +16,15 @@ from .api.connectors import router as connectors_router
 from .api.errors import domain_response, error_body, validation_response
 from .api.files import router as files_router
 from .api.provenance import router as provenance_router
+from .api.knowledge import router as knowledge_router
+from .api.delivery import router as delivery_router
 from .api.settings import router as settings_router
 from .api.system import router as system_router
 from .api.threads import router as threads_router
 from .api.workspaces import router as workspaces_router
-from .domain import DomainError
-from .ids import new_uuid, encode_id
-from .infrastructure import bucket_name, database_url, object_store, redis_client
+from .core.domain import DomainError
+from .core.ids import new_uuid, encode_id
+from .core.infra import bucket_name, database_url, object_store, redis_client
 
 from .services.auth import authenticate
 from .services import outbox as _outbox  # noqa: F401
@@ -66,6 +68,8 @@ app.include_router(files_router)
 app.include_router(threads_router)
 app.include_router(connectors_router)
 app.include_router(provenance_router)
+app.include_router(knowledge_router)
+app.include_router(delivery_router)
 app.include_router(settings_router)
 app.include_router(system_router)
 
@@ -73,7 +77,7 @@ app.include_router(system_router)
 @app.middleware("http")
 async def attach_request_id(request: Request, call_next):
     request.state.request_id = encode_id("req", new_uuid())
-    from .telemetry import span
+    from .core.telemetry import span
     with span("http.request", method=request.method, request_id=request.state.request_id) as current:
         response = await call_next(request)
         route=request.scope.get("route")
@@ -164,7 +168,7 @@ async def external_status(client: httpx.AsyncClient, service: str) -> str:
         return "unavailable"
 
 
-async def dependency_checks():
+async def probe_dependencies():
     async with httpx.AsyncClient(timeout=3, trust_env=False) as client:
         probes = {
             "postgres": asyncio.to_thread(local_status, postgres_ready),
@@ -175,6 +179,23 @@ async def dependency_checks():
         return dict(zip(probes, await asyncio.gather(*probes.values()), strict=True))
 
 
+_ready_lock = asyncio.Lock()
+_ready_snapshot = None
+_ready_until = 0.0
+_ready_checked_at = None
+
+
+async def dependency_checks():
+    from email.utils import formatdate
+    global _ready_snapshot, _ready_until, _ready_checked_at
+    async with _ready_lock:
+        if _ready_snapshot is None or time.monotonic() >= _ready_until:
+            _ready_snapshot = await probe_dependencies()
+            _ready_checked_at = formatdate(usegmt=True)
+            _ready_until = time.monotonic() + 10
+        return _ready_snapshot
+
+
 @app.get("/healthz")
 def health():
     return {"status": "ok", "version": app.version, "uptime_s": int(time.monotonic() - started)}
@@ -182,6 +203,8 @@ def health():
 
 @app.get("/readyz")
 async def ready(checks: dict = Depends(dependency_checks)):
-    states = set(checks.values())
-    return JSONResponse({"status": "ok" if states == {"ok"} else "degraded", "checks": checks},
-                        status_code=200 if "ok" in states else 503)
+    core_ready = all(checks.get(name) == "ok" for name in ("postgres", "redis", "minio"))
+    status = "ok" if core_ready and all(value == "ok" for value in checks.values()) else "degraded"
+    return JSONResponse({"status": status, "checks": checks},
+                        headers={"Last-Modified": _ready_checked_at} if _ready_checked_at else {},
+                        status_code=200 if core_ready else 503)

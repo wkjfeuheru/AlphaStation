@@ -1,7 +1,7 @@
 import fnmatch
 from dataclasses import dataclass
 
-from finance_multiagent.domain import DomainError
+from ..core.domain import DomainError
 
 LEADER_DIRECT = ("data.disclosure", "data.financial", "data.market", "files")
 FUYAO_DENY = ("news", "hk-share", "*news*", "*hk-share*")
@@ -24,6 +24,7 @@ class ToolView:
 
 
 def classify_tool(server_id, original_name):
+    from finance_multiagent.data.financekb import DOMAINS
     lowered = original_name.lower()
     if server_id == "fuyao":
         capabilities = ("data.news",) if _matches(original_name, FUYAO_DENY) else (
@@ -34,6 +35,10 @@ def classify_tool(server_id, original_name):
     elif server_id == "financekb":
         capabilities = ("data.market",) if _matches(original_name, KNOWLEDGE_DENY) else ("data.disclosure",)
         pit = "not_applicable"
+    elif server_id in DOMAINS:
+        cap = DOMAINS[server_id].get(original_name)
+        capabilities = (cap,) if cap else ()
+        pit = "snapshot_only"
     elif server_id == "workspace-files":
         capabilities = ("files",)
         pit = "not_applicable"
@@ -44,6 +49,9 @@ def classify_tool(server_id, original_name):
 
 
 def preset_enabled_tools(server_id, names):
+    from finance_multiagent.data.financekb import DOMAINS
+    if server_id in DOMAINS and server_id != "financekb":
+        return []
     deny = FUYAO_DENY if server_id == "fuyao" else KNOWLEDGE_DENY if server_id == "financekb" else ()
     return [name for name in names if not _matches(name, deny)]
 

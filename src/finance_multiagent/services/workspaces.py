@@ -12,12 +12,12 @@ from sqlalchemy.orm import Session
 from finance_multiagent.api.present import workspace_body
 from finance_multiagent.db.models import Artifact, File, Plan, TaskRun, Thread, Turn, User, Workspace
 from finance_multiagent.db.workspace_names import is_workspace_name_conflict
-from finance_multiagent.domain import DomainError
-from finance_multiagent.ids import new_uuid
+from ..core.domain import DomainError
+from ..core.ids import new_uuid
 from finance_multiagent.services.access import can_change_root, counts, current_user, occupied_roots, owned_workspace
 from finance_multiagent.services.audit import record
-from finance_multiagent.services.clock import now
-from finance_multiagent.services.paging import decode_cursor, pinned_activity_keyset, slice_page, typed
+from ..core.clock import now
+from ..core.paging import decode_cursor, pinned_activity_keyset, slice_page, typed
 from finance_multiagent.services.workspace_roots import RootPolicy, default_volume_path, validate_bind_root
 
 LOG = logging.getLogger(__name__)
@@ -76,8 +76,10 @@ def raise_name_conflict(error):
     raise error
 
 
-def _commit(session):
+def _commit_named_workspace(session, **audit):
+    # Enqueuing the audit event can flush the name constraint before commit.
     try:
+        record(session, **audit)
         session.commit()
     except IntegrityError as error:
         session.rollback()
@@ -158,13 +160,12 @@ def create_workspace(session: Session, payload, request_id):
     row = Workspace(
         id=ident, name=name, goal=(payload.get("goal") or None), tickers=[],
         owner_id=user.id, status="active", pinned=False, last_activity_at=stamp,
-        created_at=stamp, updated_at=stamp, version=1, root_path=root_path,
+        created_at=stamp, updated_at=stamp, version=1, root_path=root_path, bound_memory_private=bool(root_path),
     )
     session.add(row)
-    record(session, workspace_id=ident, actor=user, action="workspace.create", target_type="workspace",
+    _commit_named_workspace(session, workspace_id=ident, actor=user, action="workspace.create", target_type="workspace",
            target_id=ident, detail={"name": name, "root_status": "bound" if root_path else "unbound"},
            request_id=request_id)
-    _commit(session)
     session.refresh(row)
     return present(session, row, user)
 
@@ -200,9 +201,8 @@ def patch_workspace(session: Session, public_id, payload, match, request_id):
             raise DomainError("validation_failed", "须满足 0 ≤ 告警阈值 ≤ 硬停阈值，且硬停大于 0")
         row.turn_warn_cny, row.turn_limit_cny = warn, limit
     _touch(row)
-    record(session, workspace_id=row.id, actor=user, action="workspace.update", target_type="workspace",
+    _commit_named_workspace(session, workspace_id=row.id, actor=user, action="workspace.update", target_type="workspace",
            target_id=row.id, detail={"fields": sorted(payload)}, request_id=request_id)
-    _commit(session)
     session.refresh(row)
     return present(session, row, user)
 
@@ -241,8 +241,11 @@ def collect_workspace_purge(session: Session, workspace_id):
     def column(model, attr):
         return list(session.scalars(select(getattr(model, attr)).where(model.workspace_id == workspace_id)).all())
 
+    files = list(session.execute(select(File.id, File.storage_uri, File.sha256, File.origin).where(
+        File.workspace_id == workspace_id, File.storage_uri.is_not(None))))
     return {
-        "file_uris": [uri for uri in column(File, "storage_uri") if uri],
+        "file_uris": [uri for _, uri, _, _ in files],
+        "uploads": [(ident, uri, sha) for ident, uri, sha, origin in files if origin == "upload"],
         "artifact_uris": [uri for uri in column(Artifact, "storage_uri") if uri],
         "thread_ids": column(Thread, "id"),
         "turn_ids": column(Turn, "id"),
@@ -266,103 +269,61 @@ def _object_key(uri, bucket):
 
 def purge_object_store(workspace_id, uris=(), *, store=None, bucket=None):
     if store is None:
-        if not os.getenv("OBJECT_BUCKET"):
-            return
-        try:
-            from finance_multiagent.infrastructure import bucket_name, object_store
-            store = object_store()
-            bucket = bucket or bucket_name()
-        except Exception:
-            LOG.warning("object store unavailable during workspace purge", exc_info=True)
-            return
+        from ..core.infra import bucket_name, object_store
+        store = object_store()
+        bucket = bucket or bucket_name()
     prefixes = [
         f"artifacts/{workspace_id.hex}/",
         f"report-renders/{workspace_id.hex}/",
         f"provenance/{workspace_id.hex}/",
     ]
-    for uri in uris:
-        key = _object_key(uri, bucket)
-        if key:
-            prefixes.append(key)
-    seen = set()
-    for prefix in prefixes:
-        if prefix in seen:
-            continue
-        seen.add(prefix)
+    keys = {_object_key(uri, bucket) for uri in uris}
+    for prefix, exact in [(p, False) for p in prefixes] + [(k, True) for k in keys if k]:
         try:
             items = store.list_objects(bucket, prefix=prefix, recursive=True, include_version=True)
         except TypeError:
             items = store.list_objects(bucket, prefix=prefix, recursive=True)
-        except Exception:
-            LOG.warning("object listing failed for %s", prefix, exc_info=True)
-            continue
         for obj in items:
+            if exact and obj.object_name != prefix:
+                continue
             kwargs = {}
             version = getattr(obj, "version_id", None)
             if version:
                 kwargs["version_id"] = version
-            try:
-                store.remove_object(bucket, obj.object_name, **kwargs)
-            except Exception:
-                LOG.warning("object remove failed for %s", obj.object_name, exc_info=True)
+            store.remove_object(bucket, obj.object_name, **kwargs)
 
 
-def purge_checkpoints(thread_ids, run_ids):
-    if not os.getenv("POSTGRES_USER"):
-        return
+def purge_checkpoints(thread_ids, run_ids, plan_ids=()):
     keys = [f"chat:{item}" for item in thread_ids] + [f"task:{item}" for item in run_ids]
-    if not keys:
+    prefixes = [f"chat:{item}:%" for item in thread_ids] + [f"plan:{item}:%" for item in plan_ids]
+    if not keys and not prefixes:
         return
-    try:
-        import psycopg
-        from finance_multiagent.data.secrets import postgres_dsn
-        dsn = postgres_dsn()
-        separator = "&" if "?" in dsn else "?"
-        with psycopg.connect(dsn + separator + "connect_timeout=2", autocommit=True) as connection:
-            for table in ("checkpoint_writes", "checkpoint_blobs", "checkpoints"):
+    import psycopg
+    from finance_multiagent.data.secrets import postgres_dsn
+
+    with psycopg.connect(postgres_dsn(), connect_timeout=2) as connection:
+        for table in ("checkpoint_writes", "checkpoint_blobs", "checkpoints"):
+            if connection.execute("SELECT to_regclass(%s)", (f"langgraph.{table}",)).fetchone()[0]:
                 connection.execute(
                     f"DELETE FROM langgraph.{table} WHERE thread_id = ANY(%s) OR thread_id LIKE ANY(%s)",
-                    (list(map(str, keys)), [f"chat:{item}:%" for item in thread_ids]),
+                    (keys, prefixes),
                 )
-    except Exception:
-        LOG.warning("langgraph checkpoint purge failed", exc_info=True)
 
 
-def _clear_bound_root(root):
-    bound = Path(root)
-    store_dir = bound / "memos" / ".store"
-    if store_dir.is_dir():
-        shutil.rmtree(store_dir, ignore_errors=True)
-    threads_dir = bound / "threads"
-    if threads_dir.is_dir():
-        shutil.rmtree(threads_dir, ignore_errors=True)
-    for name in ("memory.md", "agent.md"):
-        (bound / name).unlink(missing_ok=True)
-        Path(str(bound / name) + ".lock").unlink(missing_ok=True)
+def purge_files(workspace_id, uploads, policy):
+    from finance_multiagent.services.file_store import checked_upload_path, verify_upload
 
-
-def _clear_isolation_volume(policy, workspace_id):
+    for file_id, uri, checksum in uploads:
+        path = checked_upload_path(uri, file_id, workspace_id, policy)
+        if path.exists():
+            verify_upload(path, checksum)
+            path.unlink()
     expected = Path(default_volume_path(policy, workspace_id))
-    try:
-        resolved = expected.resolve()
-        resolved.relative_to(Path(policy.data_root).resolve())
-    except (ValueError, OSError):
-        return
-    if resolved == expected.resolve() and resolved.exists():
-        shutil.rmtree(resolved, ignore_errors=True)
-
-
-def purge_workspace_storage(row, snapshot, *, policy=None, objects=None, checkpoints=None):
-    policy = policy or policy_from_env()
-    for uri in snapshot.get("file_uris") or ():
-        if uri and not str(uri).startswith("s3://"):
-            Path(uri).unlink(missing_ok=True)
-    if row.root_path:
-        _clear_bound_root(row.root_path)
-    else:
-        _clear_isolation_volume(policy, row.id)
-    (objects or purge_object_store)(row.id, snapshot.get("artifact_uris") or ())
-    (checkpoints or purge_checkpoints)(snapshot.get("thread_ids") or (), snapshot.get("run_ids") or ())
+    resolved = expected.resolve()
+    if resolved != expected.absolute() or resolved.parent != Path(policy.data_root).resolve():
+        raise DomainError("input_fingerprint_mismatch", "工作区卷的路径已变化")
+    if resolved.exists():
+        shutil.rmtree(resolved)
 
 
 def delete_workspace(session: Session, public_id, request_id):
@@ -370,6 +331,13 @@ def delete_workspace(session: Session, public_id, request_id):
     row = owned_workspace(session, user, public_id, for_update=True)
     if row.status != "archived":
         raise DomainError("conflict", "仅已归档工作区可以删除")
+    from finance_multiagent.db.delivery import ResultVersion
+    if session.scalar(select(ResultVersion.id).where(ResultVersion.workspace_id == row.id).limit(1)) is not None:
+        raise DomainError("evidence_dependency", "工作区含保留中的研究成果和交付记录")
+    from finance_multiagent.db.knowledge import CleanupJob,ContextSnapshot,EvidenceItem,FileBinding,KnowledgeAsset,MemoryHead,MemoryJob,SourcePolicy
+    for model in (CleanupJob,ContextSnapshot,EvidenceItem,FileBinding,KnowledgeAsset,MemoryHead,MemoryJob,SourcePolicy):
+        if session.scalar(select(model.workspace_id).where(model.workspace_id==row.id).limit(1)) is not None:
+            raise DomainError("evidence_dependency","工作区有研究证据、记忆或待处理清理记录，需要先核验保留范围")
     snapshot = collect_workspace_purge(session, row.id)
     purge_workspace_rows(session, row.id)
     record(
@@ -384,12 +352,12 @@ def delete_workspace(session: Session, public_id, request_id):
         },
         request_id=request_id,
     )
+    from .storage_recovery import enqueue
+    enqueue(session, row.id, "workspace_files", {"uploads": snapshot.get("uploads", [])})
+    enqueue(session, row.id, "workspace_objects", {"uris": snapshot["artifact_uris"]})
+    enqueue(session, row.id, "workspace_checkpoints", {"threads": snapshot["thread_ids"], "runs": snapshot["run_ids"], "plans": snapshot["plan_ids"]})
     session.delete(row)
     session.commit()
-    try:
-        purge_workspace_storage(row, snapshot)
-    except Exception:
-        LOG.exception("workspace storage purge failed: %s", row.id)
 
 
 def bind_root(session: Session, public_id, root_path, request_id):
@@ -399,7 +367,11 @@ def bind_root(session: Session, public_id, root_path, request_id):
         raise DomainError("workspace_root_locked", "已产生会话或产物，不能更换根目录")
     if not root_path:
         raise DomainError("invalid_argument", "root_path 必填")
-    row.root_path = _bind(session, root_path, policy_from_env(), skip=row.id)
+    policy = policy_from_env()
+    bound = _bind(session, root_path, policy, skip=row.id)
+    if row.root_path != bound:
+        row.bound_memory_private = True
+        row.root_path = bound
     _touch(row)
     record(session, workspace_id=row.id, actor=user, action="workspace.root.bind", target_type="workspace",
            target_id=row.id, detail={"root_path": row.root_path}, request_id=request_id)

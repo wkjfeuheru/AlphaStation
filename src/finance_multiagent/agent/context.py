@@ -11,7 +11,7 @@ from langchain_core.messages import RemoveMessage, SystemMessage, messages_to_di
 from langgraph.graph.message import REMOVE_ALL_MESSAGES
 
 from finance_multiagent.agent.tool_events import estimate_tokens
-from finance_multiagent.domain import DomainError
+from ..core.domain import DomainError
 
 on_compacted = ContextVar("on_compacted", default=None)
 

@@ -1,5 +1,5 @@
 import pytest
-from finance_multiagent.domain import DomainError
+from finance_multiagent.core.domain import DomainError
 
 
 def test_report_compiles_only_bound_numbers():

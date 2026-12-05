@@ -5,7 +5,7 @@ This module validates the shape so that downstream review and gates can rely on
 stable keys instead of free-form text.
 """
 
-from finance_multiagent.domain import DomainError
+from ..core.domain import DomainError
 
 MEMO_BUNDLES = {
     "evidence_research": "evidence_memo",

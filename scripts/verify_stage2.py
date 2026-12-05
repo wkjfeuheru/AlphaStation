@@ -14,6 +14,8 @@ from urllib.parse import quote
 from urllib.request import Request, urlopen
 import uuid
 
+from stage_schema import verify_schema
+
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE_SQL = ROOT / "src/finance_multiagent/db/migrations/versions/0001_p0_baseline.sql"
 parser = argparse.ArgumentParser(description=__doc__)
@@ -55,7 +57,7 @@ def psql(sql, db="finance"):
 
 
 def dump(db):
-    content = compose("exec", "-T", "postgres", "pg_dump", "-s", "-O", "-x",
+    content = compose("exec", "-T", "postgres", "pg_dump", "-s", "-O", "-x", "-n", "public",
                       "-T", "public.alembic_version", "-U", "finance", db)
     return "\n".join(line for line in content.splitlines()
                      if not line.startswith(("\\restrict ", "\\unrestrict ")))
@@ -156,18 +158,9 @@ if not args.already_started:
             raise SystemExit(f"existing {kind}; choose a fresh project")
     compose("up", "-d", "--build", capture=False)
 wait_ready()
-assert psql("SELECT version_num FROM alembic_version") == "0006_turn_leases"
+_, target = verify_schema(compose, psql, dump)
 assert psql("SELECT indexname FROM pg_indexes WHERE indexname='uq_workspaces_name'") == "uq_workspaces_name"
-counts = psql("""SELECT (SELECT count(*) FROM information_schema.tables WHERE table_schema='public'
- AND table_name<>'alembic_version'), (SELECT count(*) FROM information_schema.columns WHERE table_schema='public'
- AND table_name<>'alembic_version'), (SELECT count(*) FROM pg_indexes WHERE schemaname='public' AND tablename<>'alembic_version')""")
-assert counts == "28|397|110", counts
-reference = "ref_" + uuid.uuid4().hex[:12]
-psql("CREATE DATABASE " + reference)
-psql((ROOT / "docs/sql/p0_schema.sql").read_text(encoding="utf-8"), db=reference)
 empty_dump = dump("finance")
-assert dump(reference) == empty_dump, "empty database differs from standalone DDL"
-print("schema equals independent DDL:", counts, flush=True)
 
 from_p0 = "from_p0_" + uuid.uuid4().hex[:8]
 psql("CREATE DATABASE " + from_p0)
@@ -175,7 +168,7 @@ psql(BASELINE_SQL.read_text(encoding="utf-8"), db=from_p0)
 stamped = alembic(from_p0, "from alembic.config import Config; from alembic import command; "
                   "cfg=Config('alembic.ini'); command.stamp(cfg, '0001_p0_baseline'); command.upgrade(cfg, 'head')")
 assert "Duplicate workspace names" not in stamped, stamped
-assert psql("SELECT version_num FROM alembic_version", db=from_p0) == "0006_turn_leases"
+assert psql("SELECT version_num FROM alembic_version", db=from_p0) == target
 assert dump(from_p0) == empty_dump, "upgrade from 0001 differs from empty-database schema"
 print("upgrade from 0001 matches empty install", flush=True)
 
@@ -320,8 +313,11 @@ assert leftover == kept
 fresh = b"written-to-new-root\n"
 code, fresh_file, _ = upload(owner["id"], "fresh.md", fresh)
 assert code == 201, fresh_file
-old_blob = f"{bind_old}/memos/.store/{dashed(kept_file['id'], 'file')}"
-new_blob = f"{bind_new}/memos/.store/{dashed(fresh_file['id'], 'file')}"
+private_memory = psql("SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE "
+                      "table_schema='public' AND table_name='workspaces' AND column_name='bound_memory_private')")
+private_dir = "/.fma-" + dashed(owner["id"], "ws") if private_memory == "t" else ""
+old_blob = f"{bind_old}{private_dir}/memos/.store/{dashed(kept_file['id'], 'file')}"
+new_blob = f"{bind_new}{private_dir}/memos/.store/{dashed(fresh_file['id'], 'file')}"
 disk_old_hex = compose("exec", "-T", "api", "python", "-c",
                        f"import pathlib; print(pathlib.Path({old_blob!r}).read_bytes().hex())")
 disk_new_hex = compose("exec", "-T", "api", "python", "-c",
@@ -351,7 +347,10 @@ assert code == 201, doomed
 assert http("DELETE", "/api/v1/workspaces/" + doomed["id"])[0] == 409
 assert http("POST", "/api/v1/workspaces/" + doomed["id"] + "/archive")[0] == 200
 code, gone, _ = http("DELETE", "/api/v1/workspaces/" + doomed["id"])
-assert code == 204, gone
+if psql("SELECT to_regclass('public.storage_reclamations') IS NOT NULL") == "t":
+    assert code == 202 and gone == {"workspace_id": doomed["id"], "storage_cleanup": "queued"}, gone
+else:
+    assert code == 204, gone
 assert http("GET", "/api/v1/workspaces/" + doomed["id"])[0] == 404
 code, reused, _ = http("POST", "/api/v1/workspaces", {"name": doomed_name})
 assert code == 201, reused

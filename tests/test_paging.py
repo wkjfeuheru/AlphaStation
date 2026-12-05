@@ -4,7 +4,7 @@ from uuid import UUID
 
 from sqlalchemy.dialects import postgresql
 
-from finance_multiagent.services.paging import (
+from finance_multiagent.core.paging import (
     decode_cursor,
     pinned_activity_keyset,
     slice_page,

@@ -11,6 +11,8 @@ from urllib.error import URLError
 from urllib.request import urlopen
 import uuid
 
+from stage_schema import verify_schema
+
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--project", required=True, help="dedicated project starting with fma-stage1-")
@@ -39,7 +41,7 @@ def psql(sql, db="finance"):
 
 
 def dump(db):
-    content = compose("exec", "-T", "postgres", "pg_dump", "-s", "-O", "-x",
+    content = compose("exec", "-T", "postgres", "pg_dump", "-s", "-O", "-x", "-n", "public",
                       "-T", "public.alembic_version", "-U", "finance", db)
     return "\n".join(line for line in content.splitlines()
                      if not line.startswith(("\\restrict ", "\\unrestrict ")))
@@ -72,17 +74,8 @@ if not args.already_started:
             raise SystemExit(f"existing {kind}; choose a fresh project")
     compose("up", "-d", "--build", capture=False)
 wait_ready()
-assert psql("SELECT version_num FROM alembic_version") == "0006_turn_leases"
-counts = psql("""SELECT (SELECT count(*) FROM information_schema.tables WHERE table_schema='public'
- AND table_name<>'alembic_version'), (SELECT count(*) FROM information_schema.columns WHERE table_schema='public'
- AND table_name<>'alembic_version'), (SELECT count(*) FROM pg_indexes WHERE schemaname='public' AND tablename<>'alembic_version')""")
-assert counts == "28|397|110", counts
+reference, target = verify_schema(compose, psql, dump)
 marker = str(uuid.uuid4())
-reference = "ref_" + uuid.UUID(marker).hex
-psql("CREATE DATABASE " + reference)
-psql((ROOT / "docs/sql/p0_schema.sql").read_text(encoding="utf-8"), db=reference)
-assert dump(reference) == dump("finance"), "schema differs from standalone DDL"
-print("schema equals independent DDL:", counts, flush=True)
 
 sandbox_id = compose("ps", "-aq", "sandbox-check")
 sandbox = json.loads(run(["docker", "inspect", sandbox_id]))[0]
@@ -95,7 +88,7 @@ psql(f"INSERT INTO users(id,email,display_name,password_hash) VALUES ('{marker}'
 file_and_object = """
 import hashlib, io, sys
 from pathlib import Path
-from finance_multiagent.infrastructure import object_store, bucket_name
+from finance_multiagent.core.infra import object_store, bucket_name
 marker, action = sys.argv[1:]
 payload = marker.encode()
 path = Path('/workspaces') / ('stage1-' + marker)
@@ -124,6 +117,6 @@ print("restart: database, versioned object and workspace file verified", flush=T
 compose("up", "-d", "--force-recreate", "--wait", capture=False)
 wait_ready()
 check_witness("read")
-assert psql("SELECT version_num FROM alembic_version") == "0006_turn_leases"
+assert psql("SELECT version_num FROM alembic_version") == target
 assert dump(reference) == dump("finance")
 print("recreate: schema and witnesses verified; id=" + marker + " sha256=" + expected, flush=True)

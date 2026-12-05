@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 from uuid import uuid4
 
 import pytest
-from finance_multiagent.domain import DomainError
+from finance_multiagent.core.domain import DomainError
 
 
 def stamp(value):

@@ -1,4 +1,4 @@
-from finance_multiagent.domain import DomainError
+from finance_multiagent.core.domain import DomainError
 from finance_multiagent.data.surface import (
     classify_tool,
     direct_research_surface,

@@ -12,7 +12,7 @@ from fastapi import Request
 from sqlalchemy import text
 
 from ..db.session import session_factory
-from ..domain import DomainError
+from ..core.domain import DomainError
 
 actor_id = ContextVar("actor_id", default=None)
 

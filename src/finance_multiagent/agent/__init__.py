@@ -2,7 +2,7 @@ import os
 from functools import lru_cache
 from pathlib import Path
 
-from finance_multiagent.domain import DomainError
+from ..core.domain import DomainError
 
 PROMPTS = Path(__file__).resolve().parent / "prompts"
 

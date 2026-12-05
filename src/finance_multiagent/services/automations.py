@@ -3,11 +3,11 @@ from sqlalchemy import select, update
 from finance_multiagent.api.present import iso
 from finance_multiagent.db.automation import Automation, AutomationJob
 from finance_multiagent.db.models import Workspace
-from finance_multiagent.ids import encode_id, new_uuid
+from ..core.ids import encode_id, new_uuid
 from finance_multiagent.services.access import current_user, owned_workspace, parse_id, workspace_scope
 from finance_multiagent.services.audit import record
 from finance_multiagent.services.automation_schedule import ticks
-from finance_multiagent.services.clock import now
+from ..core.clock import now
 from finance_multiagent.services.idempotency import find_receipt, save_receipt
 from finance_multiagent.services.task_graph import digest, require
 from finance_multiagent.services.workspaces import _require_match

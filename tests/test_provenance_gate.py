@@ -1,7 +1,7 @@
 import pytest
 
 from finance_multiagent.data.normalize import normalize_invocation
-from finance_multiagent.domain import DomainError
+from finance_multiagent.core.domain import DomainError
 from finance_multiagent.provenance.writer import release_result
 
 

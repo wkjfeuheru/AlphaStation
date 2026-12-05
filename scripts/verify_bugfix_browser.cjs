@@ -5,6 +5,64 @@ const port = Number(process.argv[2])
 assert(port > 0 && port <= 65535)
 const base = `http://127.0.0.1:${port}`
 
+async function checkDialogAndRouting(page, workspaceId) {
+  const fileName = '键盘回归.txt'
+  async function upload(name, content) {
+    const response = await page.request.post(base + '/api/v1/files', { multipart: {
+      workspace_id: workspaceId, file: { name, mimeType: 'text/plain', buffer: Buffer.from(content) },
+    } })
+    assert.equal(response.status(), 201)
+    return response.json()
+  }
+  const firstFile = await upload(fileName, '第一个文件的正文')
+  const nextFile = await upload('切换预览.txt', '第二个文件的正文')
+  const oldPreviewUrl = base + '/api/v1/files/' + firstFile.id + '/preview'
+  let releasePreview
+  const gate = new Promise(resolve => { releasePreview = resolve })
+  await page.route(oldPreviewUrl, async route => { await gate; await route.continue() })
+  await page.goto(base + '/#/workspace/' + workspaceId)
+  await page.getByRole('tab', { name: '文件', exact: true }).click()
+  await page.getByText('工作区上传及历史文件', { exact: true }).click()
+  const trigger = page.getByRole('button', { name: new RegExp(fileName) })
+  await Promise.all([page.waitForRequest(oldPreviewUrl), trigger.click()])
+  const drawer = page.getByRole('dialog', { name: fileName })
+  const close = drawer.getByRole('button', { name: '关闭', exact: true })
+  const remove = drawer.getByRole('button', { name: '移除', exact: true })
+  const focused = locator => locator.evaluate(el => el === document.activeElement)
+  assert(await focused(close))
+  await page.keyboard.press('Shift+Tab')
+  assert(await focused(remove))
+  await page.keyboard.press('Tab')
+  assert(await focused(close))
+  await remove.click()
+  const modal = page.getByRole('dialog', { name: '确认移除附件' })
+  await modal.waitFor()
+  await page.keyboard.press('Escape')
+  await modal.waitFor({ state: 'detached' })
+  assert(await focused(remove))
+  await page.keyboard.press('Escape')
+  await drawer.waitFor({ state: 'detached' })
+  assert(await focused(trigger))
+
+  await page.getByRole('button', { name: new RegExp(nextFile.name) }).click()
+  const nextDrawer = page.getByRole('dialog', { name: nextFile.name })
+  await nextDrawer.getByText('第二个文件的正文', { exact: true }).waitFor()
+  const oldResponse = page.waitForResponse(oldPreviewUrl)
+  releasePreview()
+  assert.equal((await (await oldResponse).json()).preview_text, '第一个文件的正文')
+  // Let React Query deliver the delayed response and the browser paint any affected UI.
+  await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))))
+  assert.equal(await nextDrawer.locator('pre').textContent(), '第二个文件的正文')
+  await page.keyboard.press('Escape')
+
+  await page.goto(base + '/#/workspace/%')
+  await page.reload()
+  await page.getByRole('heading', { name: '页面不存在' }).waitFor()
+  await page.evaluate(() => { location.hash = '#/drafts/%E0%A4%A' })
+  await page.getByRole('link', { name: '回到工作区' }).click()
+  assert(new URL(page.url()).hash === '#/workspaces')
+}
+
 async function main() {
   const browser = await chromium.launch({ headless: true, channel:process.env.FMA_BROWSER_CHANNEL || undefined })
   try {
@@ -17,6 +75,8 @@ async function main() {
     })
     assert.equal(response.status(), 201)
     const ws = await response.json()
+    await checkDialogAndRouting(page, ws.id)
+    console.log('PASS M10 out-of-order previews, L04 nested dialog keyboard navigation and L07 malformed routes')
     const create = async title => {
       const result = await page.request.post(base + '/api/v1/threads', { data: { workspace_id: ws.id, title } })
       assert.equal(result.status(), 201)
@@ -29,7 +89,10 @@ async function main() {
       items: snapshot.exec(route.request().url())[1] === running ? [{ id: 'turn-1', status: 'running' }] : [],
       next_cursor: null,
     }}))
-    await page.route(new RegExp('/threads/' + running + '/events$'), route => route.fulfill({
+    await page.route('**/threads/' + running + '/snapshot', route => route.fulfill({
+      json: { event_cursor: 'fixture', snapshot_seq: 0 },
+    }))
+    await page.route(new RegExp('/threads/' + running + '/events(?:\\?|$)'), route => route.fulfill({
       contentType: 'text/event-stream',
       body: 'event: agent.token\ndata: {"turn_id":"turn-1","delta":"只属于原线程"}\n\n',
     }))

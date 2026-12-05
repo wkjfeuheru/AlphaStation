@@ -4,7 +4,7 @@ from datetime import timedelta
 from hashlib import sha256
 from urllib.parse import urlsplit
 
-from finance_multiagent.domain import DomainError
+from ..core.domain import DomainError
 from finance_multiagent.services.automation_market import timestamp
 
 

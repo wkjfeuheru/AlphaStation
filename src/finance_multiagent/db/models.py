@@ -28,9 +28,11 @@ class Workspace(Base):
     name: Mapped[str]
     goal: Mapped[str | None]
     tickers: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list)
+    budget_caps: Mapped[dict] = mapped_column(JSONB, default=dict, server_default="{}")
     turn_warn_cny: Mapped[object] = mapped_column(Numeric(18, 6), default=5)
     turn_limit_cny: Mapped[object] = mapped_column(Numeric(18, 6), default=20)
     root_path: Mapped[str | None]
+    bound_memory_private: Mapped[bool] = mapped_column(Boolean, server_default="false")
     owner_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
     status: Mapped[str] = mapped_column(default="active")
     pinned: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -124,6 +126,17 @@ class TurnEvent(Base):
 
 
 class Plan(Base):
+    execution_mode: Mapped[str | None]
+    route_decision_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    orchestration: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
+    runtime_version: Mapped[int] = mapped_column(Integer, default=1)
+    execution_status: Mapped[str | None]
+    current_plan_run_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    lease_epoch: Mapped[int] = mapped_column(BigInteger, default=0)
+    event_seq: Mapped[int] = mapped_column(BigInteger, default=0)
+    active_since: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    active_ms: Mapped[int] = mapped_column(BigInteger, default=0)
+    root_spec: Mapped[dict | None] = mapped_column(JSONB)
     pause_requested: Mapped[bool] = mapped_column(default=False)
     activated_optional_task_keys: Mapped[list] = mapped_column(JSONB, default=list)
     posture: Mapped[str] = mapped_column(default="unknown")
@@ -155,6 +168,10 @@ class Plan(Base):
 
 
 class Task(Base):
+    task_version: Mapped[int] = mapped_column(Integer, default=1)
+    logical_step_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    replaces_task_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    correction_reason: Mapped[str | None]
     waiting_reason: Mapped[str | None]
     revision_count: Mapped[int] = mapped_column(default=0)
     workflow_tool_versions: Mapped[dict | None] = mapped_column(JSONB)
@@ -182,6 +199,13 @@ class Task(Base):
 
 
 class TaskRun(Base):
+    late_output_ports: Mapped[dict | None] = mapped_column(JSONB)
+    plan_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    plan_run_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    task_version: Mapped[int] = mapped_column(Integer, default=1)
+    lease_token: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    lease_epoch: Mapped[int] = mapped_column(BigInteger, default=0)
+    supersedes_run_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
     lease_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     superseded_by: Mapped[uuid.UUID | None]
     superseded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -205,6 +229,8 @@ class TaskRun(Base):
 
 
 class ProvenanceRecord(Base):
+    plan_run_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    invocation_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
     __tablename__ = "provenance_records"
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True)
     workspace_id: Mapped[uuid.UUID] = mapped_column(Uuid)
@@ -259,6 +285,7 @@ class Connector(Base):
 
 
 class CostLedger(Base):
+    plan_run_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
     __tablename__ = "cost_ledger"
     job_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True)
@@ -289,6 +316,7 @@ class ApiIdempotency(Base):
 
 
 class Artifact(Base):
+    plan_run_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
     thread_id: Mapped[uuid.UUID | None]
     plan_id: Mapped[uuid.UUID | None]
     task_id: Mapped[uuid.UUID | None]

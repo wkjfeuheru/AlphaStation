@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 
-from finance_multiagent.ids import encode_id, new_uuid
-from finance_multiagent.services.clock import now
+from ..core.ids import encode_id, new_uuid
+from ..core.clock import now
 
 
 def record(session: Session, *, workspace_id, actor, action, target_type, target_id, detail, request_id, ip=None):

@@ -3,8 +3,8 @@ from alembic.config import Config
 from minio.versioningconfig import ENABLED, VersioningConfig
 from sqlalchemy import create_engine, text
 
-from .ids import LOCAL_USER_ID
-from .infrastructure import bucket_name, database_url, object_store
+from .core.ids import LOCAL_USER_ID
+from .core.infra import bucket_name, database_url, object_store
 
 
 def seed_local_user():

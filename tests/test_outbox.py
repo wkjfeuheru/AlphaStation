@@ -3,9 +3,9 @@ from datetime import timedelta
 from types import SimpleNamespace
 from uuid import uuid4
 
-from finance_multiagent.ids import encode_id
+from finance_multiagent.core.ids import encode_id
 from finance_multiagent.services import outbox
-from finance_multiagent.services.clock import now
+from finance_multiagent.core.clock import now
 
 
 class FakeSession:

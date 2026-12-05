@@ -1,4 +1,3 @@
-from finance_multiagent.services.access import network_admin
 import hashlib
 from pathlib import Path
 
@@ -8,13 +7,13 @@ from sqlalchemy.orm import Session
 
 from finance_multiagent.api.present import file_body, iso
 from finance_multiagent.db.models import AuditLog, File
-from finance_multiagent.domain import DomainError
-from finance_multiagent.ids import encode_id, new_uuid
-from finance_multiagent.services.access import current_user, fs_root, owned_workspace, parse_id
+from ..core.domain import DomainError
+from ..core.ids import encode_id, new_uuid
+from finance_multiagent.services.access import can_access_workspace, current_user, fs_root, network_admin, owned_workspace, parse_id
 from finance_multiagent.services.audit import record
-from finance_multiagent.services.clock import now
-from finance_multiagent.services.file_store import FileStore, allowed_upload, normalize_relpath, preview_prefix, preview_text
-from finance_multiagent.services.paging import decode_cursor, slice_page, typed
+from ..core.clock import now
+from finance_multiagent.services.file_store import FileStore, MAX_BYTES, allowed_upload, normalize_relpath, preview_prefix
+from ..core.paging import decode_cursor, slice_page, typed
 from finance_multiagent.services.workspaces import _limit, policy_from_env
 
 STORE = FileStore()
@@ -26,7 +25,7 @@ def _file_row(session, user, public_id) -> File:
     if row is None:
         raise DomainError("not_found", "文件不存在")
     workspace = session.get(Workspace, row.workspace_id)
-    if workspace is None or (workspace.owner_id != user.id and not network_admin(user)):
+    if workspace is None or not can_access_workspace(user, workspace):
         raise DomainError("not_found", "文件不存在")
     return row
 
@@ -48,7 +47,7 @@ def list_files(session: Session, public_ws, path, cursor, limit):
     return [file_body(row) for row in rows], next_cursor
 
 
-def upload_file(session: Session, workspace_id, path, filename, content_type, stream, request_id):
+def upload_file(session: Session, workspace_id, path, filename, content_type, stream, request_id, *, plan=None):
     user = current_user(session)
     workspace = owned_workspace(session, user, workspace_id, for_update=True)
     if workspace.status != "active":
@@ -64,13 +63,19 @@ def upload_file(session: Session, workspace_id, path, filename, content_type, st
             File.workspace_id == workspace.id, File.path == relative, File.removed_at.is_(None))):
         raise DomainError("conflict", "活动目录中该路径已有文件")
     try:
+        if stream.seek(0, 2) > MAX_BYTES:
+            raise DomainError("payload_too_large", "单个文件不能超过 200 MB")
         stream.seek(0)
         preview = preview_prefix(mime, stream)
     except (AttributeError, OSError) as error:
         raise DomainError("internal_error", "附件无法读取") from error
     ident = new_uuid()
-    root = fs_root(workspace, policy_from_env())
+    policy = policy_from_env()
+    root = fs_root(workspace, policy)
     uri = str(STORE.uri_for(root, ident))
+    if workspace.root_path:
+        from finance_multiagent.services.file_store import checked_upload_path
+        checked_upload_path(uri, ident, workspace.id, policy)
     try:
         digest, size = STORE.write_stream(root, ident, stream)
     except ValueError as error:
@@ -79,33 +84,29 @@ def upload_file(session: Session, workspace_id, path, filename, content_type, st
         raise DomainError("internal_error", "附件无法写入工作区") from error
     except OSError as error:
         raise DomainError("internal_error", "附件无法写入工作区") from error
-    stamp = now()
-    row = File(
-        id=ident, workspace_id=workspace.id, path=relative, name=Path(relative).name, mime=mime,
-        size_bytes=size, sha256=digest, origin="upload", readonly=False,
-        preview_text=None if preview is None else preview[0], storage_uri=uri,
-        uploaded_by=encode_id("us", user.id), created_at=stamp, removed_at=None,
-    )
-    session.add(row)
-    workspace.last_activity_at = stamp
-    workspace.updated_at = stamp
-    record(session, workspace_id=workspace.id, actor=user, action="file.upload", target_type="file",
-           target_id=ident, detail={"path": relative, "sha256": digest, "name": row.name}, request_id=request_id)
     try:
-        session.flush()
-    except IntegrityError as error:
-        session.rollback()
-        Path(uri).unlink(missing_ok=True)
-        raise DomainError("conflict", "活动目录中该路径已有文件") from error
-    try:
+        stamp = now()
+        row = File(
+            id=ident, workspace_id=workspace.id, path=relative, name=Path(relative).name, mime=mime,
+            size_bytes=size, sha256=digest, origin="upload", readonly=False,
+            preview_text=None if preview is None else preview[0], storage_uri=uri,
+            uploaded_by=encode_id("us", user.id), created_at=stamp, removed_at=None,
+        )
+        session.add(row)
+        workspace.last_activity_at = stamp
+        workspace.updated_at = stamp
+        record(session, workspace_id=workspace.id, actor=user, action="file.upload", target_type="file",
+               target_id=ident, detail={"path": relative, "sha256": digest, "name": row.name}, request_id=request_id)
+        if plan is not None:
+            from finance_multiagent.services.research_files import attach
+            attach(session, plan, encode_id("file", row.id), expected=digest)
         session.commit()
-    except IntegrityError as error:
+    except Exception as error:
         session.rollback()
         Path(uri).unlink(missing_ok=True)
-        raise DomainError("conflict", "活动目录中该路径已有文件") from error
-    except Exception:
-        session.rollback()
-        Path(uri).unlink(missing_ok=True)
+        diag = getattr(error.orig, "diag", None) if isinstance(error, IntegrityError) else None
+        if getattr(diag, "constraint_name", None) == "uq_files_ws_path":
+            raise DomainError("conflict", "活动目录中该路径已有文件") from error
         raise
     session.refresh(row)
     return file_body(row)
@@ -121,9 +122,9 @@ def preview_file(session: Session, public_id):
     row = _file_row(session, user, public_id)
     if row.preview_text is None:
         raise DomainError("preview_unavailable", "该文件类型不支持文本预览")
-    payload = STORE.read(row.storage_uri)
-    preview = preview_text(row.mime, payload)
-    truncated = False if preview is None else preview[1]
+    with Path(row.storage_uri).open("rb") as stream:
+        result = preview_prefix(row.mime, stream)
+    truncated = bool(result and result[1])
     return {"file_id": encode_id("file", row.id), "preview_text": row.preview_text, "truncated": truncated}
 
 
@@ -143,6 +144,9 @@ def remove_file(session: Session, public_id, confirmed, request_id):
     row = _file_row(session, user, public_id)
     if row.removed_at is not None:
         return
+    from finance_multiagent.services.knowledge_cleanup import impact
+    if impact(session,session.get(File,row.id,with_for_update=True,populate_existing=True))["blocked"]:
+        raise DomainError("evidence_dependency","附件仍是研究或对话的保留材料")
     stamp = now()
     row.removed_at = stamp
     record(session, workspace_id=row.workspace_id, actor=user, action="file.remove", target_type="file",

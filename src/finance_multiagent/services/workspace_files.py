@@ -2,18 +2,20 @@
 
 import hashlib
 import json
+import os
 from math import floor
+from contextlib import contextmanager
+from pathlib import Path
 
 from sqlalchemy import select
 
 from finance_multiagent.agent.runtime import ToolCall
 from finance_multiagent.db.models import File
-from finance_multiagent.domain import DomainError
-from finance_multiagent.ids import encode_id
+from ..core.domain import DomainError
+from ..core.ids import encode_id
 from finance_multiagent.services.access import parse_id
-from finance_multiagent.services.file_store import FileStore, PREVIEW_CHARS
+from finance_multiagent.services.file_store import PREVIEW_CHARS, bounded_text
 
-STORE = FileStore()
 TOKEN_CHARS = floor(40000 * 1.8)
 TOOLS = (
     {
@@ -82,8 +84,13 @@ def list_files(session, workspace_id, prefix=""):
 
 
 def read_file(session, workspace_id, file_id, sha256=None):
-    row, payload = _open(session, workspace_id, file_id, sha256)
-    text, truncated = _decode(payload, row.mime)
+    with verified_stream(session, workspace_id, file_id, sha256) as (row, stream):
+        if row.mime and row.mime.startswith("text/"):
+            text, truncated = bounded_text(stream, TOKEN_CHARS)
+        else:
+            payload = stream.read(PREVIEW_CHARS + 1)
+            text = payload[:PREVIEW_CHARS].decode("utf-8", errors="replace")
+            truncated = len(payload) > PREVIEW_CHARS
     return {
         "file_id": encode_id("file", row.id),
         "name": row.name,
@@ -97,56 +104,56 @@ def read_file(session, workspace_id, file_id, sha256=None):
 
 
 def parse_pdf(session, workspace_id, file_id, sha256=None):
-    row, payload = _open(session, workspace_id, file_id, sha256)
-    if row.mime != "application/pdf":
-        raise DomainError("unsupported_media_type", "仅 PDF 可解析")
-    text = _pdf_text(payload)
-    truncated = len(text) > TOKEN_CHARS
+    with verified_stream(session, workspace_id, file_id, sha256) as (row, stream):
+        if row.mime != "application/pdf":
+            raise DomainError("unsupported_media_type", "仅 PDF 可解析")
+        text, truncated, pages, pages_read = _pdf_text(stream)
     return {
         "file_id": encode_id("file", row.id),
         "name": row.name,
         "sha256": row.sha256,
-        "text": text[:TOKEN_CHARS],
+        "text": text,
         "truncated": truncated,
-        "pages": text.count("\f") + 1 if text else 0,
+        "pages": pages,
+        "pages_read": pages_read,
     }
 
 
-def _open(session, workspace_id, file_id, sha256=None):
+@contextmanager
+def verified_stream(session, workspace_id, file_id, sha256=None):
     if not file_id:
         raise DomainError("invalid_argument", "缺少 file_id")
     row = session.get(File, parse_id("file", file_id, "附件不存在"))
     if row is None or row.workspace_id != workspace_id:
         raise DomainError("not_found", "附件不存在或不属于当前工作区", {"file_id": file_id})
-    payload = STORE.read(row.storage_uri)
-    digest = hashlib.sha256(payload).hexdigest()
-    if sha256 and sha256 != digest:
-        raise DomainError("conflict", "附件哈希与绑定值不一致", {"file_id": file_id})
-    if row.sha256 and digest != row.sha256:
-        raise DomainError("internal_error", "文件内容与记录的哈希不一致")
-    return row, payload
+    with Path(row.storage_uri).open("rb") as stream:
+        before = os.fstat(stream.fileno())
+        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        if sha256 and sha256 != digest:
+            raise DomainError("conflict", "附件哈希与绑定值不一致", {"file_id": file_id})
+        if row.sha256 and digest != row.sha256:
+            raise DomainError("internal_error", "文件内容与记录的哈希不一致")
+        stream.seek(0)
+        yield row, stream
+        after = os.fstat(stream.fileno())
+        if before.st_size != after.st_size or before.st_mtime_ns != after.st_mtime_ns or before.st_ctime_ns != after.st_ctime_ns:
+            raise DomainError("input_fingerprint_mismatch", "读取期间文件发生变化")
 
 
-def _decode(payload, mime):
-    if mime and mime.startswith("text/"):
-        text = payload.decode("utf-8", errors="replace").replace("\x00", "")
-        return text[:TOKEN_CHARS], len(text) > TOKEN_CHARS
-    preview = payload[:PREVIEW_CHARS]
-    return preview.decode("utf-8", errors="replace"), len(payload) > PREVIEW_CHARS
-
-
-def _pdf_text(payload):
-    from io import BytesIO
-
+def _pdf_text(stream):
     from pypdf import PdfReader
 
-    reader = PdfReader(BytesIO(payload))
-    pages = []
-    for page in reader.pages:
-        pages.append(page.extract_text() or "")
-        if sum(len(item) for item in pages) >= TOKEN_CHARS:
-            break
-    return "\n".join(pages)[:TOKEN_CHARS]
+    pages = PdfReader(stream).pages
+    total = len(pages)
+    parts, remaining = [], TOKEN_CHARS
+    for pages_read, page in enumerate(pages, start=1):
+        piece = ("\n" if pages_read > 1 else "") + (page.extract_text() or "")
+        parts.append(piece[:remaining])
+        # Each following page contributes at least its separator.
+        if len(piece) > remaining or (len(piece) == remaining and pages_read < total):
+            return "".join(parts), True, total, pages_read
+        remaining -= len(piece)
+    return "".join(parts), False, total, total
 
 
 def leader_tools(turn):

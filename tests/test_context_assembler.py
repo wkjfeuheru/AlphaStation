@@ -4,7 +4,7 @@ import pytest
 
 from finance_multiagent.agent.assembler import assemble, estimate_tokens, freeze_baseline, wrap_untrusted
 from finance_multiagent.agent.context import compact, on_compacted
-from finance_multiagent.domain import DomainError
+from finance_multiagent.core.domain import DomainError
 from langchain_core.messages import HumanMessage
 
 

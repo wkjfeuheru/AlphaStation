@@ -1,7 +1,7 @@
 from alembic import context
 from sqlalchemy import create_engine, text
 
-from finance_multiagent.infrastructure import database_url
+from ...core.infra import database_url
 
 with create_engine(database_url()).begin() as connection:
     # Serialize migrations even when two operators run the initializer together.

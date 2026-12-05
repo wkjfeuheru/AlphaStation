@@ -74,9 +74,9 @@ def verify_claim_guards(workspace, threads):
 
     from finance_multiagent.db.models import Turn
     from finance_multiagent.db.session import session_factory
-    from finance_multiagent.ids import decode_id, new_uuid
+    from finance_multiagent.core.ids import decode_id, new_uuid
     from finance_multiagent.services import runner, turn_queue
-    from finance_multiagent.services.clock import now
+    from finance_multiagent.core.clock import now
 
     with session_factory()() as db:
         def insert(thread, seq, status):

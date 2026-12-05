@@ -1,6 +1,6 @@
 import pytest
 
-from finance_multiagent.domain import DomainError
+from finance_multiagent.core.domain import DomainError
 from finance_multiagent.services.direct_plan import build_direct_plan
 
 

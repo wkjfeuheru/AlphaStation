@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 from pydantic import BaseModel
 
-from finance_multiagent.domain import DomainError
+from ..core.domain import DomainError
 
 router = APIRouter(prefix="/api/v1")
 

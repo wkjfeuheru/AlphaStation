@@ -6,7 +6,7 @@ import pytest
 
 from finance_multiagent.main import external_status
 from finance_multiagent.data.mcp_client import McpClient
-from finance_multiagent.domain import DomainError
+from finance_multiagent.core.domain import DomainError
 
 
 def probe(service, handler):

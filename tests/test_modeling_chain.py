@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from finance_multiagent.domain import DomainError
+from finance_multiagent.core.domain import DomainError
 from finance_multiagent.services import modeling
 from finance_multiagent.services.report_evidence import annual_multiple
 
@@ -72,7 +72,7 @@ def test_complete_dcf_inputs_publish_frozen_metrics():
 
 
 def test_result_json_schema_rejects_nan():
-    from finance_multiagent.domain import DomainError
+    from finance_multiagent.core.domain import DomainError
     import pytest
 
     with pytest.raises(DomainError):

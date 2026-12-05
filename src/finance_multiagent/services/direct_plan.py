@@ -1,13 +1,13 @@
-from finance_multiagent.domain import DomainError
+from ..core.domain import DomainError
 
 LEADER_DIRECT_CAPABILITIES = ["data.disclosure", "data.financial", "data.market", "files", "compute", "skill"]
 
 
 def build_direct_plan(*, rationale, inputs, tasks=None, template=None, source="direct", completion_policy=None):
     if source != "direct":
-        raise DomainError("not_implemented", "Delegated 与 Workflow 在第四阶段交付，本阶段只执行 Direct 取数")
+        raise DomainError("not_implemented", "此入口仅构造 Direct 根执行规格")
     if tasks or template or (completion_policy or {}).get("mode") == "acceptance":
-        raise DomainError("direct_task_invalid", "Direct 由服务端生成唯一的 Leader 任务，不能携带模板、任务图或验收策略")
+        raise DomainError("direct_task_invalid", "Direct 使用主 Agent 根执行，不接收固定模板、任务图或图验收策略")
     if not rationale or not str(rationale).strip():
         raise DomainError("invalid_argument", "mode_rationale 必填")
     if not isinstance(inputs, dict) or not inputs:

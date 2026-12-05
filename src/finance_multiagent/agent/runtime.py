@@ -2,7 +2,7 @@ from threading import Lock
 from time import sleep
 
 from finance_multiagent.agent import chat_model, system_prompt
-from finance_multiagent.domain import DomainError
+from ..core.domain import DomainError
 
 
 class TurnCancelled(Exception):
@@ -10,7 +10,8 @@ class TurnCancelled(Exception):
 
 
 def run_agent(*, mode, tools, checkpoint_thread, user_text, on_token, should_stop, model=None,
-              saver=None, output_schema=None, budget=None, prompt=None, read_steers=None, history=()):
+              saver=None, output_schema=None, budget=None, prompt=None, read_steers=None, history=(),
+              resume_checkpoint=False):
     if model is None:
         model = chat_model("standard", max_retries=0 if budget else 1)
     agent = build_agent(model, tools, prompt if prompt is not None else system_prompt(mode),
@@ -22,7 +23,9 @@ def run_agent(*, mode, tools, checkpoint_thread, user_text, on_token, should_sto
               "recursion_limit": 96 if mode == "task" else 256}
     if budget:
         from finance_multiagent.services.budget import UsageCallback
-        config["callbacks"] = [UsageCallback(budget, "standard", 4096)]
+        from finance_multiagent.agent import research_context
+        reserve = research_context._budget()[1] if research_context.active() else 4096
+        config["callbacks"] = [UsageCallback(budget, "standard", reserve)]
     usage = {"prompt_tokens": 0, "completion_tokens": 0}
     index = 0
     from time import monotonic
@@ -31,7 +34,12 @@ def run_agent(*, mode, tools, checkpoint_thread, user_text, on_token, should_sto
         initial = [*history]
         if user_text is not None:
             initial.append({"role": "user", "content": user_text})
-        for item in agent.stream({"messages": initial}, config, stream_mode="messages"):
+        restored = agent.get_state(config) if resume_checkpoint else None
+        if restored and restored.values:
+            from finance_multiagent.agent.research_context import check_restored
+            check_restored(restored.values)
+        invocation = None if restored and restored.values else {"messages": initial}
+        for item in agent.stream(invocation, config, stream_mode="messages"):
             if monotonic() >= next_cancel_check:
                 if should_stop():
                     raise TurnCancelled()
@@ -81,6 +89,7 @@ def run_agent(*, mode, tools, checkpoint_thread, user_text, on_token, should_sto
 def build_agent(model, tools, prompt, saver, output_schema=None, *, mode="direct", thread_key="direct",
                 budget=None, read_steers=None):
     from finance_multiagent.agent.context import middleware
+    from finance_multiagent.agent import research_context
     from finance_multiagent.agent.tool_invocations import bind_tool_call_id
     from langchain.agents import create_agent
     from langchain.agents.structured_output import ToolStrategy
@@ -90,7 +99,9 @@ def build_agent(model, tools, prompt, saver, output_schema=None, *, mode="direct
     def bound_output(request, handler):
         return handler(request.override(model_settings={**request.model_settings, "max_tokens": 4096}))
 
-    limits=[middleware(thread_key, budget), ModelCallLimitMiddleware(run_limit=12 if mode=="task" else 40,exit_behavior="error"),
+    managed = research_context.active()
+    limits=[research_context.middleware() if managed else middleware(thread_key, budget),
+            ModelCallLimitMiddleware(run_limit=12 if mode=="task" else 40,exit_behavior="error"),
             ToolCallLimitMiddleware(run_limit=20 if mode=="task" else 60,exit_behavior="error"), bind_tool_call_id]
     if read_steers is not None:
         from langchain.agents.middleware import before_model
@@ -101,7 +112,7 @@ def build_agent(model, tools, prompt, saver, output_schema=None, *, mode="direct
             return {"messages": messages} if messages else None
 
         limits.insert(0, steer_before_model)
-    if budget:
+    if budget and not managed:
         limits.append(bound_output)
     return create_agent(middleware=limits,model=model, tools=langchain_tools(tools), system_prompt=prompt, checkpointer=saver,
                         response_format=ToolStrategy(output_schema) if output_schema else None)
