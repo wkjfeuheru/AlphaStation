@@ -154,7 +154,7 @@ def test_review_rejects_missing_locator_and_evidence():
 
 
 def test_approval_assigns_eligible_user_in_account_mode(monkeypatch):
-    from finance_multiagent.services import auth
+    from finance_multiagent.governance import auth
 
     session = Mock()
     owner = SimpleNamespace(id=uuid4(), status="active", role="member")
@@ -233,7 +233,7 @@ def test_repair_filter_is_scoped_to_visible_workspace_or_assignee(monkeypatch):
 
 def test_reject_does_not_enqueue_resume(monkeypatch):
     from finance_multiagent.api import approvals as approval_api
-    from finance_multiagent.services import outbox
+    from finance_multiagent.events import outbox
     from finance_multiagent.services.reports import QUALITATIVE_SCHEMA
 
     user = SimpleNamespace(id=uuid4(), role="approver", status="active")

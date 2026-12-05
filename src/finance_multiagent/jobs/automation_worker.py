@@ -11,7 +11,7 @@ from finance_multiagent.db.session import session_factory
 from ..core.domain import DomainError
 from ..core.infra import redis_client
 from ..automation import automation_runs as runs
-from finance_multiagent.services.auth import actor_id
+from ..governance.auth import actor_id
 
 log = logging.getLogger(__name__)
 GROUP = "automation-workers"

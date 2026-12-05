@@ -9,8 +9,8 @@ from finance_multiagent.api.present import file_body, iso
 from finance_multiagent.db.models import AuditLog, File
 from ..core.domain import DomainError
 from ..core.ids import encode_id, new_uuid
-from finance_multiagent.services.access import can_access_workspace, current_user, fs_root, network_admin, owned_workspace, parse_id
-from finance_multiagent.services.audit import record
+from ..governance.access import can_access_workspace, current_user, fs_root, network_admin, owned_workspace, parse_id
+from ..governance.audit import record
 from ..core.clock import now
 from .file_store import FileStore, MAX_BYTES, allowed_upload, normalize_relpath, preview_prefix
 from ..core.paging import decode_cursor, slice_page, typed

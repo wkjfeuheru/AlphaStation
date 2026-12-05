@@ -11,7 +11,7 @@ from finance_multiagent.db.session import session_factory
 from ..core.domain import DomainError
 from ..core.ids import decode_id, encode_id
 from finance_multiagent.services import plans, pure_calculation
-from finance_multiagent.services.idempotency import find_receipt, save_receipt
+from ..events.idempotency import find_receipt, save_receipt
 from finance_multiagent.services.task_graph import digest
 
 
@@ -61,7 +61,7 @@ def recovered_plans(session, turn, should_stop):
 
 def admit_turn(turn):
     from uuid import UUID
-    from finance_multiagent.services.auth import actor_id
+    from ..governance.auth import actor_id
     from finance_multiagent.services.research_admission import admit
     from finance_multiagent.services.turn_queue import guard_write
     raw = turn.input_json or {}
@@ -91,7 +91,7 @@ def admit_turn(turn):
 
 def revise_turn(session, turn, body, key):
     from finance_multiagent.db import delivery
-    from finance_multiagent.services.access import current_user
+    from ..governance.access import current_user
     from finance_multiagent.services.result_delivery import request_revision
     from finance_multiagent.services.task_graph import require
     objective = body["objective"] or ""

@@ -5,7 +5,7 @@ import pytest
 
 
 def test_research_notices_distinguish_delivery_and_format_attempt():
-    from finance_multiagent.services.notifications import research_notice
+    from finance_multiagent.governance.notifications import research_notice
 
     plan = SimpleNamespace(id=uuid4(), title="隔离研究")
     export = {"export_id": "ex_" + uuid4().hex, "format": "pdf", "attempt": 1, "required": True}

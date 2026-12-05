@@ -20,7 +20,7 @@ from finance_multiagent.db.orchestration import PlanEvent
 from ..core.domain import DomainError
 from ..core.ids import decode_id, encode_id
 from finance_multiagent.services import skills
-from finance_multiagent.services.budget import ModelBudget
+from ..governance.budget import ModelBudget
 from ..core.clock import now
 from finance_multiagent.services.execution_context import FailedToolResult, ROOT_OWNER, tool_failure
 from finance_multiagent.services.task_graph import capabilities, digest, effective_tools, require

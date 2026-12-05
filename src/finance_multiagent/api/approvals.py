@@ -1,4 +1,4 @@
-from finance_multiagent.services.access import workspace_scope
+from ..governance.access import workspace_scope
 from datetime import datetime
 from fastapi import APIRouter, Request
 from sqlalchemy import select
@@ -11,10 +11,10 @@ from .provenance import provenance_body
 from ..db.approvals import Approval
 from ..db.models import Artifact, Task, TaskRun, User, Workspace
 from ..core.ids import LOCAL_USER_ID, encode_id
-from ..services.auth import account_mode
+from ..governance.auth import account_mode
 from ..services import plans
-from ..services.access import current_user, parse_id
-from ..services.audit import record
+from ..governance.access import current_user, parse_id
+from ..governance.audit import record
 from ..core.clock import now
 from ..services.task_graph import require
 from ..services.report_workflow import bound_material, default_assignee, eligible_approver, report_metadata, verify_pair
@@ -277,7 +277,7 @@ def decide(approval_id: str, body: dict, request: Request, s: Session = DB):
     plans.event(s, p, "approval.decided", payload)
     resume = None
     if decision == "approve":
-        from finance_multiagent.services.outbox import enqueue
+        from ..events.outbox import enqueue
 
         enqueue(s, "approval.resume", {**payload, "plan_id": encode_id("pl", p.id)})
         run.output_ports = {
@@ -320,7 +320,7 @@ def reassign(approval_id: str, body: dict, request: Request, s: Session = DB):
             require(False, "invalid_argument", "审批期限无效")
         a.due_at = due
     a.assignee_id, a.updated_at = actor.id, now()
-    from ..services.notifications import notify
+    from ..governance.notifications import notify
     notify(s,actor.id,"info","点评待审批",a.question,"#/approvals/"+approval_id)
     audit(s, a, current_user(s), "approval.reassign", request, body)
     s.commit()

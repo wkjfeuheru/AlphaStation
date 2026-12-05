@@ -417,7 +417,7 @@ def test_program_parameters_are_executed_and_returned_by_calculation_api(factory
     from finance_multiagent.api.knowledge import calculation
     from finance_multiagent.db.models import Plan
     from finance_multiagent.services import branch_runtime
-    from finance_multiagent.services.auth import actor_id
+    from finance_multiagent.governance.auth import actor_id
     from uuid import UUID
 
     _, [owner] = prepare(factory, planned, """

@@ -374,7 +374,7 @@ def hard_review(session, plan, result, process, body, *, require_fact):
             calculations[claim.calculation] = calculation_input(session, plan, item, claim, sources)
     checked = quality.checks(body, sources, calculations, require_fact=require_fact)
     # Direct results can cite several providers without ever creating a dependent Task.
-    from .source_conflicts import for_inputs
+    from ..provenance.source_conflicts import for_inputs
     try:
         for index, conflict in enumerate(for_inputs(session, plan, list(sources))):
             checked.append(quality.outcome(f"source_conflict_{index}","unverifiable","source-conflict.v1",
@@ -456,7 +456,7 @@ def prepare_delivery(session, delivery, result, plan):
 
 def request_revision(session, result, plan, actor, payload, key, *, request_id=None, turn_id=None):
     from finance_multiagent.services import research_admission
-    from finance_multiagent.services.audit import record as audit
+    from ..governance.audit import record as audit
 
     root.locked(session, result.logical_id)
     require(actor.id == initiator(plan), "permission_denied", "请由研究发起人提出修订")

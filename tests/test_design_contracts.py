@@ -59,7 +59,7 @@ def test_natural_long_term_preference_excludes_single_turn(monkeypatch):
 
 
 def test_comparable_facts_keep_both_sources_and_require_unambiguous_authority():
-    from finance_multiagent.services.source_conflicts import compare
+    from finance_multiagent.provenance.source_conflicts import compare
     fact = dict(subject="A",metric="营业收入",period="2025",unit="元",currency="CNY",
                 consolidation="合并",revision="first",value="12")
     rows = [("ev_a","issuer",fact), ("ev_b","vendor",{**fact,"value":"13"})]

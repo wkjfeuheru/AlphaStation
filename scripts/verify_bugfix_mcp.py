@@ -24,7 +24,7 @@ from finance_multiagent.core.domain import DomainError
 from finance_multiagent.core.ids import LOCAL_USER_ID, decode_id
 from finance_multiagent.services import connectors
 from finance_multiagent.services.artifact_content import read_artifact
-from finance_multiagent.services.auth import actor_id
+from finance_multiagent.governance.auth import actor_id
 from finance_multiagent.workspace.workspaces import create_workspace
 
 

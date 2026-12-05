@@ -123,7 +123,7 @@ def transition(session, task, state, reason=None):
         task.ended_at = task.updated_at
     session.flush()
     if state == "WAITING" and reason in {"quota_exceeded", "budget_exceeded"}:
-        from .execution_budget import pending_extension
+        from ..governance.execution_budget import pending_extension
         pending_extension(session, root.locked(session, task.plan_id))
     root.emit(session, task.plan_id, "task." + state.lower(), {
         "task_id": str(task.id), "task_version": task.task_version,
@@ -244,7 +244,7 @@ def write_todos(session, owner, payload, *, authorize=None):
         return {"status": "waiting_for_cancellation", "plan_version": plan.plan_version, "affected": affected}
 
     if affected:
-        from . import execution_budget
+        from ..governance import execution_budget
         charge_id = f'graph-edit:{edit.request_id}'
         execution_budget.hold(session, plan.id, 'recoveries', charge_id, 1)
         execution_budget.settle(session, plan.id, 'recoveries', charge_id, 1)

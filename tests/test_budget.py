@@ -5,8 +5,8 @@ from uuid import uuid4
 import pytest
 
 from finance_multiagent.core.domain import DomainError
-from finance_multiagent.services import budget
-from finance_multiagent.services.budget import assess_budget, ledger_cost
+from finance_multiagent.governance import budget
+from finance_multiagent.governance.budget import assess_budget, ledger_cost
 
 
 def test_workspace_warning_and_hard_stop_use_configured_cny_limits():

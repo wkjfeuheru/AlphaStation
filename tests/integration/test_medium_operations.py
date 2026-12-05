@@ -9,7 +9,7 @@ from sqlalchemy import text
 from finance_multiagent.db.models import Plan
 from finance_multiagent.core.ids import encode_id
 from finance_multiagent.services import root_execution as root
-from finance_multiagent.services.auth import actor_id
+from finance_multiagent.governance.auth import actor_id
 
 pytestmark = pytest.mark.skipif(os.getenv("FMA_S1_TEST") != "1", reason="isolated PostgreSQL required")
 

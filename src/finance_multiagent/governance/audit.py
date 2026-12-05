@@ -5,7 +5,7 @@ from ..core.clock import now
 
 
 def record(session: Session, *, workspace_id, actor, action, target_type, target_id, detail, request_id, ip=None):
-    from finance_multiagent.services.outbox import enqueue
+    from ..events.outbox import enqueue
 
     enqueue(
         session,

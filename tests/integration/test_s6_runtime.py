@@ -190,7 +190,7 @@ def test_research_report_dispatches_both_roles_checks_receipts_and_versions(fact
 def test_owner_confirmation_and_user_revision_bind_immutable_version(factory, planned):
     from finance_multiagent.db.models import User
     from finance_multiagent.main import app
-    from finance_multiagent.services.auth import hash_password
+    from finance_multiagent.governance.auth import hash_password
 
     configuration(factory, planned, purpose="external_publication")
     result_id, delivery_id = close(factory, planned, ResultBody(summary="这是一段方法说明"))
@@ -323,7 +323,7 @@ def test_all_modes_keep_admitted_fact_obligation_after_reroute(factory, planned,
 
 def test_admitted_delivery_intent_requires_owner_before_completion(factory, planned):
     from finance_multiagent.services import research_admission
-    from finance_multiagent.services.auth import actor_id
+    from finance_multiagent.governance.auth import actor_id
 
     for objective, hint in [
         ("将研究报告提供给外部客户作为正式投资建议", None),

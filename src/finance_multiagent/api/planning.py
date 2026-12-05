@@ -1,4 +1,4 @@
-from finance_multiagent.services.access import network_admin, workspace_scope
+from ..governance.access import network_admin, workspace_scope
 import asyncio
 from datetime import timedelta
 import json
@@ -17,8 +17,8 @@ from ..core.domain import DomainError
 from ..core.ids import encode_id, new_uuid
 from finance_multiagent.services import plans, skills
 from finance_multiagent.services.artifact_content import read_artifact
-from finance_multiagent.services.access import current_user, owned_workspace, parse_id
-from finance_multiagent.services.audit import record
+from ..governance.access import current_user, owned_workspace, parse_id
+from ..governance.audit import record
 from ..core.clock import now
 from ..core.paging import decode_cursor, encode_cursor
 from finance_multiagent.services.task_graph import digest, require
@@ -416,7 +416,7 @@ def list_supplements(plan_id: str, s: Session = DB):
 
 
 def mutation_receipt(s, path, key, body, version):
-    from finance_multiagent.services.idempotency import find_receipt
+    from ..events.idempotency import find_receipt
     require(key and len(key) <= 160, 'invalid_argument', '请提供 Idempotency-Key')
     actor = encode_id('us', current_user(s).id)
     signature = digest({'body': body, 'version': version}).removeprefix('sha256:')
@@ -426,7 +426,8 @@ def mutation_receipt(s, path, key, body, version):
 @router.post('/plans/{plan_id}/supplements', status_code=202)
 def supplement(plan_id: str, body: dict, request: Request, s: Session = DB,
                key: str | None = Header(None, alias='Idempotency-Key')):
-    from finance_multiagent.services import research_controls as control, idempotency
+    from ..services import research_controls as control
+    from ..events import idempotency
     path = request.url.path
     actor, signature, receipt = mutation_receipt(s, path, key, body, None)
     p = owned(s, plan_id, True)
@@ -443,7 +444,8 @@ def supplement(plan_id: str, body: dict, request: Request, s: Session = DB,
 def route_confirmation(plan_id: str, body: dict, request: Request, s: Session = DB,
                        key: str | None = Header(None, alias='Idempotency-Key'),
                        expected: str | None = Header(None, alias='If-Match')):
-    from finance_multiagent.services import research_controls as control, idempotency
+    from ..services import research_controls as control
+    from ..events import idempotency
     path = request.url.path
     actor, signature, receipt = mutation_receipt(s, path, key, body, expected)
     p = owned(s, plan_id, True)
@@ -462,7 +464,8 @@ def route_confirmation(plan_id: str, body: dict, request: Request, s: Session = 
 def cancel_task(task_id: str, body: dict, request: Request, s: Session = DB,
                 key: str | None = Header(None, alias='Idempotency-Key'),
                 expected: str | None = Header(None, alias='If-Match')):
-    from finance_multiagent.services import dynamic_plan, research_controls as control, idempotency
+    from finance_multiagent.events import idempotency
+    from finance_multiagent.services import dynamic_plan, research_controls as control
     path = request.url.path
     actor, signature, receipt = mutation_receipt(s, path, key, body, expected)
     ident = parse_id('tk', task_id)
@@ -542,7 +545,7 @@ def events(plan_id: str, request: Request, last: str | None = Header(None, alias
                 heartbeat = time.monotonic()
             await asyncio.sleep(0.4)
 
-    from ..services.auth import session_stream
+    from ..governance.auth import session_stream
     return StreamingResponse(
         session_stream(request, stream()),
         media_type="text/event-stream",
@@ -671,8 +674,8 @@ def revise(plan_id: str, task_id: str, request: Request, body: dict, s: Session 
 
 @router.post("/plans/{plan_id}/tasks/{task_id}/degrade", status_code=202)
 def degrade(plan_id: str, task_id: str, request: Request, body: dict | None=None, s: Session=DB):
-    from ..services.auth import account_mode
-    from ..services.access import network_admin
+    from ..governance.auth import account_mode
+    from ..governance.access import network_admin
     require(account_mode() and network_admin(current_user(s)), "forbidden", "仅已认证管理员可降级")
     plan = owned(s,plan_id,True)
     task = member(s,plan,task_id)

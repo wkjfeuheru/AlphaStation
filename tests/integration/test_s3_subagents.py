@@ -138,7 +138,8 @@ def test_main_agent_dispatch_and_resume_through_runtime(factory, planned, monkey
     from finance_multiagent.agent.tool_invocations import tool_call_id
     from finance_multiagent.db.execution import BudgetAccount
     from finance_multiagent.db.models import CostLedger, Plan
-    from finance_multiagent.services import branch_runtime as branch, budget, planning_runtime as planning
+    from finance_multiagent.services import branch_runtime as branch, planning_runtime as planning
+    from finance_multiagent.governance import budget
     from finance_multiagent.services import root_execution as root, subagent_runtime
 
     def planner(**kwargs):
@@ -291,7 +292,7 @@ def test_instance_api_checks_workspace_and_hides_internal_fields(factory, planne
     from finance_multiagent.core.ids import encode_id
     from finance_multiagent.main import app
     from finance_multiagent.services import subagents
-    from finance_multiagent.services.auth import hash_password
+    from finance_multiagent.governance.auth import hash_password
 
     owner = seed(factory, planned)
     password = "isolated-S3-fixture-password"

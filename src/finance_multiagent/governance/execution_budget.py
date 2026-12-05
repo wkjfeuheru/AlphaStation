@@ -189,7 +189,7 @@ def pending_extension(session, plan, details=None):
             row.detail = {**row.detail,"requested_increase":proposal}
             row.version += 1
     if not exists:
-        from .root_execution import emit
+        from ..services.root_execution import emit
         from ..core.ids import encode_id
         row = PendingAction(id=new_uuid(), plan_id=plan.id, user_id=UUID(actor), kind="extend_budget",
                             status="pending", version=1, detail={"available_actions":["extend_budget"], "requested_increase":proposed,
@@ -201,7 +201,7 @@ def pending_extension(session, plan, details=None):
 
 def snapshot(session, plan):
     from finance_multiagent.db.models import Workspace
-    from .task_graph import digest
+    from ..services.task_graph import digest
     rows = session.scalars(select(BudgetAccount).where(BudgetAccount.plan_id == plan.id))
     accounts = {a.dimension: {"limit":str(a.limit_amount) if a.limit_amount is not None else None,
                 "spent":str(a.spent), "held":str(a.held), "reserve":str(a.closure_reserve), "version":a.version}
@@ -226,7 +226,7 @@ def validate_amounts(values):
 
 def extend(session, plan, increments, expected):
     from finance_multiagent.db.models import Workspace
-    from .task_graph import require
+    from ..services.task_graph import require
     ws = session.get(Workspace, plan.workspace_id, with_for_update=True, populate_existing=True)
     require(snapshot(session, plan)["budget_version"] == expected, "stale_version", "预算版本已变化")
     updates = []

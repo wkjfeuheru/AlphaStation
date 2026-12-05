@@ -12,7 +12,7 @@ from ..core.infra import redis_client
 
 
 def event_stream(thread_id, cursor, request, turn_id=None, *, encode_seq=str):
-    from finance_multiagent.services.auth import session_stream
+    from ..governance.auth import session_stream
     return StreamingResponse(session_stream(request, _events(thread_id, cursor, request, turn_id, encode_seq)), media_type="text/event-stream", headers={
         "Cache-Control": "no-cache", "X-Accel-Buffering": "no",
     })

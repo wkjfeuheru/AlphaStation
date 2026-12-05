@@ -11,7 +11,7 @@ from ..core.ids import encode_id, new_uuid
 from . import automations
 from .automation_schedule import ticks
 from ..core.clock import now
-from finance_multiagent.services.outbox import enqueue
+from ..events.outbox import enqueue
 from finance_multiagent.services.release_control import admits_new, permit_work, require_admission
 from finance_multiagent.services.task_graph import digest, require
 

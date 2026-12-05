@@ -66,14 +66,14 @@ def list_threads(ws_id: str, status: str | None = None, cursor: str | None = Non
 
 @router.get("/workspaces/{ws_id}/plans")
 def list_plans(ws_id: str, session: Session = Depends(db_session)):
-    from finance_multiagent.services.access import current_user, owned_workspace
+    from ..governance.access import current_user, owned_workspace
     owned_workspace(session, current_user(session), ws_id)
     return page([])
 
 
 @router.get("/workspaces/{ws_id}/artifacts")
 def list_artifacts(ws_id: str, session: Session = Depends(db_session)):
-    from finance_multiagent.services.access import current_user, owned_workspace
+    from ..governance.access import current_user, owned_workspace
     owned_workspace(session, current_user(session), ws_id)
     return page([])
 

@@ -8,7 +8,7 @@ from sqlalchemy import select
 from finance_multiagent.data.financekb import normalized_fact, standard_date
 from finance_multiagent.db.knowledge import EvidenceItem
 from finance_multiagent.db.models import ProvenanceRecord
-from .task_graph import digest, require
+from ..services.task_graph import digest, require
 from ..core.ids import decode_id, encode_id
 from finance_multiagent.provenance import evidence
 
@@ -41,7 +41,7 @@ def for_inputs(session, plan, values):
     query = select(EvidenceItem).where(EvidenceItem.workspace_id == plan.workspace_id,
         EvidenceItem.metadata_json["kind"].astext == "data",
         (EvidenceItem.id.in_(ids) | EvidenceItem.provenance_id.in_(receipts))).order_by(EvidenceItem.id)
-    from .result_delivery import evidence_scope
+    from ..services.result_delivery import evidence_scope
     rows = []
     access = {}
     legacy_rows = {}
@@ -78,7 +78,7 @@ def for_inputs(session, plan, values):
 
 
 def resolve_inputs(session, plan, task, args, immutable_refs=()):
-    from .root_execution import emit
+    from ..services.root_execution import emit
     result = for_inputs(session, plan, [args, list(immutable_refs)])
     if not result:
         if "source_conflicts" in task.brief:

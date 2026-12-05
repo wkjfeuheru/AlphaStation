@@ -15,7 +15,7 @@ def main():
     from finance_multiagent.db.automation import Automation, AutomationJob
     from finance_multiagent.automation import automation_runs as runs
     from finance_multiagent.automation import automations
-    from finance_multiagent.services.notifications import Notification
+    from finance_multiagent.governance.notifications import Notification
 
     factory = session_factory()
     with factory() as db:

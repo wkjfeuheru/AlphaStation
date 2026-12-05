@@ -12,7 +12,7 @@ pytestmark = pytest.mark.skipif(os.getenv('FMA_S1_TEST') != '1', reason='isolate
 @pytest.fixture
 def research(factory, request):
     from finance_multiagent.services import plans
-    from finance_multiagent.services.auth import actor_id
+    from finance_multiagent.governance.auth import actor_id
     from finance_multiagent.core.ids import encode_id
     user, workspace = uuid4(), uuid4()
     with factory() as s:
@@ -25,7 +25,7 @@ def research(factory, request):
         try:
             p = plans.create(s, {'workspace_id': encode_id('ws', workspace), 'source': 'direct',
                 'mode_rationale': 'single fact', 'inputs': {'question': 'fixture quote'}})
-            from finance_multiagent.services.execution_budget import configure
+            from finance_multiagent.governance.execution_budget import configure
             limits = {'tokens': {'limit': '100000'}, 'tool_calls': {'limit': '100'},
                       'execution_ms': {'limit': '600000'}, 'recoveries': {'limit': '10'}}
             limits.update(getattr(request, 'param', {}))
@@ -142,7 +142,7 @@ def test_events_and_receipts_roll_back_atomically(factory, research):
 
 @pytest.mark.parametrize('research', [{'tool_calls': {'limit': '5', 'reserve': '2'}}], indirect=True)
 def test_budget_idempotency_and_closure_protection(factory, research):
-    from finance_multiagent.services import execution_budget as budget
+    from finance_multiagent.governance import execution_budget as budget
     from finance_multiagent.core.domain import DomainError
     with factory() as s:
         budget.configure(s, research, {'tool_calls': {'limit': '5', 'reserve': '2'}})
@@ -214,7 +214,8 @@ def test_wait_resume_keeps_attempt_and_excludes_wait_time(factory, research):
 
 @pytest.mark.parametrize('research', [{'execution_ms': {'limit': '1000000'}, 'recoveries': {'limit': '3'}}], indirect=True)
 def test_time_and_recovery_accounting_independent(factory, research):
-    from finance_multiagent.services import execution_budget as budget, root_execution as root
+    from finance_multiagent.governance import execution_budget as budget
+    from finance_multiagent.services import root_execution as root
     from finance_multiagent.db.models import Plan
     from finance_multiagent.core.clock import now
     with factory() as s:
@@ -386,7 +387,8 @@ def test_revoked_initiator_cannot_be_claimed(factory, research):
 
 
 def test_model_budget_settlement_keeps_root_identity_and_is_idempotent(factory, research, monkeypatch):
-    from finance_multiagent.services import root_execution as root, budget
+    from finance_multiagent.services import root_execution as root
+    from finance_multiagent.governance import budget
     from finance_multiagent.services.execution_context import ROOT_OWNER
     from finance_multiagent.db.models import Plan, CostLedger
     from finance_multiagent.db.execution import BudgetAccount
@@ -417,7 +419,7 @@ def test_root_detail_and_direct_result_read_no_task_graph(factory, research):
     from finance_multiagent.knowledge import research as query
     from finance_multiagent.services import root_execution as root
     from finance_multiagent.api.planning import plan_view
-    from finance_multiagent.services.auth import actor_id
+    from finance_multiagent.governance.auth import actor_id
     from finance_multiagent.db.models import Plan
     from finance_multiagent.core.ids import encode_id
     from uuid import UUID
@@ -441,7 +443,8 @@ def test_root_detail_and_direct_result_read_no_task_graph(factory, research):
 def test_outbox_survives_publish_failure_then_replays_durable_event(factory, research, monkeypatch):
     import json
     from redis.exceptions import ConnectionError
-    from finance_multiagent.services import root_execution as root, outbox
+    from finance_multiagent.events import outbox
+    from finance_multiagent.services import root_execution as root
     from finance_multiagent.db.models import Plan
     from finance_multiagent.core.infra import redis_client
     from finance_multiagent.core.clock import now
@@ -477,7 +480,7 @@ def test_outbox_survives_publish_failure_then_replays_durable_event(factory, res
 
 @pytest.mark.parametrize('research', [{'tool_calls': {'limit': '1'}}], indirect=True)
 def test_concurrent_budget_holds_cannot_exceed_limit(factory, research):
-    from finance_multiagent.services import execution_budget as budget
+    from finance_multiagent.governance import execution_budget as budget
     from finance_multiagent.core.domain import DomainError
     with factory() as s:
         budget.configure(s, research, {'tool_calls': {'limit': '1'}})
@@ -501,7 +504,7 @@ def test_authenticated_http_create_replay_pause_resume_cancel(factory, research)
     from uuid import UUID
     from finance_multiagent.main import app
     from finance_multiagent.db.models import Plan, User
-    from finance_multiagent.services.auth import hash_password
+    from finance_multiagent.governance.auth import hash_password
     from finance_multiagent.core.ids import encode_id
     with factory() as s:
         plan = s.get(Plan, research)

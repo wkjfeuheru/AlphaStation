@@ -1,6 +1,6 @@
-from finance_multiagent.services.access import workspace_scope
+from ..governance.access import workspace_scope
 import asyncio
-from ..services.auth import session_stream
+from ..governance.auth import session_stream
 import json
 import time
 from fastapi import APIRouter, Request
@@ -13,11 +13,11 @@ from ..db.models import Workspace, Plan, Thread, File
 from ..db.session import session_factory
 from ..core.domain import DomainError
 from ..core.ids import encode_id
-from ..services.access import current_user, owned_workspace, parse_id
+from ..governance.access import current_user, owned_workspace, parse_id
 from ..core.clock import now
-from ..services.notifications import Notification
+from ..governance.notifications import Notification
 from ..db.delivery import ResultVersion
-from ..services import notifications as notice_store
+from ..governance import notifications as notice_store
 from ..events import cursor as event_cursor
 from ..services.task_graph import require
 

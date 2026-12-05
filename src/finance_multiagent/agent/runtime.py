@@ -22,7 +22,7 @@ def run_agent(*, mode, tools, checkpoint_thread, user_text, on_token, should_sto
     config = {"configurable": {"thread_id": checkpoint_thread},
               "recursion_limit": 96 if mode == "task" else 256}
     if budget:
-        from finance_multiagent.services.budget import UsageCallback
+        from ..governance.budget import UsageCallback
         from finance_multiagent.agent import research_context
         reserve = research_context._budget()[1] if research_context.active() else 4096
         config["callbacks"] = [UsageCallback(budget, "standard", reserve)]

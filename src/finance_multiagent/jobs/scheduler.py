@@ -3,7 +3,7 @@ import signal
 from pathlib import Path
 from time import monotonic
 from .runtime_logs import DIRECTORY, expire
-from ..services import retention
+from ..governance import retention
 from ..core.clock import now
 from threading import Event
 

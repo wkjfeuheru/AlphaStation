@@ -19,12 +19,12 @@ from finance_multiagent.agent.runtime import checkpointer
 from finance_multiagent.db.models import AuditLog, Turn, User, Workspace
 from ..core.domain import DomainError
 from ..core.ids import decode_id
-from finance_multiagent.services.access import network_admin
-from finance_multiagent.services.auth import actor_id
+from ..governance.access import network_admin
+from ..governance.auth import actor_id
 from finance_multiagent.db.session import session_factory
 from ..core.infra import redis_client
 from finance_multiagent.services.connectors import ensure_builtins
-from finance_multiagent.services import outbox as _outbox  # noqa: F401
+from ..events import outbox as _outbox  # noqa: F401
 from ..core.clock import now
 from finance_multiagent.services.runner import claim_turn, execute_turn, requeue_stale
 from finance_multiagent.services.turn_queue import LEASE
@@ -79,11 +79,11 @@ def main():
                 if time.monotonic() >= next_scan:
                     with session_factory()() as session:
                         requeue_stale(session, client)
-                        from finance_multiagent.services.outbox import drain
+                        from ..events.outbox import drain
 
                         drain(session)
                         try:
-                            from finance_multiagent.services.budget import release_unknown
+                            from ..governance.budget import release_unknown
 
                             release_unknown(session)
                             session.commit()

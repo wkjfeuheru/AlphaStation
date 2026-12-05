@@ -1,4 +1,4 @@
-from finance_multiagent.services.access import network_admin
+from ..governance.access import network_admin
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -6,10 +6,10 @@ from finance_multiagent.api.present import thread_body
 from finance_multiagent.db.models import Thread
 from ..core.domain import DomainError
 from ..core.ids import encode_id, new_uuid
-from finance_multiagent.services.access import current_user, owned_workspace, parse_id
-from finance_multiagent.services.audit import record
+from ..governance.access import current_user, owned_workspace, parse_id
+from ..governance.audit import record
 from ..core.clock import now
-from finance_multiagent.services.idempotency import find_receipt, save_receipt
+from ..events.idempotency import find_receipt, save_receipt
 from ..core.paging import decode_cursor, slice_page, typed
 from finance_multiagent.services.task_graph import digest
 from ..workspace.workspaces import _limit, _require_match

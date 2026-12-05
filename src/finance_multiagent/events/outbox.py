@@ -136,7 +136,7 @@ def _handle(session, row):
                 from ..knowledge.research_memory import completed
                 completed(session,item)
         if item.type in {"delivery.completed", "delivery.action_required", "export.completed", "export.failed", "plan.failed"}:
-            from finance_multiagent.services.notifications import publish_research_event
+            from ..governance.notifications import publish_research_event
             if consume(session, "root.notification", item.id):
                 publish_research_event(session, item)
         return
@@ -156,7 +156,7 @@ def _handle(session, row):
 
 
 def _notify(session, outbox_id, payload):
-    from finance_multiagent.services.notifications import publish
+    from ..governance.notifications import publish
     publish(session, outbox_id, payload)
 
 

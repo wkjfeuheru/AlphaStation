@@ -8,7 +8,7 @@ from finance_multiagent.db.models import Turn
 from finance_multiagent.db.planning import RouteDecision, Supplement
 from ..core.ids import encode_id, new_uuid
 from finance_multiagent.services import research_admission as admission, request_router, root_execution as root
-from finance_multiagent.services.access import parse_id
+from ..governance.access import parse_id
 from ..core.clock import now
 from finance_multiagent.services.execution_state import TERMINAL
 from finance_multiagent.services.task_graph import require
@@ -37,7 +37,7 @@ def complete_initial_budget(session, plan, user, expected):
     from finance_multiagent.db.execution import BudgetAccount, BudgetEntry, PlanRun
     from finance_multiagent.db.models import Workspace
     from finance_multiagent.db.orchestration import PlanEvent
-    from finance_multiagent.services import execution_budget as budget
+    from ..governance import execution_budget as budget
 
     plan = root.locked(session, plan.id)
     version(plan, expected)

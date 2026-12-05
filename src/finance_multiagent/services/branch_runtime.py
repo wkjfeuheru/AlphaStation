@@ -11,7 +11,8 @@ from finance_multiagent.db.models import Task, TaskRun
 from finance_multiagent.db.session import session_factory
 from ..core.domain import DomainError
 from ..core.ids import new_uuid
-from finance_multiagent.services import dynamic_plan as graph, execution_budget as budget, root_execution as root
+from . import dynamic_plan as graph, root_execution as root
+from ..governance import execution_budget as budget
 from ..core.clock import now
 from finance_multiagent.services.execution_context import INVOCATION
 from finance_multiagent.services.task_graph import digest, require
@@ -96,7 +97,7 @@ def claim(session, plan_id, *, capacity, validate=validate_task):
         try:
             tool_hash = validate(session, plan, definitions[key])
             args = inputs_for(session, task)
-            from .source_conflicts import resolve_inputs
+            from ..provenance.source_conflicts import resolve_inputs
             program = definitions[key].program
             direct_refs = delegated.input_refs if delegated else program.input_refs if program else ()
             args = resolve_inputs(session, plan, task, args, direct_refs)

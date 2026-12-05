@@ -19,7 +19,7 @@ def factory():
 @pytest.fixture
 def planned(factory, monkeypatch):
     from finance_multiagent.core.ids import encode_id
-    from finance_multiagent.services.auth import actor_id
+    from finance_multiagent.governance.auth import actor_id
     from finance_multiagent.services import research_admission
     monkeypatch.setenv("FMA_RESEARCH_BUDGET_CONFIG", '{"tokens":{"limit":100000},"tool_calls":{"limit":100},"execution_ms":{"limit":600000},"recoveries":{"limit":10}}')
     user, workspace = uuid4(), uuid4()

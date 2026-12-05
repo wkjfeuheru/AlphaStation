@@ -13,7 +13,7 @@ from finance_multiagent.agent.runtime import ToolCall
 from finance_multiagent.db.models import File
 from ..core.domain import DomainError
 from ..core.ids import encode_id
-from finance_multiagent.services.access import parse_id
+from ..governance.access import parse_id
 from .file_store import PREVIEW_CHARS, bounded_text
 
 TOKEN_CHARS = floor(40000 * 1.8)

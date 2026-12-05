@@ -126,7 +126,7 @@ def test_news_keyword_deduplication_and_window():
 
 
 def test_budget_for_two_scheduler_runs_is_independent():
-    from finance_multiagent.services.budget import ModelBudget
+    from finance_multiagent.governance.budget import ModelBudget
 
     ws, job1, job2 = uuid4(), uuid4(), uuid4()
     a = ModelBudget(ws, "automation", job_id=job1)

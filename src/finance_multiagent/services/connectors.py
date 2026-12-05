@@ -13,8 +13,8 @@ from finance_multiagent.data.secrets import delete_secret, save_secret
 from finance_multiagent.db.models import Connector
 from ..core.domain import DomainError
 from ..core.ids import encode_id, new_uuid
-from finance_multiagent.services.access import current_user
-from finance_multiagent.services.audit import record
+from ..governance.access import current_user
+from ..governance.audit import record
 from ..core.clock import now
 from ..core.paging import decode_cursor, slice_page, typed
 

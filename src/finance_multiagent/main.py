@@ -26,8 +26,8 @@ from .core.domain import DomainError
 from .core.ids import new_uuid, encode_id
 from .core.infra import bucket_name, database_url, object_store, redis_client
 
-from .services.auth import authenticate
-from .services import outbox as _outbox  # noqa: F401
+from finance_multiagent.governance.auth import authenticate
+from finance_multiagent.events import outbox as _outbox  # noqa: F401
 from .api.automations import router as automations_router
 from .api.operations import router as operations_router
 from .api.accounts import router as accounts_router

@@ -21,7 +21,7 @@ MAX_ITEMS = 500
 
 
 def file_for(session,workspace,file_id,*,lock=False):
-    from finance_multiagent.services.access import parse_id
+    from ..governance.access import parse_id
     row = session.get(File,parse_id("file",file_id),with_for_update=lock,populate_existing=lock)
     require(row and row.workspace_id==workspace and not row.removed_at and row.sha256,
             "not_found","文件不存在或版本不再可用")

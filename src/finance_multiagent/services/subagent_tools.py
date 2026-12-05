@@ -18,7 +18,8 @@ from finance_multiagent.db.session import session_factory
 from finance_multiagent.db.subagents import SubagentDispatch, SubagentInstance
 from ..core.domain import DomainError
 from ..core.ids import encode_id, new_uuid
-from finance_multiagent.services import execution_budget as budget, root_execution as root
+from ..governance import execution_budget as budget
+from . import root_execution as root
 from finance_multiagent.services import skills, subagent_roles as roles, subagents
 from finance_multiagent.services.artifact_content import read_artifact
 from ..core.clock import now

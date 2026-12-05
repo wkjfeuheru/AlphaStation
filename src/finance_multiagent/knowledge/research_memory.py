@@ -13,7 +13,7 @@ from finance_multiagent.db.models import Plan, User, Workspace
 from finance_multiagent.db.session import session_factory
 from ..core.domain import DomainError
 from ..core.ids import new_uuid
-from finance_multiagent.services.access import can_access_workspace
+from ..governance.access import can_access_workspace
 from ..core.clock import now
 from finance_multiagent.services.task_graph import digest, require
 

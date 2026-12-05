@@ -9,7 +9,7 @@ from finance_multiagent.api.stream import event_stream
 from ..core.domain import DomainError
 from finance_multiagent.services import conversation
 from finance_multiagent.services.threads import _thread
-from finance_multiagent.services.access import current_user
+from ..governance.access import current_user
 from finance_multiagent.db.models import Plan, TurnEvent
 from finance_multiagent.db.orchestration import PlanEvent
 from finance_multiagent.events import cursor as event_cursor

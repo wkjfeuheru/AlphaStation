@@ -9,11 +9,11 @@ from finance_multiagent.agent import tiers
 from finance_multiagent.api.deps import db_session
 from finance_multiagent.api.present import iso, money
 from finance_multiagent.db.models import CostLedger, Workspace
-from finance_multiagent.services.access import workspace_scope
+from ..governance.access import workspace_scope
 from ..core.domain import DomainError
 from ..core.ids import encode_id
-from finance_multiagent.services.access import current_user, owned_workspace
-from finance_multiagent.services.budget import unknown_summary
+from ..governance.access import current_user, owned_workspace
+from ..governance.budget import unknown_summary
 
 router = APIRouter(prefix="/api/v1")
 
@@ -26,13 +26,13 @@ class NoticePreferences(BaseModel):
 
 @router.get("/settings/notifications")
 def notice_preferences(session: Session = Depends(db_session)):
-    from finance_multiagent.services.notifications import preferences
+    from ..governance.notifications import preferences
     return preferences(session,current_user(session).id)
 
 
 @router.patch("/settings/notifications")
 def update_notice_preferences(body: NoticePreferences, session: Session = Depends(db_session)):
-    from finance_multiagent.services.notifications import set_preferences
+    from ..governance.notifications import set_preferences
     result = set_preferences(session,current_user(session).id,body.expected_version,body.enabled)
     session.commit()
     return result
@@ -121,8 +121,8 @@ class WorkspaceCaps(BaseModel):
 @router.put("/settings/resources/workspaces/{workspace_id}/budget-caps")
 def set_budget_caps(workspace_id: str, body: WorkspaceCaps, request: Request, session: Session = Depends(db_session)):
     from .accounts import admin
-    from ..services.execution_budget import validate_amounts
-    from ..services.audit import record
+    from ..governance.execution_budget import validate_amounts
+    from ..governance.audit import record
     admin(session)
     actor = current_user(session)
     ws = owned_workspace(session, actor, workspace_id, for_update=True)

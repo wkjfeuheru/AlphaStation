@@ -12,7 +12,7 @@ from ..core.domain import DomainError
 from ..core.ids import new_uuid, decode_id, encode_id
 from ..core.clock import now
 from finance_multiagent.services.execution_state import check_transition, TERMINAL
-from finance_multiagent.services import execution_budget as budget
+from ..governance import execution_budget as budget
 from finance_multiagent.services.task_graph import digest
 
 LEASE_SECONDS = 30
@@ -43,7 +43,7 @@ def emit(session, plan_id, kind, fields):
         event.thread_id, event.thread_seq = p.origin_thread_id, mirror['seq']
     session.add(event)
     session.flush()
-    from finance_multiagent.services.outbox import enqueue
+    from ..events.outbox import enqueue
     enqueue(session, 'root.event', {'event_id': str(event.id)}, identity=event.id)
     return event
 

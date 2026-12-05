@@ -16,7 +16,8 @@ from finance_multiagent.db.sandbox import SandboxExecution
 from finance_multiagent.db.session import session_factory
 from ..core.domain import DomainError
 from ..core.ids import decode_id, new_uuid
-from finance_multiagent.services import execution_budget as budget, root_execution as root
+from ..governance import execution_budget as budget
+from . import root_execution as root
 from finance_multiagent.services import sandbox_client as broker, sandbox_store as store
 from ..core.clock import now
 from finance_multiagent.services.execution_context import INVOCATION

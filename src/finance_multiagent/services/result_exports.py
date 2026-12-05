@@ -36,7 +36,7 @@ def enqueue(session, record, format, *, requested=False):
 def retry(session, row):
     require(row.status == "failed", "state_conflict", "只能重试已明确失败的导出")
     _, _, plan = scope(session, row)
-    from finance_multiagent.services import execution_budget
+    from ..governance import execution_budget
     key = f"export:{row.id}:retry:{row.attempt + 1}"
     execution_budget.hold(session, plan.id, "recoveries", key, 1, closure=True)
     execution_budget.settle(session, plan.id, "recoveries", key, 1)

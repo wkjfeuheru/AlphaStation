@@ -17,9 +17,9 @@ from ..core.ids import encode_id, new_uuid
 from finance_multiagent.services import branch_runtime as branch, dynamic_plan as graph
 from finance_multiagent.services import request_router, research_admission as admission, root_execution as root
 from finance_multiagent.services import subagents, subagent_tools
-from finance_multiagent.services.budget import ModelBudget
+from ..governance.budget import ModelBudget
 from ..core.clock import now
-from finance_multiagent.services.execution_budget import record_elapsed
+from ..governance.execution_budget import record_elapsed
 from finance_multiagent.services.execution_state import TERMINAL
 from finance_multiagent.services.task_graph import digest, require
 from finance_multiagent.services.result_quality import ResultBody

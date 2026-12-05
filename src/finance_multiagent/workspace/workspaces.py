@@ -1,4 +1,4 @@
-from finance_multiagent.services.access import workspace_scope
+from ..governance.access import workspace_scope
 import logging
 import os
 import shutil
@@ -14,8 +14,8 @@ from finance_multiagent.db.models import Artifact, File, Plan, TaskRun, Thread, 
 from finance_multiagent.db.workspace_names import is_workspace_name_conflict
 from ..core.domain import DomainError
 from ..core.ids import new_uuid
-from finance_multiagent.services.access import can_change_root, counts, current_user, occupied_roots, owned_workspace
-from finance_multiagent.services.audit import record
+from ..governance.access import can_change_root, counts, current_user, occupied_roots, owned_workspace
+from ..governance.audit import record
 from ..core.clock import now
 from ..core.paging import decode_cursor, pinned_activity_keyset, slice_page, typed
 from .workspace_roots import RootPolicy, default_volume_path, validate_bind_root

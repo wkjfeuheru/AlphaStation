@@ -85,7 +85,7 @@ def test_memory_interrupted_publication_version_and_scope(factory,planned,monkey
         items, unavailable = memory.list_vectors(s, workspace)
         assert not unavailable and [(item["revision"],item["text"]) for _,item in items] == [(2,second["text"])]
         from finance_multiagent.api.knowledge import list_memories
-        from finance_multiagent.services.auth import actor_id
+        from finance_multiagent.governance.auth import actor_id
         def offline(*args):
             raise DomainError("memory_unavailable","offline")
         monkeypatch.setattr(memory.Vectors,"read_many",offline)
@@ -239,7 +239,7 @@ def test_file_binding_parsing_archive_and_deletion_protection(factory,planned,tm
     from finance_multiagent.core.ids import encode_id
     from finance_multiagent.knowledge import knowledge_cleanup
     from finance_multiagent.workspace import files, research_files
-    from finance_multiagent.services.auth import actor_id
+    from finance_multiagent.governance.auth import actor_id
     from finance_multiagent.core.clock import now
 
     workspace,actor = scope(factory,planned)
@@ -270,7 +270,7 @@ def test_binding_failure_rolls_back_uploaded_file_and_audit(factory, planned, tm
     from finance_multiagent.core.domain import DomainError
     from finance_multiagent.core.ids import encode_id
     from finance_multiagent.workspace import files
-    from finance_multiagent.services.auth import actor_id
+    from finance_multiagent.governance.auth import actor_id
 
     workspace, actor = scope(factory, planned)
     monkeypatch.setenv("WORKSPACE_DATA_ROOT", str(tmp_path))
@@ -294,7 +294,7 @@ def test_s5_api_persists_preferences_only_for_authenticated_user(factory,planned
     import asyncio
     from finance_multiagent.db.models import User
     from finance_multiagent.main import app
-    from finance_multiagent.services.auth import hash_password
+    from finance_multiagent.governance.auth import hash_password
 
     _,actor = scope(factory,planned)
     password = "s5-fixture-secret-only"

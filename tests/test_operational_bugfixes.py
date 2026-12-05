@@ -81,7 +81,7 @@ def test_b06_model_error_with_usage_still_settles():
 
     from langchain_core.messages import AIMessage
     from langchain_core.outputs import ChatGeneration, LLMResult
-    from finance_multiagent.services.budget import ModelBudget, UsageCallback
+    from finance_multiagent.governance.budget import ModelBudget, UsageCallback
 
     budget = Mock(spec=ModelBudget)
     handler = UsageCallback(budget, "standard", 200)
@@ -99,7 +99,7 @@ def test_b06_model_error_with_usage_still_settles():
 def test_b06_unknown_usage_keeps_reservation():
     from uuid import uuid4
 
-    from finance_multiagent.services.budget import ModelBudget, UsageCallback
+    from finance_multiagent.governance.budget import ModelBudget, UsageCallback
 
     budget = Mock(spec=ModelBudget)
     handler = UsageCallback(budget, "standard", 200)

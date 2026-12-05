@@ -13,7 +13,7 @@ from finance_multiagent.events.store import append_event, lock_thread, publish_t
 from ..core.ids import encode_id, new_uuid
 from finance_multiagent.services import pure_calculation, skills
 from ..core.domain import DomainError
-from finance_multiagent.services.access import current_user, owned_workspace
+from ..governance.access import current_user, owned_workspace
 from ..core.clock import now
 from finance_multiagent.services.direct_plan import build_direct_plan
 from finance_multiagent.services.task_graph import capabilities, digest, require, validate_graph, workflow_graph
@@ -160,7 +160,7 @@ def event(session, plan, kind, fields=None, turn_id=None):
         )
     )
     plan.updated_at = stamp
-    from .notifications import plan_notice
+    from ..governance.notifications import plan_notice
     plan_notice(session, plan, kind, fields)
     session.flush()
 
@@ -273,7 +273,7 @@ def create(session, body, *, turn_id=None):
     validate_inputs(source, inputs, chat_literals=turn_id is not None)
     origin = None
     if body.get("origin_thread_id"):
-        from finance_multiagent.services.access import parse_id
+        from ..governance.access import parse_id
 
         thread = session.get(Thread, parse_id("th", body["origin_thread_id"]))
         require(thread and thread.workspace_id == ws.id, "not_found", "来源线程不属于该工作区")
@@ -367,7 +367,7 @@ def create(session, body, *, turn_id=None):
     session.add(plan)
     session.flush()
     if source == 'direct':
-        from .execution_budget import configure, configured_policy
+        from ..governance.execution_budget import configure, configured_policy
         configure(session, plan.id, configured_policy(ws))
     tasks = {spec["task_key"]: entry_task(session, plan, spec) for spec in specs}
     session.add_all(tasks.values())

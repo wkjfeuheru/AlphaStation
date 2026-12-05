@@ -5,10 +5,10 @@ from sqlalchemy.orm import Session
 from finance_multiagent.api.deps import db_session
 from finance_multiagent.api.present import iso, page
 from finance_multiagent.db.models import ProvenanceRecord, Workspace
-from finance_multiagent.services.access import workspace_scope
+from ..governance.access import workspace_scope
 from ..core.domain import DomainError
 from ..core.ids import encode_id
-from finance_multiagent.services.access import current_user, owned_workspace, parse_id
+from ..governance.access import current_user, owned_workspace, parse_id
 from ..core.paging import decode_cursor, slice_page, typed
 from ..workspace.workspaces import _limit
 

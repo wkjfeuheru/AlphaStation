@@ -20,7 +20,7 @@ from ..core.domain import DomainError
 from finance_multiagent.events.store import append_event, lock_thread, publish_thread
 from ..core.ids import decode_id, encode_id
 from finance_multiagent.services import pure_calculation, turn_queue
-from finance_multiagent.services.budget import ModelBudget
+from ..governance.budget import ModelBudget
 from ..core.clock import now
 from finance_multiagent.services.release_control import permit_work
 from ..knowledge.research import _direct_result, admit_turn, discovery, make_calculator_tool, recovered_plans, routed_research_tool

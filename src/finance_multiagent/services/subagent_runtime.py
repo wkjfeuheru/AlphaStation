@@ -10,7 +10,7 @@ from finance_multiagent.db.delivery import ResultVersion, ReviewRun
 from finance_multiagent.db.session import session_factory
 from ..core.domain import DomainError
 from finance_multiagent.services import subagent_tools as tools
-from finance_multiagent.services.budget import ModelBudget
+from ..governance.budget import ModelBudget
 from finance_multiagent.services.execution_context import ROOT_OWNER, TASK_OWNER
 from finance_multiagent.services.task_graph import require
 

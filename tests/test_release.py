@@ -26,7 +26,7 @@ def test_search_checks_query_before_database_access():
 
 
 def test_password_hash_and_session_proofs():
-    from finance_multiagent.services.auth import hash_password, verify_password, session_key, csrf
+    from finance_multiagent.governance.auth import hash_password, verify_password, session_key, csrf
 
     encoded = hash_password("acceptance passphrase")
     assert verify_password("acceptance passphrase", encoded)

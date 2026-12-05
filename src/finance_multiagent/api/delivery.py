@@ -12,8 +12,8 @@ from finance_multiagent.db.models import Plan, Workspace
 from ..core.domain import DomainError
 from ..core.ids import encode_id, new_uuid
 from finance_multiagent.services import research_controls, result_delivery as results, result_exports, root_execution as root
-from finance_multiagent.services.access import current_user, network_admin, owned_workspace, parse_id
-from finance_multiagent.services.audit import record as audit
+from ..governance.access import current_user, network_admin, owned_workspace, parse_id
+from ..governance.audit import record as audit
 from ..core.clock import now
 from finance_multiagent.services.result_quality import Format, Purpose, ResultBody
 from finance_multiagent.services.task_graph import require
@@ -294,7 +294,7 @@ def add_delivery(id: str, body: PurposeRequest, s: Session = DB):
 
 def action_view(session, row):
     if row.plan_id:
-        from ..services.execution_budget import snapshot
+        from ..governance.execution_budget import snapshot
         plan = session.get(Plan, row.plan_id)
         return {"id":encode_id("pa",row.id), "kind":row.kind, "status":row.status, "version":row.version,
                 "plan_id":encode_id("pl", plan.id), "title":plan.title, "created_at":row.created_at,
@@ -318,7 +318,7 @@ def actions(status: Literal["pending", "resolved", "cancelled"] = "pending",
         db.ResultVersion,db.ResultVersion.id==db.DeliveryRecord.result_version_id).join(
         Plan, Plan.id == func.coalesce(db.PendingAction.plan_id, db.ResultVersion.plan_id)).join(Workspace, Workspace.id==Plan.workspace_id).where(
         db.PendingAction.user_id==actor.id,db.PendingAction.status==status)
-    from ..services.access import workspace_scope
+    from ..governance.access import workspace_scope
     query = query.where(workspace_scope(actor))
     if kind:
         query=query.where(db.PendingAction.kind==kind)
@@ -416,7 +416,8 @@ def respond(id: str, body: Decision, request: Request, s: Session = DB):
 
 
 def budget_decision(s, row, body, request):
-    from ..services import execution_budget as budget, dynamic_plan
+    from ..governance import execution_budget as budget
+    from ..services import dynamic_plan
     from ..db.models import Task
     from ..db.orchestration import PlanEvent
     plan = root.locked(s, row.plan_id)

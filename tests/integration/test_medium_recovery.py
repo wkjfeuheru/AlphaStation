@@ -51,7 +51,7 @@ def test_waiting_research_applies_initial_budget_only(factory, planned, monkeypa
 
 def test_initial_budget_http_retries_only_missing_caps(factory, planned, monkeypatch):
     from finance_multiagent.main import app
-    from finance_multiagent.services.auth import hash_password
+    from finance_multiagent.governance.auth import hash_password
     with factory() as s:
         plan = root.locked(s,planned)
         user = s.get(User, UUID(plan.root_spec["initiator_id"]))
@@ -113,7 +113,7 @@ def make_thread(s, p):
 @pytest.mark.parametrize("role,allowed", [("admin",True),("member",False)])
 def test_worker_uses_current_initiator_authority(factory, planned, monkeypatch, role, allowed):
     from finance_multiagent.jobs import worker
-    from finance_multiagent.services.access import current_user
+    from finance_multiagent.governance.access import current_user
     with factory() as s:
         p = s.get(Plan,planned)
         actor = User(id=uuid4(),email=f"{uuid4()}@test.invalid",display_name="other",role=role,password_hash="unused")
@@ -145,7 +145,7 @@ def test_worker_uses_current_initiator_authority(factory, planned, monkeypatch, 
 
 def test_historical_turn_requires_audited_initiator(factory, planned):
     from finance_multiagent.jobs.worker import turn_actor
-    from finance_multiagent.services.audit import record
+    from finance_multiagent.governance.audit import record
     with factory() as s:
         p = s.get(Plan,planned)
         actor = s.get(User, UUID(p.root_spec["initiator_id"]))
@@ -193,7 +193,7 @@ def test_replays_successful_visible_turns_after_checkpoint(factory, planned):
 def test_concurrent_revision_versions_keep_common_parent(factory, planned):
     from finance_multiagent.db import delivery as db
     from finance_multiagent.services import result_delivery as delivery
-    from finance_multiagent.services.auth import actor_id
+    from finance_multiagent.governance.auth import actor_id
     from finance_multiagent.services.result_quality import ResultBody
     from test_s6_runtime import close
     base_id, _ = close(factory, planned, ResultBody(summary="方法说明"))

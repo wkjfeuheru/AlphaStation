@@ -23,7 +23,7 @@ log = logging.getLogger(__name__)
 
 
 def eligible_approver(user):
-    from .auth import account_mode
+    from ..governance.auth import account_mode
 
     return bool(user and user.status == "active" and user.role in {"approver", "admin"}
                 and (not account_mode() or user.id != LOCAL_USER_ID))
@@ -39,7 +39,7 @@ def approval_due_at(base):
 
 
 def default_assignee(session, owner_id):
-    from .auth import account_mode
+    from ..governance.auth import account_mode
 
     if not account_mode():
         return LOCAL_USER_ID

@@ -8,11 +8,12 @@ pytestmark = pytest.mark.skipif(os.getenv("FMA_S1_TEST")!="1", reason="isolated 
 
 
 def test_budget_extension_is_owner_version_and_cap_bound(factory, planned):
-    from finance_multiagent.services import root_execution as root, execution_budget as budget
+    from finance_multiagent.services import root_execution as root
+    from finance_multiagent.governance import execution_budget as budget
     from finance_multiagent.db.delivery import PendingAction
     from finance_multiagent.db.models import User, Workspace
     from finance_multiagent.api.delivery import Decision, respond, action_view, actions
-    from finance_multiagent.services.auth import actor_id
+    from finance_multiagent.governance.auth import actor_id
     from finance_multiagent.core.ids import encode_id
     from types import SimpleNamespace
     req=SimpleNamespace(state=SimpleNamespace(request_id="budget-test"))
@@ -83,7 +84,8 @@ def test_maintenance_keeps_active_context_and_expires_terminal(factory, planned)
     from datetime import timedelta
     from sqlalchemy import text
     from uuid import uuid4
-    from finance_multiagent.services import retention, root_execution
+    from finance_multiagent.governance import retention
+    from finance_multiagent.services import root_execution
     from finance_multiagent.core.clock import now
     from finance_multiagent.db.knowledge import ContextSnapshot
     import psycopg
@@ -163,7 +165,7 @@ def test_source_conflict_parks_only_dependent_branch(factory, planned, monkeypat
         assert [o["task_key"] for o in owners]==["independent"]
         task=graph.rows(s,plan)["dependent"]
         assert task.waiting_reason=="source_conflict" and task.brief["source_conflicts"][0]["selected"] is None
-        from finance_multiagent.services.source_conflicts import resolve_inputs
+        from finance_multiagent.provenance.source_conflicts import resolve_inputs
         monkeypatch.setenv("FMA_SOURCE_PRIORITY","issuer")
         assert resolve_inputs(s,plan,task,{"refs":refs})["refs"]==[refs[0]]
         s.rollback()
@@ -195,7 +197,8 @@ def test_memory_input_hooks_update_personal_revision_and_scope_corrections(facto
 def test_retention_keeps_historical_audit_for_retained_result(factory,planned):
     from datetime import timedelta
     from uuid import uuid4
-    from finance_multiagent.services import result_delivery,retention,root_execution as root
+    from finance_multiagent.governance import retention
+    from finance_multiagent.services import result_delivery, root_execution as root
     from finance_multiagent.services.result_quality import ResultBody
     from finance_multiagent.db.models import AuditLog
     from finance_multiagent.core.clock import now

@@ -10,7 +10,7 @@ from sqlalchemy import select
 from finance_multiagent.data.registry import McpRegistry
 from finance_multiagent.db.models import Connector
 from ..core.domain import DomainError
-from finance_multiagent.services.access import current_user, owned_workspace
+from ..governance.access import current_user, owned_workspace
 from .automation_market import (
     COMPARISONS,
     SHANGHAI,
@@ -294,7 +294,7 @@ def evaluate_rule(
         and (kind == "close_summary" or result["items"])
     ):
         from finance_multiagent.agent import chat_model
-        from finance_multiagent.services.budget import ModelBudget, UsageCallback
+        from ..governance.budget import ModelBudget, UsageCallback
 
         callback = UsageCallback(
             ModelBudget(workspace_id, "automation", job_id=run_id), "standard", 1200

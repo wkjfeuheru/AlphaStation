@@ -6,10 +6,10 @@ from finance_multiagent.db.planning import RouteDecision
 from ..core.domain import DomainError
 from ..core.ids import encode_id, new_uuid
 from finance_multiagent.services import root_execution as root, request_router, skills, task_runtime
-from finance_multiagent.services.access import current_user, owned_workspace, parse_id
+from ..governance.access import current_user, owned_workspace, parse_id
 from ..core.clock import now
 from finance_multiagent.services.direct_plan import build_direct_plan
-from finance_multiagent.services.execution_budget import configure, configured_policy
+from ..governance.execution_budget import configure, configured_policy
 from finance_multiagent.services.release_control import require_admission
 from finance_multiagent.services.task_graph import DATA, require
 
@@ -157,7 +157,7 @@ def admit(session, body, *, turn_id=None, classify=None):
     from .task_graph import digest
     profile = constraints.get("research_type")
     if profile is None:
-        from .execution_budget import research_type
+        from ..governance.execution_budget import research_type
         profile = research_type(objective)
     require(isinstance(profile,str) and 0 < len(profile) <= 80, "invalid_argument", "研究类型无效")
     policy = configured_policy(workspace, profile)

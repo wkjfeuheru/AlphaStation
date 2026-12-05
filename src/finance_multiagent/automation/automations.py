@@ -4,11 +4,11 @@ from finance_multiagent.api.present import iso
 from finance_multiagent.db.automation import Automation, AutomationJob
 from finance_multiagent.db.models import Workspace
 from ..core.ids import encode_id, new_uuid
-from finance_multiagent.services.access import current_user, owned_workspace, parse_id, workspace_scope
-from finance_multiagent.services.audit import record
+from ..governance.access import current_user, owned_workspace, parse_id, workspace_scope
+from ..governance.audit import record
 from .automation_schedule import ticks
 from ..core.clock import now
-from finance_multiagent.services.idempotency import find_receipt, save_receipt
+from ..events.idempotency import find_receipt, save_receipt
 from finance_multiagent.services.task_graph import digest, require
 from ..workspace.workspaces import _require_match
 

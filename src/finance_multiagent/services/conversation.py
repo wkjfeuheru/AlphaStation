@@ -10,8 +10,8 @@ from finance_multiagent.db.models import ApiIdempotency, File, Turn, TurnEvent, 
 from ..core.domain import DomainError
 from finance_multiagent.events.store import append_event, publish_thread
 from ..core.ids import encode_id, new_uuid
-from finance_multiagent.services.access import current_user, parse_id
-from finance_multiagent.services.audit import record
+from ..governance.access import current_user, parse_id
+from ..governance.audit import record
 from ..core.clock import now
 from finance_multiagent.services.release_control import require_admission
 from finance_multiagent.services.threads import _thread
@@ -124,7 +124,7 @@ def public_steer(item):
 
 
 def steer_turn(session, thread_id, payload, header_key, request_id):
-    from finance_multiagent.services.idempotency import find_receipt, save_receipt
+    from ..events.idempotency import find_receipt, save_receipt
     user = current_user(session)
     if payload.get('plan_id'):
         from . import research_controls, root_execution

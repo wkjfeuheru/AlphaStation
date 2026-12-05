@@ -109,7 +109,7 @@ def test_natural_language_arithmetic_preserves_units(message, operation, values,
 def test_create_pure_plan_freezes_authenticated_source_and_declares_durable_port(monkeypatch):
     from unittest.mock import Mock
     from finance_multiagent.db.models import Plan
-    from finance_multiagent.services import execution_budget
+    from finance_multiagent.governance import execution_budget
     user, ws = Row(id=uuid4()), Row(id=uuid4(), owner_id=uuid4(), status="active", turn_limit_cny=20)
     monkeypatch.setattr(execution_budget, 'configure', lambda *_: None)
     monkeypatch.setattr(plans, "current_user", lambda _: user)

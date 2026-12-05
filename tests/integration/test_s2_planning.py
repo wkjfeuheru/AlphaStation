@@ -116,7 +116,7 @@ def test_http_route_confirmation_and_supplement_idempotency(factory, planned):
     from finance_multiagent.db.models import Plan, User
     from finance_multiagent.core.ids import encode_id
     from finance_multiagent.main import app
-    from finance_multiagent.services.auth import hash_password
+    from finance_multiagent.governance.auth import hash_password
 
     with factory() as s:
         plan = s.get(Plan, planned)
@@ -153,7 +153,7 @@ def test_turn_admission_uses_original_request_and_steer_stays_on_same_plan(facto
     from uuid import UUID
     from finance_multiagent.db.models import Plan, Turn
     from finance_multiagent.core.ids import decode_id, encode_id
-    from finance_multiagent.services.auth import actor_id
+    from finance_multiagent.governance.auth import actor_id
     from finance_multiagent.services.conversation import steer_turn
     from finance_multiagent.knowledge.research import admit_turn
 

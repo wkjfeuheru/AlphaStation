@@ -12,7 +12,7 @@ from finance_multiagent.db.session import session_factory
 from finance_multiagent.core.domain import DomainError
 from finance_multiagent.core.ids import encode_id, new_uuid
 from finance_multiagent.services import plans, plan_executor
-from finance_multiagent.services.auth import actor_id
+from finance_multiagent.governance.auth import actor_id
 from finance_multiagent.core.clock import now
 
 

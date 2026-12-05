@@ -114,7 +114,7 @@ def test_unavailable_stage_is_persisted_as_waiting(factory, planned):
 def test_direct_to_planning_preserves_budget_identity_and_prior_results(factory, planned):
     from finance_multiagent.db.execution import BudgetAccount, PlanRun
     from finance_multiagent.db.planning import RouteDecision
-    from finance_multiagent.services import execution_budget as budget
+    from finance_multiagent.governance import execution_budget as budget
     from finance_multiagent.services.request_router import Features
 
     with factory() as s:

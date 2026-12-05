@@ -70,7 +70,7 @@ def preferences(session, user_id):
 
 
 def set_preferences(session, user_id, expected, enabled):
-    from .task_graph import require
+    from ..services.task_graph import require
     lock_user(session, user_id)
     current = preferences(session, user_id)
     require(current["version"] == expected, "stale_version", "通知偏好已变化，请重新加载")
@@ -139,7 +139,7 @@ def publish_research_event(session, event):
 
 
 def notify(s, uid, tone, title, body, href):
-    from finance_multiagent.services.outbox import enqueue
+    from ..events.outbox import enqueue
 
     enqueue(
         s,

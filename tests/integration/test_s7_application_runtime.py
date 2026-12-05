@@ -13,8 +13,9 @@ from finance_multiagent.db.models import Plan, User
 from finance_multiagent.core.domain import DomainError
 from finance_multiagent.events import cursor
 from finance_multiagent.core.ids import encode_id
-from finance_multiagent.services import notifications, root_execution as root
-from finance_multiagent.services.auth import actor_id
+from finance_multiagent.governance import notifications
+from finance_multiagent.services import root_execution as root
+from finance_multiagent.governance.auth import actor_id
 
 pytestmark = pytest.mark.skipif(os.getenv("FMA_S1_TEST") != "1", reason="isolated application tests required")
 
@@ -59,7 +60,7 @@ def test_notification_history_keeps_failed_and_recovered_attempts_and_reads(fact
 
 def test_thread_research_stays_in_scope_and_records_plan_supplement(factory,planned):
     from finance_multiagent.main import app
-    from finance_multiagent.services.auth import hash_password
+    from finance_multiagent.governance.auth import hash_password
     from finance_multiagent.services.threads import create_thread
 
     password="s7-isolated-http"

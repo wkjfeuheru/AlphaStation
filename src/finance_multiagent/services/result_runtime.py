@@ -47,7 +47,7 @@ def _set_candidate(plan, result):
 
 
 def _blocked(session, owner, plan, process, result, record, checkpoint=None):
-    from .execution_budget import account, check_time
+    from ..governance.execution_budget import account, check_time
     permitted = True
     try:
         check_time(session, plan)

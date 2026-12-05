@@ -15,8 +15,8 @@ from ..core.ids import LOCAL_USER_ID, encode_id
 from finance_multiagent.provenance import evidence
 from finance_multiagent.knowledge import knowledge_cleanup as cleanup, research_memory as memory
 from finance_multiagent.workspace import research_files as files
-from finance_multiagent.services.access import current_user, network_admin, owned_workspace, parse_id
-from finance_multiagent.services.audit import record
+from ..governance.access import current_user, network_admin, owned_workspace, parse_id
+from ..governance.audit import record
 from ..core.clock import now
 from finance_multiagent.services.task_graph import require
 

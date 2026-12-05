@@ -12,8 +12,8 @@ from ..db.models import User
 from ..core.domain import DomainError
 from ..core.ids import LOCAL_USER_ID, encode_id, new_uuid
 from ..core.infra import redis_client
-from ..services.access import current_user, parse_id
-from ..services.auth import account_mode, csrf, hash_password, session_key, verify_password
+from ..governance.access import current_user, parse_id
+from ..governance.auth import account_mode, csrf, hash_password, session_key, verify_password
 from ..core.clock import now
 from ..services.task_graph import require
 
@@ -150,7 +150,7 @@ def add_member(body: dict, response: Response, s=DB):
     admin(s)
     password = body.get("password") or secrets.token_urlsafe(20)
     payload = public(create_user(s, body.get("email"), body.get("display_name"), password, body.get("role")))
-    from ..services.audit import record
+    from ..governance.audit import record
     record(s,workspace_id=None,actor=current_user(s),action="member.create",target_type="user",
            target_id=parse_id("us",payload["id"]),detail={"role":payload["role"]},request_id=None)
     s.commit()
@@ -179,7 +179,7 @@ def change_member(public_id: str, body: dict, s=DB):
     for k, v in body.items():
         setattr(user, k, v)
     s.execute(text("DELETE FROM sessions WHERE user_id=:uid"), {"uid": user.id})
-    from ..services.audit import record
+    from ..governance.audit import record
     record(s,workspace_id=None,actor=current_user(s),action="member.update",target_type="user",
            target_id=user.id,detail=body,request_id=None)
     s.commit()
