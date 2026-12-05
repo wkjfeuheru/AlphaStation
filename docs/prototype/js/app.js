@@ -46,7 +46,12 @@
     if (key === 'plans' && segs[1]) key = 'plan';
     if (key === 'drafts' && segs[1]) key = 'draft';
     if (LEGACY_ROUTES[key]) key = LEGACY_ROUTES[key];
-    return { key: key, id: segs[1] ? decodeURIComponent(segs[1]) : null, query: query };
+    try {
+      return { key: key, id: segs[1] ? decodeURIComponent(segs[1]) : null, query: query };
+    } catch (error) {
+      if (!(error instanceof URIError)) throw error;
+      return { key: 'not-found', id: null, query: query };
+    }
   }
 
   function notFound(route) {
