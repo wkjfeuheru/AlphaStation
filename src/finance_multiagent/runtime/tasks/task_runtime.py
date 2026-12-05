@@ -19,7 +19,7 @@ from finance_multiagent.db.models import ProvenanceRecord
 from finance_multiagent.db.orchestration import PlanEvent
 from ...core.domain import DomainError
 from ...core.ids import decode_id, encode_id
-from finance_multiagent.services import skills
+from ...execution import skills
 from ...governance.budget import ModelBudget
 from ...core.clock import now
 from .execution_context import FailedToolResult, ROOT_OWNER, tool_failure
@@ -64,7 +64,7 @@ def sandbox(workspace, run, binding, bundle, code, upstream_data, plan_inputs, o
     directory = root / "skills"
     directory.mkdir(exist_ok=True)
     if binding:
-        from finance_multiagent.services import modeling
+        from ...execution.calc import modeling
 
         for item in modeling.materialize_items(bundle, binding):
             path = directory / run.id.hex / item
@@ -150,7 +150,7 @@ def finalize_ports(plan, task, ports, upstream, report_facts, report_evidence, b
     if task.task_key == "fin_analyze":
         ports["analysis"] = {"summary": ports["analysis"], "source_facts": upstream.get("facts") or []}
     if task.task_key == "valuation":
-        from finance_multiagent.services import modeling
+        from ...execution.calc import modeling
 
         if builtin_allowed(task, "compute", "evidence.record"):
             calculated, valuation_model = modeling.compose_valuation(
@@ -167,7 +167,7 @@ def finalize_ports(plan, task, ports, upstream, report_facts, report_evidence, b
 
 
 def execute_calculation(plan, task, run, stop):
-    from finance_multiagent.services import pure_calculation
+    from ...execution.calc import pure_calculation
 
     require(can_run_python(task, plan.source), "tool_grant_invalid", "纯计算需要沙箱计算授权")
     owner = ROOT_OWNER.get()
@@ -202,7 +202,7 @@ class TaskEvidence:
 
 def read_inputs(session, plan, run):
     from finance_multiagent.db.models import Artifact
-    from finance_multiagent.services.artifact_content import read_artifact
+    from ...delivery.artifacts.artifact_content import read_artifact
 
     calculation_refs = set()
     upstream_data = {}
@@ -229,11 +229,11 @@ def read_inputs(session, plan, run):
 
 
 def prepare_report_tools(session, plan, task, run, evidence, prompt_parts, tools):
-    from ...services import report_evidence as evidence_service
+    from ...delivery.reports import report_evidence as evidence_service
 
     prompt_parts.append(evidence_service.instructions(task.task_key))
     if task.task_key == "review":
-        from ...services.report_workflow import bound_material, value as read_value, verify_pair
+        from ...delivery.reports.report_workflow import bound_material, value as read_value, verify_pair
 
         submitted = run.resolved_inputs["ports"]["submitted"]
         _, review_doc = verify_pair(session, plan, submitted)
@@ -377,7 +377,7 @@ def bind_skill(session, task, prompt_parts, tools):
 def add_artifact_tool(task, plan, tools):
     written = {}
     if task.profile != "review" and builtin_allowed(task, "artifact", "artifact.write"):
-        from finance_multiagent.services.task_artifacts import collect
+        from ...delivery.artifacts.task_artifacts import collect
 
         def write_file(args):
             try:
@@ -417,7 +417,7 @@ def add_python_tool(plan, task, run, turn_id, emit, binding, bundle, evidence, p
 
         def run_python(args):
             from finance_multiagent.agent.tool_events import call_fields, result_fields, resolve_id
-            from finance_multiagent.services import modeling
+            from ...execution.calc import modeling
 
             ident = resolve_id(tool="py.exec", args=args, turn_id=turn_id, task_run_id=run.id)
             if ident in ran:
@@ -554,7 +554,7 @@ def add_remote_tools(plan, task, run, turn_id, emit, granted, workflow, evidence
             ),
         )
         if workflow and task.task_key == "fetch":
-            from ...services import report_evidence as evidence_service
+            from ...delivery.reports import report_evidence as evidence_service
             row = session.get(ProvenanceRecord, decode_id("prv", result["provenance_id"]))
             extracted, source = evidence_service.evidence_record(
                 row, plan.inputs["ticker"], plan.inputs["as_of"], raw_result=result["raw_result"]
@@ -647,7 +647,7 @@ def add_remote_tools(plan, task, run, turn_id, emit, granted, workflow, evidence
 
 
 def validated_outputs(session, plan, task, run, answer, structured_direct, only_summary, binding, workflow, evidence, bundle):
-    from finance_multiagent.services.result_quality import ResultBody
+    from ...delivery.results.result_quality import ResultBody
 
     structured = None
     if structured_direct:
@@ -667,7 +667,7 @@ def validated_outputs(session, plan, task, run, answer, structured_direct, only_
         "output_contract_violation",
         "任务输出缺少命名端口",
     )
-    from finance_multiagent.services import contracts
+    from ...delivery import contracts
 
     evidence.calculation_refs.update(key for key, fact in evidence.report_facts.items() if fact.get("operation"))
     contracts.validate(binding, ports, calculation_refs=evidence.calculation_refs)
@@ -731,7 +731,7 @@ def output_contract(session, plan, task, binding, workflow, prompt_parts):
             "required": list(props),
         }
     elif list(task.outputs_spec) != ["summary"]:
-        from finance_multiagent.services import contracts
+        from ...delivery import contracts
 
         props = contracts.port_properties(
             binding.get("kind"),
@@ -747,10 +747,10 @@ def output_contract(session, plan, task, binding, workflow, prompt_parts):
                 "required": list(props),
             }
 
-    from finance_multiagent.services.result_quality import ResultBody
+    from ...delivery.results.result_quality import ResultBody
     structured_direct = only_summary and bool((getattr(plan, "orchestration", None) or {}).get("delivery")) and task.id == plan.id
     if structured_direct:
-        from finance_multiagent.services.result_runtime import RESULT_INSTRUCTIONS, proposal_feedback
+        from ...delivery.results.result_runtime import RESULT_INSTRUCTIONS, proposal_feedback
         output_schema = ResultBody
         prompt_parts.append(RESULT_INSTRUCTIONS)
         feedback = proposal_feedback(session, plan)
@@ -841,7 +841,7 @@ def execute(session, plan, task, run, stop, emit):
     scope_tok = SCOPE.set({"turn_id": turn_id, "task_run_id": run.id, "agent": task.profile})
     try:
         if workflow and task.task_key == "draft":
-            from ...services.report_writer import author
+            from ...delivery.reports.report_writer import author
 
             skill_text = "\n".join(
                 skills.read_file(bundle, path).decode("utf-8-sig")

@@ -12,7 +12,7 @@ from finance_multiagent.bootstrap import seed_local_user
 from finance_multiagent.db.models import Plan, Turn
 from finance_multiagent.core.domain import DomainError
 from finance_multiagent.core.ids import decode_id
-from finance_multiagent.services import release_control
+from finance_multiagent.delivery import release_control
 from finance_multiagent.runtime.roots import root_execution
 from finance_multiagent.runtime.runner import claim_turn
 

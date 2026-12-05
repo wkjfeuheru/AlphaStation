@@ -19,11 +19,11 @@ from finance_multiagent.db.models import Plan, ProvenanceRecord, Turn
 from ..core.domain import DomainError
 from finance_multiagent.events.store import append_event, lock_thread, publish_thread
 from ..core.ids import decode_id, encode_id
-from ..services import pure_calculation
+from ..execution.calc import pure_calculation
 from .turns import turn_queue
 from ..governance.budget import ModelBudget
 from ..core.clock import now
-from finance_multiagent.services.release_control import permit_work
+from ..delivery.release_control import permit_work
 from ..knowledge.research import _direct_result, admit_turn, discovery, make_calculator_tool, recovered_plans, routed_research_tool
 
 

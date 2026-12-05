@@ -205,7 +205,7 @@ def test_skill_loaded_from_object_store_and_revoked_before_resume(factory, plann
     from finance_multiagent.db.models import Plan, TaskRun
     from finance_multiagent.db.orchestration import Skill
     from finance_multiagent.runtime.roots import branch_runtime as branch
-    from finance_multiagent.services import skills
+    from finance_multiagent.execution import skills
     from finance_multiagent.runtime.subagents import subagent_tools, subagents
     from finance_multiagent.core.clock import now
 
@@ -250,7 +250,7 @@ def test_skill_loaded_from_object_store_and_revoked_before_resume(factory, plann
 
 def test_role_methods_are_readable_from_published_bundles(factory, planned):
     from finance_multiagent.db.models import Plan
-    from finance_multiagent.services import skills
+    from finance_multiagent.execution import skills
     from finance_multiagent.runtime.subagents import subagent_roles, subagent_tools
 
     with factory() as session:
@@ -268,7 +268,7 @@ def test_role_methods_are_readable_from_published_bundles(factory, planned):
 
 
 def test_publishing_retires_role_pack_and_preserves_frozen_content(factory, tmp_path, monkeypatch):
-    from finance_multiagent.services import skills
+    from finance_multiagent.execution import skills
 
     name = "source_check"
     path = tmp_path / name

@@ -8,9 +8,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from finance_multiagent.services import reports
-from finance_multiagent.services.result_quality import NUMBER, decimal
-from ..runtime.tasks.task_graph import require
+from ..reports import reports
+from .result_quality import NUMBER, decimal
+from ...runtime.tasks.task_graph import require
 
 DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"

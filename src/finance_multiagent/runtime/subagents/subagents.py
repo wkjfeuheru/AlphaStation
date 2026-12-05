@@ -61,7 +61,7 @@ def material(session, plan, reference):
         require(row.removed_at is None and attached and attached.get("sha256") == row.sha256,
                 "not_found", "研究材料不可访问")
     else:
-        from finance_multiagent.services.result_delivery import evidence_scope
+        from ...delivery.results.result_delivery import evidence_scope
         same_plan = row.plan_id == plan.id or (kind in {"prv", "ev"} and evidence_scope(session, plan, row.plan_id, reference))
         require(same_plan and (kind != "prv" or row.status == "ok"),
                 "not_found", "研究材料不可访问")

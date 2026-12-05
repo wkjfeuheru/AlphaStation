@@ -3,7 +3,7 @@ from datetime import timedelta
 from os import environ
 from sqlalchemy import text
 
-from ..services.release_control import permit_work
+from ..delivery.release_control import permit_work
 
 
 def days(setting, default):

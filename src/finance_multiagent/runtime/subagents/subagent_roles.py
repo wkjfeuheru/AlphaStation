@@ -63,7 +63,7 @@ def catalog():
         raise DomainError("capability_unavailable", "静态角色目录未通过发布校验") from exc
     roles = {r.id: r for r in definitions}
     require(len(definitions) == len(ROLES) and roles.keys() == ROLES, "contract_violation", "七个静态角色须各发布一次")
-    from ...services.skills import CATALOG
+    from ...execution.skills import CATALOG
     for role in roles.values():
         seen = set(role.tools)
         require(role.instructions.strip() and len(seen) == len(role.tools) and seen <= LOCAL | REMOTE,

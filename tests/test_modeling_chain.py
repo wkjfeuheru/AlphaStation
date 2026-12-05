@@ -4,8 +4,8 @@ from pathlib import Path
 import pytest
 
 from finance_multiagent.core.domain import DomainError
-from finance_multiagent.services import modeling
-from finance_multiagent.services.report_evidence import annual_multiple
+from finance_multiagent.execution.calc import modeling
+from finance_multiagent.delivery.reports.report_evidence import annual_multiple
 
 
 def test_materialize_includes_frozen_scripts():

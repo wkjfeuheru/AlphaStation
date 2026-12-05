@@ -131,7 +131,7 @@ def calculation(calculation_id: str, result_version_id: str | None=None,s: Sessi
     metadata=row.metadata_json
     refs=list(dict.fromkeys([*metadata.get("input_refs",[]),*metadata.get("provenance_ids",[])]))
     evidence.require_receipts(s, evidence.source_receipts(s, refs, plan.workspace_id))
-    from finance_multiagent.services.result_delivery import read_evidence
+    from ..delivery.results.result_delivery import read_evidence
     for ref in refs:
         if ref.startswith(("ev_","prv_")):
             read_evidence(s,plan,ref,include_value=False)

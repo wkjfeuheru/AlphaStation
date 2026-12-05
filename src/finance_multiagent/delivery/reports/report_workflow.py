@@ -11,20 +11,21 @@ from types import SimpleNamespace
 from zipfile import BadZipFile, ZipFile
 
 from sqlalchemy import case, select
-from ..runtime.planning import plans
-from . import reports, skills
-from .artifact_content import read_artifact
-from ..core.clock import now
-from ..runtime.tasks.task_graph import require
-from ..db.approvals import Approval
-from ..db.models import Artifact, ProvenanceRecord, Task, TaskRun, User, Workspace
-from ..core.ids import LOCAL_USER_ID, decode_id, encode_id, new_uuid
+from ...runtime.planning import plans
+from . import reports
+from ...execution import skills
+from ..artifacts.artifact_content import read_artifact
+from ...core.clock import now
+from ...runtime.tasks.task_graph import require
+from ...db.approvals import Approval
+from ...db.models import Artifact, ProvenanceRecord, Task, TaskRun, User, Workspace
+from ...core.ids import LOCAL_USER_ID, decode_id, encode_id, new_uuid
 
 log = logging.getLogger(__name__)
 
 
 def eligible_approver(user):
-    from ..governance.auth import account_mode
+    from ...governance.auth import account_mode
 
     return bool(user and user.status == "active" and user.role in {"approver", "admin"}
                 and (not account_mode() or user.id != LOCAL_USER_ID))
@@ -40,7 +41,7 @@ def approval_due_at(base):
 
 
 def default_assignee(session, owner_id):
-    from ..governance.auth import account_mode
+    from ...governance.auth import account_mode
 
     if not account_mode():
         return LOCAL_USER_ID
@@ -266,8 +267,8 @@ def prepare_render(s, plan, ports):
     # LibreOffice embeds export timestamps and generated font subsets. Publish one complete
     # format set per frozen input so retries return the very same bytes in all formats.
     from sqlalchemy import text
-    from ..core.infra import object_store, bucket_name
-    from ..runtime.tasks.task_graph import digest
+    from ...core.infra import object_store, bucket_name
+    from ...runtime.tasks.task_graph import digest
 
     metadata = report_metadata(s, plan, ports["submitted"])
     recipe = digest(
@@ -299,7 +300,7 @@ def prepare_render(s, plan, ports):
 
 
 def run_internal(s, plan, task, run, rendered):
-    from ..runtime.planning.plan_executor import write_artifact
+    from ...runtime.planning.plan_executor import write_artifact
 
     ports = run.resolved_inputs["ports"]
 

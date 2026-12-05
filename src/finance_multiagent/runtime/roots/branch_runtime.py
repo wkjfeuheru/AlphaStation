@@ -174,7 +174,7 @@ def claim(session, plan_id, *, capacity, validate=validate_task):
                 budget.settle(session, plan.id, "recoveries", f"task-retry:{task.id}:{task.attempts + 1}", 1)
         except DomainError as error:
             if sandbox and sandbox.status == "reserved":
-                from ...services.sandbox_store import change
+                from ...execution.sandbox.sandbox_store import change
                 change(session, sandbox, "failed", error.code)
             graph.transition(session, task, "WAITING", error.code)
             continue
@@ -394,7 +394,7 @@ def dispatch(owner, *, registry=None, ptc=None):
                     budget.pending_extension(s,plan,exc.details)
                 if owner.get("sandbox_id"):
                     from finance_multiagent.db.sandbox import SandboxExecution
-                    from ...services.sandbox_store import change
+                    from ...execution.sandbox.sandbox_store import change
                     sandbox = s.get(SandboxExecution, owner["sandbox_id"])
                     if sandbox and sandbox.status == "reserved" and sandbox.task_run_id == run.id:
                         stopped = task.status == "CANCELLING" or plan.execution_status == "CANCELLING"

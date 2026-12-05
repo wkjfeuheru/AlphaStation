@@ -1,5 +1,5 @@
-from ..core.infra import bucket_name, object_store
-from ..runtime.tasks.task_graph import require
+from ...core.infra import bucket_name, object_store
+from ...runtime.tasks.task_graph import require
 
 
 def read_artifact(row):

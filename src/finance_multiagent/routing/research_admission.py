@@ -7,13 +7,13 @@ from ..core.domain import DomainError
 from ..core.ids import encode_id, new_uuid
 from ..runtime.roots import root_execution as root
 from . import request_router
-from ..services import skills
+from ..execution import skills
 from ..runtime.tasks import task_runtime
 from ..governance.access import current_user, owned_workspace, parse_id
 from ..core.clock import now
 from ..runtime.planning.direct_plan import build_direct_plan
 from ..governance.execution_budget import configure, configured_policy
-from finance_multiagent.services.release_control import require_admission
+from ..delivery.release_control import require_admission
 from ..runtime.tasks.task_graph import DATA, require
 
 
@@ -22,7 +22,7 @@ def capabilities(session, plan):
     agent = spec(plan)
     agent.skill_binding = None  # Discover authorized capabilities before evaluating a skill's requirements.
     available = {cap for tool, _ in task_runtime.surface(session, agent) for cap in tool.capabilities}
-    from finance_multiagent.services.sandbox_client import images
+    from ..execution.sandbox.sandbox_client import images
     modes = {"direct", "planning"}
     if images() and not (plan.orchestration or {}).get("constraints", {}).get("no_code"):
         modes.update({"ptc", "hybrid"})
@@ -42,7 +42,7 @@ def route_input(session, plan, classify, *, requested_mode=None):
 
 def record_decision(session, plan, decision, *, run_id=None, purpose_input=None):
     if purpose_input is not None:
-        from ..services.result_delivery import update_intent
+        from ..delivery.results.result_delivery import update_intent
         update_intent(plan, purpose_input, decision.features.get("delivery_purpose"))
     previous = plan.route_decision_id
     row = RouteDecision(id=new_uuid(), plan_id=plan.id, plan_run_id=run_id,
@@ -94,7 +94,7 @@ def admit(session, body, *, turn_id=None, classify=None):
             "invalid_argument", "请提供 1–20000 字的研究目标")
     constraints = body.get("constraints", {})
     require(isinstance(constraints, dict), "invalid_argument", "研究约束必须为对象")
-    from finance_multiagent.services.result_delivery import delivery_requirements
+    from ..delivery.results.result_delivery import delivery_requirements
     delivery = delivery_requirements(objective, constraints)
     require("no_code" not in constraints or isinstance(constraints["no_code"], bool),
             "invalid_argument", "no_code 必须为布尔值")

@@ -13,7 +13,7 @@ from ...core.ids import new_uuid
 from ..roots import root_execution as root
 from ...core.clock import now
 from ..tasks.execution_state import TERMINAL, check_transition
-from finance_multiagent.services.sandbox_contract import Program
+from ...execution.sandbox.sandbox_contract import Program
 from ..tasks.task_graph import digest, require
 
 
@@ -143,7 +143,7 @@ def cancel_branch(session, plan_id, task_id, *, reason):
     transition(session, task, "CANCELLING", reason)
     if not needs_settlement:
         from finance_multiagent.db.sandbox import SandboxExecution
-        from finance_multiagent.services.sandbox_store import change
+        from ...execution.sandbox.sandbox_store import change
         for entry in session.scalars(select(SandboxExecution).where(SandboxExecution.task_id == task.id,
                                                                      SandboxExecution.status == "queued")):
             change(session, entry, "cancelled", "sandbox_cancelled")

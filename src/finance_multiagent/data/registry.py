@@ -337,7 +337,7 @@ def read_by_id(session, provenance_id, workspace_id):
 
 def read_provenance_result(session, row):
     from finance_multiagent.db.models import Artifact
-    from finance_multiagent.services.artifact_content import read_artifact
+    from ..delivery.artifacts.artifact_content import read_artifact
     from finance_multiagent.provenance.evidence import require_access
 
     if getattr(row,"id",None) is not None:

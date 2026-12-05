@@ -22,8 +22,8 @@ from finance_multiagent.db.models import Connector, ProvenanceRecord
 from finance_multiagent.db.session import session_factory
 from finance_multiagent.core.domain import DomainError
 from finance_multiagent.core.ids import LOCAL_USER_ID, decode_id
-from finance_multiagent.services import connectors
-from finance_multiagent.services.artifact_content import read_artifact
+from finance_multiagent.execution import connectors
+from finance_multiagent.delivery.artifacts.artifact_content import read_artifact
 from finance_multiagent.governance.auth import actor_id
 from finance_multiagent.workspace.workspaces import create_workspace
 

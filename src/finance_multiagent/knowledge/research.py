@@ -11,7 +11,7 @@ from finance_multiagent.db.session import session_factory
 from ..core.domain import DomainError
 from ..core.ids import decode_id, encode_id
 from ..runtime.planning import plans
-from ..services import pure_calculation
+from ..execution.calc import pure_calculation
 from ..events.idempotency import find_receipt, save_receipt
 from ..runtime.tasks.task_graph import digest
 
@@ -93,7 +93,7 @@ def admit_turn(turn):
 def revise_turn(session, turn, body, key):
     from finance_multiagent.db import delivery
     from ..governance.access import current_user
-    from finance_multiagent.services.result_delivery import request_revision
+    from ..delivery.results.result_delivery import request_revision
     from ..runtime.tasks.task_graph import require
     objective = body["objective"] or ""
     references = set(re.findall(r"\brv_[0-9a-fA-F]{32}\b", objective))
@@ -294,7 +294,7 @@ def _direct_result(public, should_stop, *, wait_seconds=None):
             run = session.get(TaskRun, task.current_task_run_id) if task.current_task_run_id else None
             task_error = task.last_error
         ports = (run.output_ports or {}) if run else {}
-        from finance_multiagent.services.result_delivery import public_run_ports
+        from ..delivery.results.result_delivery import public_run_ports
         if (getattr(plan, 'orchestration', None) or {}).get("delivery"):
             ports = public_run_ports(session, plan, ports, run=run) or {}
         ok = plan.status == "succeeded"

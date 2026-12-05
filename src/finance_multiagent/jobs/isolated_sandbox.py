@@ -18,7 +18,7 @@ from contextlib import asynccontextmanager
 from fastapi.responses import FileResponse
 from pydantic import Field, ValidationError
 
-from finance_multiagent.services.sandbox_contract import (
+from ..execution.sandbox.sandbox_contract import (
     CALL_BYTES, FRAME_BYTES, INPUT_BYTES, LANGUAGES, MAX_INFLIGHT, OUTPUT_BYTES,
     CallFrame, FileName, Result, StrictModel, policy,
 )

@@ -23,7 +23,7 @@ from ..governance.access import network_admin
 from ..governance.auth import actor_id
 from finance_multiagent.db.session import session_factory
 from ..core.infra import redis_client
-from finance_multiagent.services.connectors import ensure_builtins
+from ..execution.connectors import ensure_builtins
 from ..events import outbox as _outbox  # noqa: F401
 from ..core.clock import now
 from ..runtime.runner import claim_turn, execute_turn, requeue_stale
@@ -49,7 +49,7 @@ def main():
     threading.Thread(target=serve_roots,args=(stopping,),name='root-scheduler',daemon=True).start()
     from finance_multiagent.jobs.knowledge_worker import serve as serve_knowledge
     threading.Thread(target=serve_knowledge,args=(stopping,),name="knowledge-worker",daemon=True).start()
-    from finance_multiagent.services.result_exports import serve as serve_exports
+    from ..delivery.results.result_exports import serve as serve_exports
     threading.Thread(target=serve_exports, args=(stopping,), name="export-worker", daemon=True).start()
     from ..workspace.storage_recovery import serve as serve_cleanup
     threading.Thread(target=serve_cleanup,args=(stopping,),name="storage-cleanup",daemon=True).start()

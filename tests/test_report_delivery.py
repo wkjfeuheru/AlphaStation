@@ -3,7 +3,7 @@ from finance_multiagent.core.domain import DomainError
 
 
 def test_report_compiles_only_bound_numbers():
-    from finance_multiagent.services.reports import compile_report, SECTIONS, LIMITATIONS
+    from finance_multiagent.delivery.reports.reports import compile_report, SECTIONS, LIMITATIONS
 
     fact = {"fact_id": "close", "value": "18.42", "unit": "元", "request_id": "req_sample"}
     md = "\n".join(
@@ -18,7 +18,7 @@ def test_report_compiles_only_bound_numbers():
 
 
 def test_d3_valuation_gap_and_numeric_reconciliation():
-    from finance_multiagent.services.reports import evaluate, compile_report, SECTIONS, GAP, LIMITATIONS
+    from finance_multiagent.delivery.reports.reports import evaluate, compile_report, SECTIONS, GAP, LIMITATIONS
 
     md = "\n".join(f"## {s}\n" + LIMITATIONS[s] for s in SECTIONS)
     f = {"fact_id": "eps", "value": "2.3", "unit": "元", "request_id": "req_1"}
@@ -38,7 +38,7 @@ def test_approval_api_registered():
 
 
 def test_annual_multiple_uses_same_company_and_disclosed_annual_eps():
-    from finance_multiagent.services.report_evidence import annual_multiple
+    from finance_multiagent.delivery.reports.report_evidence import annual_multiple
 
     price = {
         "fact_id": "price",
@@ -67,7 +67,7 @@ def test_annual_multiple_uses_same_company_and_disclosed_annual_eps():
 
 
 def test_review_cannot_pass_high_severity_or_change_version():
-    from finance_multiagent.services.report_workflow import check_review
+    from finance_multiagent.delivery.reports.report_workflow import check_review
 
     sub = {"draft": {"artifact_id": "art_a", "version": 1, "content_hash": "sha256:aaa"}}
     finding = {
@@ -93,8 +93,8 @@ def test_review_cannot_pass_high_severity_or_change_version():
 
 
 def test_date_field_cannot_cite_currency_and_ratio_order_is_checked():
-    from finance_multiagent.services.reports import compile_report
-    from finance_multiagent.services.report_evidence import statement_ratios
+    from finance_multiagent.delivery.reports.reports import compile_report
+    from finance_multiagent.delivery.reports.report_evidence import statement_ratios
 
     source = {
         "unit": "元",
@@ -119,7 +119,7 @@ def test_structured_verdict_is_not_an_artifact_port():
 
 
 def test_printed_methods_follow_the_frozen_claims():
-    from finance_multiagent.services.report_evidence import method_notes
+    from finance_multiagent.delivery.reports.report_evidence import method_notes
 
     facts = [{"fact_id": "a", "metric": "gross_margin_pct"}, {"fact_id": "b", "metric": "static_pe"}]
     result = method_notes(facts, [{"fact_ids": ["a"]}])

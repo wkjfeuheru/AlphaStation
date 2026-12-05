@@ -13,8 +13,8 @@ from finance_multiagent.data import registry
 from finance_multiagent.data.mcp_client import McpClient
 from finance_multiagent.data.normalize import normalize_invocation
 from finance_multiagent.core.domain import DomainError
-from finance_multiagent.services import connectors
-from finance_multiagent.services import artifact_content
+from finance_multiagent.execution import connectors
+from finance_multiagent.delivery.artifacts import artifact_content
 
 
 def connector(**overrides):

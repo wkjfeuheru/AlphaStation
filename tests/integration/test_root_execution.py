@@ -311,10 +311,10 @@ def test_root_calculation_receipt_uses_root_identity(factory, research, monkeypa
     import json
     from finance_multiagent.runtime.roots import root_execution as root, root_runtime
     from finance_multiagent.runtime.tasks import task_runtime
-    from finance_multiagent.services import pure_calculation
+    from finance_multiagent.execution.calc import pure_calculation
     from finance_multiagent.db.models import Plan, Artifact
     from finance_multiagent.db.execution import PlanRun
-    from finance_multiagent.services.artifact_content import read_artifact
+    from finance_multiagent.delivery.artifacts.artifact_content import read_artifact
     with factory() as s:
         p = s.get(Plan, research)
         p.inputs = pure_calculation.freeze_inputs({'direct_mode': 'pure_calculation',

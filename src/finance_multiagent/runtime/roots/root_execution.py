@@ -207,7 +207,7 @@ def wait(session, identity, reason):
 
 
 def resume(session, plan_id):
-    from ...services.release_control import require_resumption
+    from ...delivery.release_control import require_resumption
 
     require_resumption(session, plan_id)
     p = locked(session, plan_id)

@@ -41,7 +41,7 @@ def for_inputs(session, plan, values):
     query = select(EvidenceItem).where(EvidenceItem.workspace_id == plan.workspace_id,
         EvidenceItem.metadata_json["kind"].astext == "data",
         (EvidenceItem.id.in_(ids) | EvidenceItem.provenance_id.in_(receipts))).order_by(EvidenceItem.id)
-    from ..services.result_delivery import evidence_scope
+    from ..delivery.results.result_delivery import evidence_scope
     rows = []
     access = {}
     legacy_rows = {}

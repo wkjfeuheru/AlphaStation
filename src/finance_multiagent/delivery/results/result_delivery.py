@@ -7,14 +7,14 @@ from sqlalchemy import func, select
 from finance_multiagent.db import delivery as db
 from finance_multiagent.db.knowledge import CalculationRecord, EvidenceItem
 from finance_multiagent.db.models import Plan, ProvenanceRecord
-from ..core.domain import DomainError
-from ..core.ids import decode_id, encode_id, new_uuid
+from ...core.domain import DomainError
+from ...core.ids import decode_id, encode_id, new_uuid
 from finance_multiagent.provenance import evidence
 from finance_multiagent.provenance.locators import locates_content
 from . import result_quality as quality
-from ..runtime.roots import root_execution as root
-from ..core.clock import now
-from ..runtime.tasks.task_graph import digest, require
+from ...runtime.roots import root_execution as root
+from ...core.clock import now
+from ...runtime.tasks.task_graph import digest, require
 
 SENSITIVE_PURPOSES = {"external_publication", "investment_decision"}
 FORMATS = {"docx", "pdf", "csv", "xlsx"}
@@ -375,7 +375,7 @@ def hard_review(session, plan, result, process, body, *, require_fact):
             calculations[claim.calculation] = calculation_input(session, plan, item, claim, sources)
     checked = quality.checks(body, sources, calculations, require_fact=require_fact)
     # Direct results can cite several providers without ever creating a dependent Task.
-    from ..provenance.source_conflicts import for_inputs
+    from ...provenance.source_conflicts import for_inputs
     try:
         for index, conflict in enumerate(for_inputs(session, plan, list(sources))):
             checked.append(quality.outcome(f"source_conflict_{index}","unverifiable","source-conflict.v1",
@@ -398,7 +398,7 @@ def hard_review(session, plan, result, process, body, *, require_fact):
 def calculation_input(session, plan, item, claim, sources):
     import json
     from finance_multiagent.db.models import Artifact
-    from finance_multiagent.services.artifact_content import read_artifact
+    from ..artifacts.artifact_content import read_artifact
     metadata = item.metadata_json
     refs = claim.calculation_inputs
     if (claim.calculation_rule not in quality.CALCULATION_RULES or not refs
@@ -447,7 +447,7 @@ def complete_execution(session, owner, plan, result, delivery, process, body, *,
 
 
 def prepare_delivery(session, delivery, result, plan):
-    from finance_multiagent.services.result_exports import enqueue
+    from .result_exports import enqueue
     if delivery.purpose in SENSITIVE_PURPOSES and not confirmation_valid(session, delivery, result, plan):
         pending(session, delivery, plan, "confirm_delivery", {"available_actions": ["confirm_delivery"]})
     for format in delivery.required:
@@ -456,8 +456,8 @@ def prepare_delivery(session, delivery, result, plan):
 
 
 def request_revision(session, result, plan, actor, payload, key, *, request_id=None, turn_id=None):
-    from ..routing import research_admission
-    from ..governance.audit import record as audit
+    from ...routing import research_admission
+    from ...governance.audit import record as audit
 
     root.locked(session, result.logical_id)
     require(actor.id == initiator(plan), "permission_denied", "请由研究发起人提出修订")

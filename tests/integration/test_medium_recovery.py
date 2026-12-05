@@ -194,9 +194,9 @@ def test_replays_successful_visible_turns_after_checkpoint(factory, planned):
 
 def test_concurrent_revision_versions_keep_common_parent(factory, planned):
     from finance_multiagent.db import delivery as db
-    from finance_multiagent.services import result_delivery as delivery
+    from finance_multiagent.delivery.results import result_delivery as delivery
     from finance_multiagent.governance.auth import actor_id
-    from finance_multiagent.services.result_quality import ResultBody
+    from finance_multiagent.delivery.results.result_quality import ResultBody
     from test_s6_runtime import close
     base_id, _ = close(factory, planned, ResultBody(summary="方法说明"))
     revisions = []

@@ -11,7 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from finance_multiagent.services import contracts, memo, skills  # noqa: E402
+from finance_multiagent.delivery import contracts, memo
+from finance_multiagent.execution import skills  # noqa: E402
 
 RESEARCH_PACKS = [
     "evidence_research",

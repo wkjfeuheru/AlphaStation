@@ -97,7 +97,7 @@ def main():
             parser.error("source deployment must be running")
         if args.require_sealed:
             control = json.loads(docker(*compose, "exec", "-T", "api", "python", "-m",
-                                        "finance_multiagent.services.release_control", "inspect", capture=True))
+                                        "finance_multiagent.delivery.release_control", "inspect", capture=True))
             if control["mode"] != "sealed" or control["blockers"]:
                 parser.error("the release gate must be sealed with no unresolved work")
         existing = set(docker("volume", "ls", "-q", capture=True).splitlines())

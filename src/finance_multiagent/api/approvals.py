@@ -17,8 +17,8 @@ from ..governance.access import current_user, parse_id
 from ..governance.audit import record
 from ..core.clock import now
 from ..runtime.tasks.task_graph import require
-from ..services.report_workflow import bound_material, default_assignee, eligible_approver, report_metadata, verify_pair
-from ..services.reports import FINAL, QUALITATIVE_SCHEMA
+from ..delivery.reports.report_workflow import bound_material, default_assignee, eligible_approver, report_metadata, verify_pair
+from ..delivery.reports.reports import FINAL, QUALITATIVE_SCHEMA
 
 router = APIRouter(prefix="/api/v1")
 

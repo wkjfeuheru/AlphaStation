@@ -26,7 +26,7 @@ def main():
     if storage.get_bucket_versioning(bucket).status != ENABLED:
         storage.set_bucket_versioning(bucket, VersioningConfig(ENABLED))
     from finance_multiagent.db.session import session_factory
-    from finance_multiagent.services.skills import publish
+    from finance_multiagent.execution.skills import publish
     with session_factory()() as session:
         publish(session)
     print('{"event":"bootstrap.completed"}', flush=True)

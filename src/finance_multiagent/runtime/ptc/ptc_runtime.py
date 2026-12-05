@@ -18,10 +18,10 @@ from ...core.domain import DomainError
 from ...core.ids import decode_id, new_uuid
 from ...governance import execution_budget as budget
 from ..roots import root_execution as root
-from finance_multiagent.services import sandbox_client as broker, sandbox_store as store
+from ...execution.sandbox import sandbox_client as broker, sandbox_store as store
 from ...core.clock import now
 from ..tasks.execution_context import INVOCATION
-from finance_multiagent.services.sandbox_contract import (
+from ...execution.sandbox.sandbox_contract import (
     MAX_CALLS, MAX_INFLIGHT, PYTHON_TOOL, RESULT_BYTES, CallFrame, Program, PythonProgram, Result, policy,
 )
 from ..tasks.task_graph import digest, require
@@ -95,7 +95,7 @@ def next_ticket(session, plan, task, program, arguments, *, language, logical, r
     if row and row.stage_hash != stage_hash:
         raise DomainError("input_fingerprint_mismatch", "阶段程序、材料、授权或镜像发生变化")
     if row and row.status in {"reserved", "running"} and (run is None or row.task_run_id != run.id):
-        from finance_multiagent.services.sandbox_client import stop
+        from ...execution.sandbox.sandbox_client import stop
         try:
             state = broker.inspect(row.id)
             if state and state["status"] == "exited" and not state["error"]:

@@ -127,13 +127,13 @@ def main():
             with (
                 factory() as db,
                 patch(
-                    "finance_multiagent.services.automation_runs.now", return_value=at
+                    "finance_multiagent.automation.automation_runs.now", return_value=at
                 ),
             ):
                 job = automation_runs.manual(db, task["id"], f"minute-{minute}")
             ident = decode_id("job", job["id"])
             with patch(
-                "finance_multiagent.services.automation_rules.now", return_value=at
+                "finance_multiagent.automation.automation_rules.now", return_value=at
             ):
                 execute(ident)
             with factory() as db:

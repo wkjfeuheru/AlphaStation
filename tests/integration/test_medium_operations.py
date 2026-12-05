@@ -48,7 +48,7 @@ def test_list_does_not_lock_research_and_idle_wait_does_not_schedule(factory, pl
 def test_results_cursor_keeps_ties_and_filters(factory,planned):
     from finance_multiagent.api import delivery
     from finance_multiagent.db.delivery import ResultVersion
-    from finance_multiagent.services.result_quality import ResultBody, Claim
+    from finance_multiagent.delivery.results.result_quality import ResultBody, Claim
     from test_s6_runtime import close
     body = ResultBody(summary="待核对",claims=[Claim(key="value",kind="fact",text="金额",value="8",evidence=["ev_"+uuid4().hex])])
     ids = [close(factory,planned,body)[0] for _ in range(2)]

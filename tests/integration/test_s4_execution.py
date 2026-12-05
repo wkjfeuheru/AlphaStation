@@ -13,7 +13,7 @@ pytestmark = pytest.mark.skipif(os.getenv("FMA_S4_TEST") != "1", reason="require
 
 def services():
     from finance_multiagent.core.infra import bucket_name, object_store
-    from finance_multiagent.services.sandbox_client import images
+    from finance_multiagent.execution.sandbox.sandbox_client import images
     assert set(images()) == {"javascript", "python"}
     storage = object_store()
     if not storage.bucket_exists(bucket_name()):
@@ -82,9 +82,9 @@ def test_ptc_executes_parallel_tools_and_replays_only_committed_results(factory,
     from finance_multiagent.db.models import Artifact, ProvenanceRecord
     from finance_multiagent.core.ids import decode_id
     from finance_multiagent.runtime.roots import branch_runtime
-    from finance_multiagent.services import sandbox_client
+    from finance_multiagent.execution.sandbox import sandbox_client
     from finance_multiagent.routing import research_admission
-    from finance_multiagent.services.artifact_content import read_artifact
+    from finance_multiagent.delivery.artifacts.artifact_content import read_artifact
     from finance_multiagent.db.models import Plan
 
     tool, seen = quote
@@ -121,7 +121,7 @@ export default async ({input, tools, output}) => {
 def test_terminal_cleanup_survives_broker_failure(factory, planned, monkeypatch):
     from finance_multiagent.core.domain import DomainError
     from finance_multiagent.runtime.roots import branch_runtime
-    from finance_multiagent.services import sandbox_client
+    from finance_multiagent.execution.sandbox import sandbox_client
     from finance_multiagent.workspace import storage_recovery
 
     _, [item] = prepare(factory, planned, "export default async () => ({summary:'完成'});")
@@ -205,8 +205,8 @@ export default async ({output}) => {
 def test_docker_stops_busy_loop_and_records_timeout(factory, planned, monkeypatch):
     from finance_multiagent.runtime.roots import branch_runtime
     from finance_multiagent.runtime.ptc import ptc_runtime
-    from finance_multiagent.services import sandbox_client
-    from finance_multiagent.services.sandbox_contract import policy
+    from finance_multiagent.execution.sandbox import sandbox_client
+    from finance_multiagent.execution.sandbox.sandbox_contract import policy
 
     monkeypatch.setattr(ptc_runtime, "policy", lambda lang: policy(lang, remaining=4))
     _, [item] = prepare(factory, planned, "export default async () => {while (true) {}}")
@@ -225,7 +225,7 @@ def test_cancelling_running_stage_stops_container_before_task_cancels(factory, p
     from finance_multiagent.db.sandbox import SandboxExecution
     from finance_multiagent.runtime.roots import branch_runtime
     from finance_multiagent.runtime.planning import dynamic_plan
-    from finance_multiagent.services import sandbox_client
+    from finance_multiagent.execution.sandbox import sandbox_client
 
     _, [item] = prepare(factory, planned, "export default async () => {while (true) {}}")
     with ThreadPoolExecutor(max_workers=1) as pool:
@@ -365,7 +365,7 @@ export default async () => {
 
 def test_missing_required_file_leaves_result_pending_and_preserves_capture(factory, planned):
     from finance_multiagent.runtime.roots import branch_runtime
-    from finance_multiagent.services import sandbox_client
+    from finance_multiagent.execution.sandbox import sandbox_client
 
     _, [item] = prepare(factory, planned, "export default async () => ({summary:'部分完成'})", files=["required.csv"])
     try:
@@ -447,12 +447,12 @@ export default async ({input,output})=>{
         plan=s.get(Plan,planned)
         token=actor_id.set(UUID(plan.root_spec["initiator_id"]))
         try:
-            from finance_multiagent.services import result_delivery
-            from finance_multiagent.services.result_quality import ResultBody, Claim
+            from finance_multiagent.delivery.results import result_delivery
+            from finance_multiagent.delivery.results.result_quality import ResultBody, Claim
             from finance_multiagent.db.execution import PlanRun
             from finance_multiagent.core.ids import encode_id, decode_id
             from finance_multiagent.db.models import Artifact
-            from finance_multiagent.services.artifact_content import read_artifact
+            from finance_multiagent.delivery.artifacts.artifact_content import read_artifact
             body=ResultBody(summary=result["summary"], claims=[Claim(key="tax",kind="calculation",text="税额",value="25",
                                 calculation=result["execution_id"],calculation_output=result["artifact_refs"][0]["artifact_id"])])
             version,_,_=result_delivery.add_version(s,plan,s.get(PlanRun,plan.current_plan_run_id),body)

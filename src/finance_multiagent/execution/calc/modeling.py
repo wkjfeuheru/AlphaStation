@@ -9,15 +9,10 @@ from decimal import Decimal
 from pathlib import Path
 from types import ModuleType
 
-from ..core.domain import DomainError
-from finance_multiagent.services import skills
+from ...core.domain import DomainError
+from .. import skills
 
-PACK_SCRIPTS = (
-    Path(__file__).resolve().parents[1]
-    / "skills"
-    / "financial_modeling"
-    / "scripts"
-)
+PACK_SCRIPTS = skills.PACK_ROOT / "financial_modeling" / "scripts"
 
 
 def script_entries(bundle):
@@ -66,7 +61,7 @@ def fetch_result_json(workspace_id, output_dir):
 
 
 def compose_valuation(facts, inputs=None, bundle=None, sandbox_results=None):
-    from finance_multiagent.services.report_evidence import annual_multiple
+    from ...delivery.reports.report_evidence import annual_multiple
 
     facts = list(facts or [])
     inputs = inputs or {}

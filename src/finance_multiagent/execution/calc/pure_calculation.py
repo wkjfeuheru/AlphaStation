@@ -5,10 +5,10 @@ from pathlib import Path
 import re
 
 from finance_multiagent.agent.runtime import TurnCancelled
-from ..core.domain import DomainError
-from ..core.ids import encode_id
-from finance_multiagent.services import calculation_kernel
-from ..runtime.tasks.task_graph import digest, require
+from ...core.domain import DomainError
+from ...core.ids import encode_id
+from . import calculation_kernel
+from ...runtime.tasks.task_graph import digest, require
 
 MODE = "pure_calculation"
 OPERATIONS = {"add": "求和", "subtract": "首值减次值", "multiply": "乘积", "divide": "首值除以次值",
@@ -175,7 +175,7 @@ def execute(plan, task, run, stop, sandbox):
                "task_run_id": encode_id("tr", run.id), "input_fingerprint": run.input_fingerprint,
                "kernel_hash": digest(kernel), "source": source, "operation": op, "values": spec["values"],
                "result": expected, "unit": unit}
-    from ..runtime.tasks.execution_context import ROOT_OWNER
+    from ...runtime.tasks.execution_context import ROOT_OWNER
     if ROOT_OWNER.get():
         receipt.pop('task_id')
         receipt.pop('task_run_id')

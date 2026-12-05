@@ -226,7 +226,7 @@ def claim(session, plan, counts):
             continue
         try:
             if task.kind != "agent":
-                from ...services.reports import HANDLER_VERSIONS
+                from ...delivery.reports.reports import HANDLER_VERSIONS
 
                 require(
                     task.task_key in HANDLER_VERSIONS
@@ -405,7 +405,7 @@ def dispatch_task(ids):
                     )
                     s.commit()
 
-            from ...services import report_workflow
+            from ...delivery.reports import report_workflow
 
             internal = t.kind != "agent"
             suggestions = []
@@ -503,7 +503,7 @@ def dispatch_task(ids):
 
 
 def schedule_tick(pool):
-    from ...services.release_control import permit_work
+    from ...delivery.release_control import permit_work
 
     managed = exists().where(PlanEvent.plan_id == Plan.id, PlanEvent.type == "plan.created")
     runnable = ("planned", "running")

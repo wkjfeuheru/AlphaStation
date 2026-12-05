@@ -13,7 +13,7 @@ from ...core.ids import encode_id, new_uuid
 from ...governance.access import current_user, parse_id
 from ...governance.audit import record
 from ...core.clock import now
-from finance_multiagent.services.release_control import require_admission
+from ...delivery.release_control import require_admission
 from .threads import _thread
 from .turn_rules import (
     bind_attachments, idempotency_identity, request_fingerprint,
@@ -40,7 +40,7 @@ def submit_message(session, thread_id, payload, header_key, request_id, *, backg
     if not isinstance(content, str) or not content.strip() or len(content) > 20000:
         raise DomainError("invalid_argument", "消息长度需为 1–20000 个字符")
     skill_refs = payload.get("skill_refs") or []
-    from finance_multiagent.services.skills import selection
+    from ...execution.skills import selection
     key = idempotency_identity(header_key, payload.get("client_msg_id"))
     fingerprint = request_fingerprint(content, payload.get("attachments") or [], skill_refs)
     requested, constraints = payload.get('requested_mode'), payload.get('constraints')

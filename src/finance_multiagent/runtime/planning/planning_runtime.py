@@ -24,7 +24,7 @@ from ...core.clock import now
 from ...governance.execution_budget import record_elapsed
 from ..tasks.execution_state import TERMINAL
 from ..tasks.task_graph import digest, require
-from finance_multiagent.services.result_quality import ResultBody
+from ...delivery.results.result_quality import ResultBody
 
 
 class Assessment(BaseModel):
@@ -252,7 +252,7 @@ def reroute(session, owner, features, *, available_modes=None):
 
 def planner_phase(owner, *, model_runner=run_agent):
     from ..ptc.ptc_runtime import authorize_node
-    from finance_multiagent.services import result_runtime
+    from ...delivery.results import result_runtime
 
     with session_factory()() as s:
         plan, run = root.guard(s, owner)
@@ -273,7 +273,7 @@ def planner_phase(owner, *, model_runner=run_agent):
                     return
         base_version, phase = plan.plan_version, plan.orchestration["phase"]
         observed = observations(s, plan)
-        from ...services.result_delivery import revision_base, source_manifest
+        from ...delivery.results.result_delivery import revision_base, source_manifest
         parent_result = revision_base(s, plan)
         revision_context = None
         if parent_result:

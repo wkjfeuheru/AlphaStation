@@ -136,7 +136,7 @@ def verify_cold_start(project):
         subprocess.run(["docker","exec","-i",pg,"psql","-qX","-v","ON_ERROR_STOP=1","-U","finance","-d",database],
                        input=schema, check=True, capture_output=True, timeout=10)
         boot = ("from finance_multiagent.agent.runtime import checkpointer; "
-                "from finance_multiagent.services.connectors import ensure_builtins; "
+                "from finance_multiagent.execution.connectors import ensure_builtins; "
                 "from finance_multiagent.db.session import session_factory; "
                 "checkpointer(); db=session_factory()(); ensure_builtins(db); db.close()")
         def worker(number):

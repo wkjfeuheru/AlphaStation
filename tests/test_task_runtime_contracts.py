@@ -1,6 +1,7 @@
 from types import SimpleNamespace
 
-from finance_multiagent.services import modeling, report_workflow
+from finance_multiagent.execution.calc import modeling
+from finance_multiagent.delivery.reports import report_workflow
 from finance_multiagent.runtime.tasks import task_runtime
 
 
@@ -133,7 +134,7 @@ def test_direct_and_domain_calculation_tool_returns_a_recorded_reference(monkeyp
 
 
 def test_manual_calc_claim_cannot_use_a_raw_data_reference_as_calculation_evidence():
-    from finance_multiagent.services import contracts
+    from finance_multiagent.delivery import contracts
     from finance_multiagent.core.domain import DomainError
     import pytest
 

@@ -189,7 +189,7 @@ def check_claim(claim, evidence, calculations):
                     observed = observed.get(claim.calculation_fields.get(ref, "value"))
                 if decimal(observed) != decimal(value):
                     return result("failed", record["rule"], reason="计算输入与证据不一致")
-            from finance_multiagent.services.calculation_kernel import evaluate
+            from ...execution.calc.calculation_kernel import evaluate
             inputs = [decimal(value) for value in values]
             if record["rule"] == "pstdev-binary64.v1":
                 # Population variance of bounded integers, recomputed in decimal. The measured

@@ -6,7 +6,7 @@ import pytest
     ("生成 PDF 和 Word，不要导出 CSV", ["docx", "pdf"]), ("读取 PDF 附件并导出 Excel", ["xlsx"]),
 ])
 def test_requested_formats(request_text, formats):
-    from finance_multiagent.services.result_delivery import delivery_requirements
+    from finance_multiagent.delivery.results.result_delivery import delivery_requirements
     assert delivery_requirements(request_text, {})["formats"] == formats
 
 
@@ -71,7 +71,7 @@ def test_comparable_facts_keep_both_sources_and_require_unambiguous_authority():
 
 
 def test_program_keeps_declared_assumptions_and_model_parameters():
-    from finance_multiagent.services.sandbox_contract import PythonProgram
+    from finance_multiagent.execution.sandbox.sandbox_contract import PythonProgram
     p = PythonProgram(code="pass",parameters={"rate":"0.07"},assumptions=["固定折现率"])
     assert p.parameters == {"rate":"0.07"} and p.assumptions == ["固定折现率"]
 
@@ -111,7 +111,7 @@ def test_daily_logs_expire_only_managed_closed_days(tmp_path):
 
 
 def test_population_deviation_rule_is_limited_to_calibrated_units_and_range():
-    from finance_multiagent.services import result_quality as q
+    from finance_multiagent.delivery.results import result_quality as q
     refs=["ev_a","ev_b","ev_c"]
     evidence={ref:{"value":value,"unit":"元","locator":{"row":n}} for n,(ref,value) in enumerate(zip(refs,[1,2,3]))}
     claim=q.Claim(key="stat",kind="calculation",text="总体标准差",value="0.82",precision=2,
@@ -130,7 +130,7 @@ def test_population_deviation_rule_is_limited_to_calibrated_units_and_range():
 def test_statistical_rule_matches_reference_and_rejects_uncalibrated_inputs():
     from statistics import pstdev
     from random import Random
-    from finance_multiagent.services import result_quality as q
+    from finance_multiagent.delivery.results import result_quality as q
     rng=Random(4112)
     samples=[[0,0],[-1000000,1000000],[999999,1000000]]+[
         [rng.randint(-1000000,1000000) for _ in range(n)] for n in (2,3,8,16,30)]

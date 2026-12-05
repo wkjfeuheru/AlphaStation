@@ -7,8 +7,8 @@ import re
 import subprocess
 from tempfile import TemporaryDirectory
 
-from ..runtime.tasks.task_graph import require
-from ..core.domain import DomainError
+from ...runtime.tasks.task_graph import require
+from ...core.domain import DomainError
 from .report_evidence import METRICS
 
 SECTIONS = ("投资要点", "公司概况", "财务分析", "盈利预测与假设", "估值", "风险提示", "数据来源与免责声明")

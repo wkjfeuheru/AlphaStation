@@ -41,8 +41,8 @@ def update_notice_preferences(body: NoticePreferences, session: Session = Depend
 @router.get("/settings/resources")
 def resources(session: Session = Depends(db_session)):
     from finance_multiagent.api.accounts import admin
-    from finance_multiagent.services.sandbox_store import setting
-    from finance_multiagent.services.sandbox_contract import MAX_CALLS, MAX_INFLIGHT, MAX_QUEUE_SECONDS
+    from ..execution.sandbox.sandbox_store import setting
+    from ..execution.sandbox.sandbox_contract import MAX_CALLS, MAX_INFLIGHT, MAX_QUEUE_SECONDS
     admin(session)
     return {"global_sandbox_slots":setting("GLOBAL_SLOTS",4,64), "workspace_sandbox_slots":setting("WORKSPACE_SLOTS",2,64),
             "sandbox_queue_seconds":setting("QUEUE_SECONDS", MAX_QUEUE_SECONDS, MAX_QUEUE_SECONDS),

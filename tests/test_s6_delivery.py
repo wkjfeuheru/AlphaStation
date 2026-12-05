@@ -4,7 +4,7 @@ from zipfile import ZipFile
 
 
 def test_numeric_checks_preserve_source_scope_and_half_up():
-    from finance_multiagent.services import result_quality as q
+    from finance_multiagent.delivery.results import result_quality as q
 
     fact = q.Claim(key="roe", kind="fact", text="ROE", evidence=["ev_1"],
                    value="-12.35", unit="%", subject="A", period="2025", precision=2)
@@ -18,7 +18,7 @@ def test_numeric_checks_preserve_source_scope_and_half_up():
 
 
 def test_calculation_without_versioned_rule_is_unverifiable():
-    from finance_multiagent.services import result_quality as q
+    from finance_multiagent.delivery.results import result_quality as q
 
     claim = q.Claim(key="calc", kind="calculation", text="合计", value="1.01",
                     evidence=["ev_1", "ev_2"], calculation="calc_1")
@@ -34,7 +34,7 @@ def test_calculation_without_versioned_rule_is_unverifiable():
 
 
 def test_delivery_state_requires_exact_purpose_and_required_files():
-    from finance_multiagent.services import result_quality as q
+    from finance_multiagent.delivery.results import result_quality as q
 
     assert q.delivery_state(ready=True, review="passed", confirmation=True,
                            required={"pdf"}, formats={"docx": "succeeded", "pdf": "failed"}) == "incomplete"
@@ -47,8 +47,8 @@ def test_delivery_state_requires_exact_purpose_and_required_files():
 
 
 def test_csv_has_consistent_sources_and_escapes_formulas():
-    from finance_multiagent.services.result_quality import ResultBody, DataTable, TableRow
-    from finance_multiagent.services.result_render import render
+    from finance_multiagent.delivery.results.result_quality import ResultBody, DataTable, TableRow
+    from finance_multiagent.delivery.results.result_render import render
 
     body = ResultBody(summary="表格", tables=[DataTable(key="sample", columns=["name", "rate"],
         rows=[TableRow(values=["=1+1", "-1.0"], evidence=["ev_1"])])])
@@ -73,7 +73,7 @@ def test_delivery_api_contract_registered():
 
 
 def test_delivery_requirements_recognize_chinese_text_adjacent_to_format():
-    from finance_multiagent.services.result_delivery import delivery_requirements
+    from finance_multiagent.delivery.results.result_delivery import delivery_requirements
 
     direct = delivery_requirements("生成正式研报并导出PDF和Word，明确用于投决", {})
     assert direct["formats"] == ["docx", "pdf"] and direct["required_kind"] == "report"
@@ -82,7 +82,7 @@ def test_delivery_requirements_recognize_chinese_text_adjacent_to_format():
 
 
 def test_stable_review_impact_covers_dependencies_and_core_change():
-    from finance_multiagent.services.result_quality import Claim, ResultBody, review_impact
+    from finance_multiagent.delivery.results.result_quality import Claim, ResultBody, review_impact
 
     fact = Claim(key="source", kind="fact", text="样本", value="42")
     derivative = Claim(key="derived", kind="calculation", text="计算", dependencies=["source"])
@@ -96,7 +96,7 @@ def test_stable_review_impact_covers_dependencies_and_core_change():
 
 
 def test_rendered_numbers_remain_bound_to_their_facts():
-    from finance_multiagent.services import result_quality as q
+    from finance_multiagent.delivery.results import result_quality as q
 
     a = q.Claim(key="a", kind="fact", subject="甲公司", value="12", unit="亿元",
                 text="甲公司收入12亿元", evidence=["ev_a"])
@@ -137,7 +137,7 @@ def test_rendered_numbers_remain_bound_to_their_facts():
 
 
 def test_analysis_cannot_supply_its_own_fact_coverage():
-    from finance_multiagent.services import result_quality as q
+    from finance_multiagent.delivery.results import result_quality as q
     analysis = q.Claim(key="judgment", kind="analysis", text="增长可持续", evidence=["ev_a"], value="98")
     evidence = {"ev_a": {"value": "12", "locator": {"row": 1}}}
     for text, required in [("增长可持续", True), ("收入98", False)]:
@@ -146,7 +146,7 @@ def test_analysis_cannot_supply_its_own_fact_coverage():
 
 
 def test_displayed_amount_keeps_its_subject_and_metric():
-    from finance_multiagent.services import result_quality as q
+    from finance_multiagent.delivery.results import result_quality as q
 
     income = q.Claim(key="income", kind="fact", text="甲公司收入12亿元", subject="甲公司",
                      value="12", unit="亿元", evidence=["ev_income"])
@@ -170,7 +170,7 @@ def test_displayed_amount_keeps_its_subject_and_metric():
 
 
 def test_table_dimensions_constrain_the_value_even_when_unseen():
-    from finance_multiagent.services import result_quality as q
+    from finance_multiagent.delivery.results import result_quality as q
 
     fact = q.Claim(key="income", kind="fact", subject="甲公司", period="2024", unit="元",
                    value="2025", text="甲公司收入2025元", evidence=["ev_income"])
@@ -192,7 +192,7 @@ def test_table_dimensions_constrain_the_value_even_when_unseen():
 
 
 def test_claim_cannot_label_a_field_with_another_known_metric():
-    from finance_multiagent.services import result_quality as q
+    from finance_multiagent.delivery.results import result_quality as q
 
     claim = q.Claim(key="income", kind="fact", subject="甲公司", value_field="revenue", value="12",
                     text="甲公司revenue为12亿元", unit="亿元", evidence=["ev_income"])
@@ -205,7 +205,7 @@ def test_claim_cannot_label_a_field_with_another_known_metric():
 
 
 def test_delivery_purpose_respects_recipient_negation_and_uncertainty():
-    from finance_multiagent.services.result_delivery import delivery_requirements
+    from finance_multiagent.delivery.results.result_delivery import delivery_requirements
 
     cases = [
         ("将研究报告提供给外部客户作为正式投资建议", "external_publication", False),
@@ -227,7 +227,7 @@ def test_delivery_purpose_respects_recipient_negation_and_uncertainty():
 
 
 def test_document_and_receipt_only_positions_do_not_pass_citation_review():
-    from finance_multiagent.services.result_quality import Claim, ResultBody, DataTable, TableRow, checks
+    from finance_multiagent.delivery.results.result_quality import Claim, ResultBody, DataTable, TableRow, checks
 
     claim = Claim(key="trend", kind="analysis", text="需求回暖", evidence=["ev_material"])
     table = DataTable(key="observations", columns=["说明"], rows=[
@@ -244,7 +244,7 @@ def test_document_and_receipt_only_positions_do_not_pass_citation_review():
 
 
 def test_conflicting_declared_internal_use_requires_clarification():
-    from finance_multiagent.services.result_delivery import delivery_requirements
+    from finance_multiagent.delivery.results.result_delivery import delivery_requirements
 
     config = delivery_requirements("请对外发布研究结论", {"delivery_purpose": "internal_research"})
     assert config["ambiguous"]

@@ -11,7 +11,7 @@ from sqlalchemy.orm import Mapped, Session, mapped_column
 from finance_multiagent.db.models import Base
 from ..core.ids import decode_id, new_uuid
 from ..core.clock import now
-from finance_multiagent.services.release_control import permit_work
+from ..delivery.release_control import permit_work
 
 BACKOFF = (1, 5, 15, 60, 300)
 

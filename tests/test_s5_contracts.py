@@ -82,7 +82,7 @@ def test_legacy_document_locator_limitation_is_visible_to_result_readers():
     from types import SimpleNamespace
     from uuid import uuid4
     from finance_multiagent.provenance.evidence import public_item
-    from finance_multiagent.services.result_delivery import source_fields
+    from finance_multiagent.delivery.results.result_delivery import source_fields
 
     item = SimpleNamespace(id=uuid4(), file_id=None, provenance_id=None,
                            metadata_json={"kind": "document", "locator": {"doc_id": "old"}, "missing": []})
@@ -94,8 +94,8 @@ def test_legacy_document_locator_limitation_is_visible_to_result_readers():
 
 def test_document_paragraph_survives_adaptation_review_and_export():
     from finance_multiagent.data.financekb import normalize_result
-    from finance_multiagent.services.result_quality import Claim, check_claim
-    from finance_multiagent.services.result_delivery import safe_source_value
+    from finance_multiagent.delivery.results.result_quality import Claim, check_claim
+    from finance_multiagent.delivery.results.result_delivery import safe_source_value
 
     item, = normalize_result("financekb", "search_research", {"hits": [
         {"doc_id": "doc", "paragraph": 4, "text": "来自第四段"}]}).items

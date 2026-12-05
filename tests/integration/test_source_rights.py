@@ -19,7 +19,7 @@ from finance_multiagent.provenance import evidence
 from finance_multiagent.knowledge import knowledge_cleanup
 from finance_multiagent.runtime.roots import branch_runtime, root_execution
 from finance_multiagent.runtime.planning import planning_runtime
-from finance_multiagent.services import sandbox_store
+from finance_multiagent.execution.sandbox import sandbox_store
 from finance_multiagent.runtime.subagents import subagents
 from finance_multiagent.core.clock import now
 
@@ -138,7 +138,7 @@ def test_expiry_erases_only_exact_key_including_versions_and_delete_markers(fact
 def test_derived_rights_and_historical_views(factory, planned, source):
     from finance_multiagent.api.planning import task_view
     from finance_multiagent.db.execution import PlanRun
-    from finance_multiagent.services.sandbox_contract import PythonProgram
+    from finance_multiagent.execution.sandbox.sandbox_contract import PythonProgram
 
     grant, call, _ = source
     store = object_store()

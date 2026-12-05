@@ -9,7 +9,7 @@ import yaml
 from finance_multiagent.core.domain import DomainError
 from finance_multiagent.core.ids import encode_id
 from finance_multiagent.runtime.planning import plans
-from finance_multiagent.services.skills import PACK_ROOT
+from finance_multiagent.execution.skills import PACK_ROOT
 
 SNAPSHOT = yaml.safe_load(
     (PACK_ROOT / "report_comment" / "workflow.yaml").read_text(encoding="utf-8")

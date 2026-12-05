@@ -11,7 +11,7 @@ from finance_multiagent.api import approvals as approval_api
 from finance_multiagent.api.planning import report_fields
 from finance_multiagent.core.domain import DomainError
 from finance_multiagent.runtime.planning import plan_executor, plans
-from finance_multiagent.services import report_workflow, reports
+from finance_multiagent.delivery.reports import report_workflow, reports
 
 
 @pytest.fixture
@@ -235,7 +235,7 @@ def test_repair_filter_is_scoped_to_visible_workspace_or_assignee(monkeypatch):
 def test_reject_does_not_enqueue_resume(monkeypatch):
     from finance_multiagent.api import approvals as approval_api
     from finance_multiagent.events import outbox
-    from finance_multiagent.services.reports import QUALITATIVE_SCHEMA
+    from finance_multiagent.delivery.reports.reports import QUALITATIVE_SCHEMA
 
     user = SimpleNamespace(id=uuid4(), role="approver", status="active")
     approval = SimpleNamespace(

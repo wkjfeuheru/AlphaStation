@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from finance_multiagent.api.deps import db_session, request_id
 from finance_multiagent.api.present import page
-from finance_multiagent.services import connectors
+from ..execution import connectors
 
 router = APIRouter(prefix="/api/v1")
 

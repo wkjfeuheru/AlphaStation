@@ -12,11 +12,11 @@ from finance_multiagent.db.models import Plan, Workspace
 from ..core.domain import DomainError
 from ..core.ids import encode_id, new_uuid
 from ..runtime.roots import research_controls, root_execution as root
-from ..services import result_delivery as results, result_exports
+from ..delivery.results import result_delivery as results, result_exports
 from ..governance.access import current_user, network_admin, owned_workspace, parse_id
 from ..governance.audit import record as audit
 from ..core.clock import now
-from finance_multiagent.services.result_quality import Format, Purpose, ResultBody
+from ..delivery.results.result_quality import Format, Purpose, ResultBody
 from ..runtime.tasks.task_graph import require
 
 router = APIRouter(prefix="/api/v1")
@@ -443,7 +443,7 @@ def budget_decision(s, row, body, request):
     legacy_wait = bool(wait_event and row.detail.get("resume_wait_seq")==wait_event.seq)
     if (plan.execution_status=="WAITING" and not plan.pause_requested and wait_event and
             (wait_event.payload.get("reason") in {"quota_exceeded","budget_exceeded"} or legacy_wait)):
-        from ..services.result_runtime import current
+        from ..delivery.results.result_runtime import current
         result, delivery, process = current(s,plan)
         review_wait = bool(process and (plan.orchestration or {}).get("review_budget_wait") == str(process.id))
         if legacy_wait and row.detail.get("previous_blocker") and delivery:

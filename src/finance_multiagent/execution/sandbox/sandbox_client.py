@@ -5,7 +5,7 @@ from time import monotonic
 
 import httpx
 
-from ..core.domain import DomainError
+from ...core.domain import DomainError
 
 
 @lru_cache(maxsize=1)

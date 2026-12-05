@@ -20,12 +20,12 @@ from ...core.domain import DomainError
 from ...core.ids import encode_id, new_uuid
 from ...governance import execution_budget as budget
 from ..roots import root_execution as root
-from ...services import skills
+from ...execution import skills
 from . import subagent_roles as roles, subagents
-from finance_multiagent.services.artifact_content import read_artifact
+from ...delivery.artifacts.artifact_content import read_artifact
 from ...core.clock import now
 from ..tasks.execution_context import INVOCATION
-from finance_multiagent.services.sandbox_contract import PYTHON_TOOL, PythonProgram
+from ...execution.sandbox.sandbox_contract import PYTHON_TOOL, PythonProgram
 from ..tasks.task_graph import digest, require
 
 
@@ -132,7 +132,7 @@ def permitted(plan, name, *, capability=None):
 
 def tool_contract(plan, name):
     if name == PYTHON_TOOL:
-        from ...services.sandbox_client import images
+        from ...execution.sandbox.sandbox_client import images
         image = images().get("python")
         if plan.orchestration["constraints"].get("no_code") or not image:
             return None
@@ -311,7 +311,7 @@ def _read_frozen(session, plan, run, owner, ref, allowed_kinds, offset=0):
         from finance_multiagent.provenance.evidence import read_item
         return read_item(session,row)
     if kind == "art" and "/review/" in row.logical_id:
-        from finance_multiagent.services.result_exports import artifact_access
+        from ...delivery.results.result_exports import artifact_access
         artifact_access(session, row)
         require((row.size_bytes or 0) <= 700000, "payload_too_large", "审核材料超出读取上限")
         text = read_artifact(row).decode("utf-8")

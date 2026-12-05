@@ -16,8 +16,8 @@ from finance_multiagent.db.session import session_factory
 from ..core.domain import DomainError
 from ..core.ids import encode_id, new_uuid
 from ..runtime.planning import plans
-from ..services import skills
-from finance_multiagent.services.artifact_content import read_artifact
+from ..execution import skills
+from ..delivery.artifacts.artifact_content import read_artifact
 from ..governance.access import current_user, owned_workspace, parse_id
 from ..governance.audit import record
 from ..core.clock import now
@@ -96,7 +96,7 @@ def task_view(s, t, history=False):
     }
     if history:
         from finance_multiagent.db.sandbox import SandboxExecution
-        from finance_multiagent.services.sandbox_store import public
+        from ..execution.sandbox.sandbox_store import public
 
         view["sandbox_executions"] = [public(item) for item in s.scalars(select(SandboxExecution)
             .where(SandboxExecution.task_id == t.id).order_by(SandboxExecution.queued_at.desc()).limit(32))]
@@ -194,7 +194,7 @@ def plan_view(s, p, detail=False, batch=None):
     if root:
         from finance_multiagent.db.execution import PlanRun, BudgetAccount
         from finance_multiagent.events.cursor import encode
-        from finance_multiagent.services.result_delivery import public_run_ports, status_view
+        from ..delivery.results.result_delivery import public_run_ports, status_view
         view.update(execution_status=p.execution_status, execution_mode=p.execution_mode or ('direct' if p.source == 'direct' else None),
             current_plan_run_id=encode_id('prun', p.current_plan_run_id) if p.current_plan_run_id else None,
             snapshot_seq=p.event_seq,
@@ -614,7 +614,7 @@ def resume(plan_id: str, request: Request, s: Session = DB):
         audit(s, p, 'resume', request)
         s.commit()
         return plan_view(s, p)
-    from finance_multiagent.services.release_control import require_resumption
+    from ..delivery.release_control import require_resumption
 
     require_resumption(s, p.id)
     require(p.pause_requested and p.status in {"waiting", "running"}, "plan_not_paused", "计划没有暂停")
@@ -715,8 +715,8 @@ def plan_sources(
 
 def report_fields(s, row):
     from ..db.approvals import Approval
-    from ..services.reports import FINAL
-    from ..services.report_workflow import report_metadata
+    from ..delivery.reports.reports import FINAL
+    from ..delivery.reports.report_workflow import report_metadata
 
     if row.kind not in {"draft", "report_json", *FINAL}:
         return {}
@@ -755,9 +755,9 @@ def report_fields(s, row):
 
 
 def assert_exportable(s, row, download):
-    from ..services.reports import FINAL
+    from ..delivery.reports.reports import FINAL
     from finance_multiagent.provenance.evidence import require_artifact_access
-    from finance_multiagent.services.result_exports import artifact_access
+    from ..delivery.results.result_exports import artifact_access
 
     require_artifact_access(s,row,"export" if download else "read")
     export = artifact_access(s, row)

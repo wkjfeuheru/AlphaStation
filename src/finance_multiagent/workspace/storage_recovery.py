@@ -25,7 +25,7 @@ def process_one(session):
     keys = {"target": target, "kind": kind}
     try:
         if kind == "sandbox":
-            from ..services import sandbox_client
+            from ..execution.sandbox import sandbox_client
             sandbox_client.release(target)
         else:
             from . import workspaces

@@ -199,9 +199,9 @@ def test_retention_keeps_historical_audit_for_retained_result(factory,planned):
     from datetime import timedelta
     from uuid import uuid4
     from finance_multiagent.governance import retention
-    from finance_multiagent.services import result_delivery
+    from finance_multiagent.delivery.results import result_delivery
     from finance_multiagent.runtime.roots import root_execution as root
-    from finance_multiagent.services.result_quality import ResultBody
+    from finance_multiagent.delivery.results.result_quality import ResultBody
     from finance_multiagent.db.models import AuditLog
     from finance_multiagent.core.clock import now
     with factory() as s:

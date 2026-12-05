@@ -4,7 +4,8 @@ from pathlib import Path
 import pytest
 
 from finance_multiagent.core.domain import DomainError
-from finance_multiagent.services import contracts, memo, skills
+from finance_multiagent.delivery import contracts, memo
+from finance_multiagent.execution import skills
 
 PACK_ROOT = Path(skills.PACK_ROOT)
 RESEARCH_PACKS = [

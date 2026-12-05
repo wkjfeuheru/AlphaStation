@@ -1,6 +1,6 @@
 import pytest
 
-from finance_multiagent.services import result_quality as q
+from finance_multiagent.delivery.results import result_quality as q
 
 
 @pytest.mark.parametrize(("op", "values"), [

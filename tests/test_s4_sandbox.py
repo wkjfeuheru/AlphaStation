@@ -3,7 +3,7 @@ from pydantic import ValidationError
 
 
 def test_stage_specs_reject_unsafe_paths_and_implicit_tools():
-    from finance_multiagent.services.sandbox_contract import Program
+    from finance_multiagent.execution.sandbox.sandbox_contract import Program
 
     program = Program(code="export default async () => ({summary:'ok'})",
                       tools=["python.execute"], required_outputs=["out.csv"])
@@ -18,7 +18,7 @@ def test_stage_specs_reject_unsafe_paths_and_implicit_tools():
 
 
 def test_call_frame_carries_identity_but_cannot_declare_permissions():
-    from finance_multiagent.services.sandbox_contract import CallFrame
+    from finance_multiagent.execution.sandbox.sandbox_contract import CallFrame
 
     raw = {"protocol_version":1,"stage_id":"137e72e1-333d-4a3c-9d89-10843a5c180f",
            "request_id":"prices.A","call_seq":1,"tool_ref":"fixture::quote","schema_version":"sha256:abc","arguments":{}}
@@ -29,7 +29,7 @@ def test_call_frame_carries_identity_but_cannot_declare_permissions():
 
 
 def test_nested_compute_uses_remaining_outer_wall_clock():
-    from finance_multiagent.services.sandbox_contract import policy
+    from finance_multiagent.execution.sandbox.sandbox_contract import policy
 
     assert policy("javascript").seconds == 120
     assert policy("python").memory == 2 * 1024**3

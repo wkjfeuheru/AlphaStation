@@ -70,7 +70,7 @@ def research(thread_id: str, session: Session = Depends(db_session)):
         PlanEvent.plan_id==Plan.id, PlanEvent.type=="plan.created").order_by(PlanEvent.seq).limit(1).scalar_subquery()
     rows = session.execute(select(Plan,origin).where(Plan.origin_thread_id==thread.id,
         Plan.workspace_id==thread.workspace_id).order_by(Plan.created_at.desc(),Plan.id.desc()).limit(100))
-    from finance_multiagent.services.result_delivery import status_view
+    from ..delivery.results.result_delivery import status_view
     return {"items":[{"id":encode_id("pl",plan.id), "title":plan.title, "origin_turn_id":turn_id,
         "execution_mode":plan.execution_mode, "execution_status":plan.execution_status or plan.status,
         "mode_rationale":plan.mode_rationale, "can_supplement":bool(plan.orchestration and

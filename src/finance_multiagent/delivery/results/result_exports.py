@@ -9,14 +9,14 @@ from sqlalchemy import and_, or_, select
 from finance_multiagent.db import delivery as db
 from finance_multiagent.db.models import Artifact, Plan
 from finance_multiagent.db.session import session_factory
-from ..core.domain import DomainError
-from ..core.ids import encode_id, new_uuid
-from ..core.infra import bucket_name, object_store
+from ...core.domain import DomainError
+from ...core.ids import encode_id, new_uuid
+from ...core.infra import bucket_name, object_store
 from . import result_delivery as delivery, result_render
-from ..runtime.roots import root_execution as root
-from ..core.clock import now
-from finance_multiagent.services.result_quality import ResultBody
-from ..runtime.tasks.task_graph import require
+from ...runtime.roots import root_execution as root
+from ...core.clock import now
+from .result_quality import ResultBody
+from ...runtime.tasks.task_graph import require
 
 LOG = logging.getLogger(__name__)
 LEASE = timedelta(seconds=180)
@@ -37,7 +37,7 @@ def enqueue(session, record, format, *, requested=False):
 def retry(session, row):
     require(row.status == "failed", "state_conflict", "只能重试已明确失败的导出")
     _, _, plan = scope(session, row)
-    from ..governance import execution_budget
+    from ...governance import execution_budget
     key = f"export:{row.id}:retry:{row.attempt + 1}"
     execution_budget.hold(session, plan.id, "recoveries", key, 1, closure=True)
     execution_budget.settle(session, plan.id, "recoveries", key, 1)
@@ -81,7 +81,7 @@ def artifact_access(session, artifact):
 
 
 def claim(session, job_id=None):
-    from .release_control import permit_work
+    from ..release_control import permit_work
 
     if not permit_work(session):
         return None

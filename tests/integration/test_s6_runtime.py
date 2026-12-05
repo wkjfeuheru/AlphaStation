@@ -16,10 +16,10 @@ from sqlalchemy import select
 from finance_multiagent.db import delivery as db
 from finance_multiagent.db.models import Plan
 from finance_multiagent.core.ids import encode_id
-from finance_multiagent.services import result_delivery, result_exports, result_quality, result_runtime
+from finance_multiagent.delivery.results import result_delivery, result_exports, result_quality, result_runtime
 from finance_multiagent.runtime.roots import root_execution as root
 from finance_multiagent.core.clock import now
-from finance_multiagent.services.result_quality import ResultBody
+from finance_multiagent.delivery.results.result_quality import ResultBody
 
 pytestmark = pytest.mark.skipif(os.getenv("FMA_S1_TEST") != "1", reason="isolated S6 database required")
 
@@ -78,8 +78,8 @@ def test_required_pdf_failure_is_explicit_and_retry_does_not_rerun_research(fact
     from docx import Document
     from finance_multiagent.db.execution import PlanRun
     from finance_multiagent.db.models import Artifact
-    from finance_multiagent.services.artifact_content import read_artifact
-    from finance_multiagent.services import result_render
+    from finance_multiagent.delivery.artifacts.artifact_content import read_artifact
+    from finance_multiagent.delivery.results import result_render
 
     configuration(factory, planned, formats=("pdf", "docx"))
     disclosures = ["固定汇率假设", "历史区间有限", "海外覆盖有限"]
@@ -251,7 +251,7 @@ def test_data_exports_bind_evidence_and_block_after_revocation(factory, planned)
     from finance_multiagent.db.knowledge import EvidenceItem, ProvenanceAccess, SourcePolicy
     from finance_multiagent.db.models import Artifact, ProvenanceRecord
     from finance_multiagent.core.domain import DomainError
-    from finance_multiagent.services.artifact_content import read_artifact
+    from finance_multiagent.delivery.artifacts.artifact_content import read_artifact
 
     configuration(factory, planned, formats=("csv", "xlsx"))
     with factory() as session:

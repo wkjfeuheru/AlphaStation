@@ -214,7 +214,7 @@ def finish_direct(session, owner, plan, run, outputs, usage, checkpoint):
     if not config:
         root.finish(session, owner, outputs, usage=usage, checkpoint=checkpoint)
         return
-    from finance_multiagent.services import result_quality, result_runtime
+    from ...delivery.results import result_quality, result_runtime
     body = result_quality.ResultBody.model_validate(outputs.pop("structured_result", None) or
                                                      {"summary": outputs.get("summary") or "研究结果待核验"})
     if config["purpose"] != "internal_research" and body.kind == "answer":
@@ -271,7 +271,7 @@ _next_recovery = 0.0
 def schedule(pool, branch_pool=None):
     from . import branch_runtime
     from ..planning import planning_runtime
-    from ...services.release_control import permit_work
+    from ...delivery.release_control import permit_work
 
     _futures.difference_update(f for f in tuple(_futures) if f.done())
     _branch_futures.difference_update(f for f in tuple(_branch_futures) if f.done())

@@ -11,7 +11,8 @@ from finance_multiagent.db.models import Artifact, Plan, Task, TaskRun, Thread, 
 from finance_multiagent.db.orchestration import Dependency, PlanEvent, Workflow
 from finance_multiagent.events.store import append_event, lock_thread, publish_thread
 from ...core.ids import encode_id, new_uuid
-from finance_multiagent.services import pure_calculation, skills
+from ...execution.calc import pure_calculation
+from ...execution import skills
 from ...core.domain import DomainError
 from ...governance.access import current_user, owned_workspace
 from ...core.clock import now
@@ -200,7 +201,7 @@ def entry_task(session, plan, spec):
         "invalid_argument",
         "任务说明和输出契约必须是对象",
     )
-    from ...services.reports import HANDLER_VERSIONS
+    from ...delivery.reports.reports import HANDLER_VERSIONS
 
     versions = (
         {spec["task_key"]: HANDLER_VERSIONS[spec["task_key"]]}
@@ -258,7 +259,7 @@ def validate_inputs(source, inputs, *, chat_literals=False):
 
 
 def create(session, body, *, turn_id=None):
-    from finance_multiagent.services.release_control import require_admission
+    from ...delivery.release_control import require_admission
 
     user = current_user(session)
     ws = owned_workspace(session, user, body.get("workspace_id"))

@@ -114,7 +114,7 @@ def test_b06_unknown_usage_keeps_reservation():
 def test_report_risk_section_uses_frozen_dates_without_optional_indicator_suggestions(monkeypatch):
     import json
     from uuid import uuid4
-    from finance_multiagent.services import report_writer
+    from finance_multiagent.delivery.reports import report_writer
 
     def model(**kwargs):
         assert kwargs.get("prompt") == "frozen Leader context + focus"

@@ -4,11 +4,11 @@ from decimal import Decimal
 import json
 import re
 
-from ..agent.runtime import run_agent
-from ..core.domain import DomainError
+from ...agent.runtime import run_agent
+from ...core.domain import DomainError
 from .report_evidence import METRICS, format_context
 from .reports import GAP, LIMITATIONS, SECTIONS, compile_report, single_statement
-from ..runtime.tasks.task_graph import require
+from ...runtime.tasks.task_graph import require
 
 
 VALUATION_METHOD = "静态市盈率按最近披露的年度基本每股收益和行情快照计算。"

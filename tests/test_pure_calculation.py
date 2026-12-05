@@ -33,7 +33,7 @@ def test_invalid_calculation_never_falls_back_to_research(source, inputs):
 
 
 def test_pure_calculation_emits_replayable_receipt_and_does_not_call_an_llm(monkeypatch):
-    from finance_multiagent.services import pure_calculation as calc
+    from finance_multiagent.execution.calc import pure_calculation as calc
     spec = parameters()
     inputs = calc.freeze_inputs(spec, actor="us_test")
     plan = Row(id=uuid4(), workspace_id=uuid4(), inputs=inputs, source="direct")
@@ -59,7 +59,7 @@ def test_pure_calculation_emits_replayable_receipt_and_does_not_call_an_llm(monk
 
 
 def test_chat_calculator_binds_original_literals_and_normalizes_units():
-    from finance_multiagent.services import pure_calculation as calc
+    from finance_multiagent.execution.calc import pure_calculation as calc
     message = "收入从 1,000万元 增至 0.125亿元，增长率是多少？"
     turn = Row(id=uuid4(), input_json={"content": message})
     frozen = calc.freeze_inputs(parameters(values=["1,000万元", "0.125亿元"]), actor="us_demo", turn=turn)
@@ -86,7 +86,7 @@ def test_chat_calculator_binds_original_literals_and_normalizes_units():
     ("2e3 和 4 求和", ["3", "4"]),
 ])
 def test_chat_rejects_unbound_operands(question, values):
-    from finance_multiagent.services import pure_calculation as calc
+    from finance_multiagent.execution.calc import pure_calculation as calc
     with pytest.raises(DomainError):
         calc.freeze_inputs(parameters("add", values), actor="us_demo",
                            turn=Row(id=uuid4(), input_json={"content":question}))
@@ -99,7 +99,7 @@ def test_chat_rejects_unbound_operands(question, values):
     ("求 10 USD 和 2美元 的和", "add", ["10 USD", "2美元"], "12", "美元"),
 ])
 def test_natural_language_arithmetic_preserves_units(message, operation, values, result, unit):
-    from finance_multiagent.services import pure_calculation as calc
+    from finance_multiagent.execution.calc import pure_calculation as calc
 
     frozen = calc.freeze_inputs(parameters(operation, values), actor="us_demo",
                                 turn=Row(id=uuid4(), input_json={"content":message}))

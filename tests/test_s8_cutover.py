@@ -6,7 +6,7 @@ import pytest
 
 
 def test_admission_distinguishes_existing_requests_and_sealed_state():
-    from finance_multiagent.services.release_control import admits
+    from finance_multiagent.delivery.release_control import admits
 
     closed = datetime.now(timezone.utc)
     assert admits("open", closed)
@@ -18,7 +18,7 @@ def test_admission_distinguishes_existing_requests_and_sealed_state():
 
 def test_cutover_requires_version_and_no_unresolved_operations():
     from finance_multiagent.core.domain import DomainError
-    from finance_multiagent.services.release_control import verify_transition
+    from finance_multiagent.delivery.release_control import verify_transition
 
     state = SimpleNamespace(mode="draining", version=2)
     assert verify_transition(state, "sealed", 2, {})
