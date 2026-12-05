@@ -123,7 +123,7 @@ def test_worker_uses_current_initiator_authority(factory, planned, monkeypatch, 
         s.commit()
     observed = []
     def create_draft(session, claimed, token):
-        from finance_multiagent.services import automations
+        from finance_multiagent.automation import automations
         from finance_multiagent.db.models import AuditLog
         caller = current_user(session)
         observed.append(caller.id)

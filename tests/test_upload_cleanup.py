@@ -9,8 +9,8 @@ from uuid import uuid4
 import pytest
 
 from finance_multiagent.core.domain import DomainError
-from finance_multiagent.services import knowledge_cleanup as cleanup
-from finance_multiagent.services.workspace_roots import HostFS
+from finance_multiagent.knowledge import knowledge_cleanup as cleanup
+from finance_multiagent.workspace.workspace_roots import HostFS
 
 
 def test_default_deployment_shares_api_and_worker_bind_mounts():
@@ -73,7 +73,7 @@ def test_worker_retries_after_staging_and_after_unlink(upload):
 
 def test_upload_audit_flush_failure_rolls_back_and_removes_only_new_bytes(tmp_path, monkeypatch):
     from io import BytesIO
-    from finance_multiagent.services import files
+    from finance_multiagent.workspace import files
 
     user = SimpleNamespace(id=uuid4())
     workspace = SimpleNamespace(id=uuid4(), status="active", root_path=None)

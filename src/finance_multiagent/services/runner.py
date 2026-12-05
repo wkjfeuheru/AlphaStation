@@ -23,7 +23,7 @@ from finance_multiagent.services import pure_calculation, turn_queue
 from finance_multiagent.services.budget import ModelBudget
 from ..core.clock import now
 from finance_multiagent.services.release_control import permit_work
-from finance_multiagent.services.research import _direct_result, admit_turn, discovery, make_calculator_tool, recovered_plans, routed_research_tool
+from ..knowledge.research import _direct_result, admit_turn, discovery, make_calculator_tool, recovered_plans, routed_research_tool
 
 
 def skill_cards(session):
@@ -159,8 +159,8 @@ def execute_turn(session, turn_id, token):
             content += "\n附件沿用原 file_id 与 sha256，使用 files_read 按绑定读取。"
         if turn.skill_binding:
             content += "\n本回合选定技能：" + json.dumps(turn.skill_binding, ensure_ascii=False)
-        from finance_multiagent.services.research_memory import leader_tools as memory_tools
-        from finance_multiagent.services.workspace_files import leader_tools as file_tools
+        from ..knowledge.research_memory import leader_tools as memory_tools
+        from ..workspace.workspace_files import leader_tools as file_tools
         from finance_multiagent.db.models import Workspace
         workspace = session.get(Workspace, turn.workspace_id)
         cards = skill_cards(session)
@@ -171,7 +171,7 @@ def execute_turn(session, turn_id, token):
         )
         if turn.input_json.get("memory_event_id"):
             content += "\n宿主已保存用户明确要求的长期偏好。"
-        from finance_multiagent.services.automation_draft import draft_tool
+        from ..automation.automation_draft import draft_tool
         tools = [routed_research_tool(turn, should_stop),
                  make_calculator_tool(turn, should_stop, recovered=receipts), draft_tool(turn, token), discovery(turn.skill_binding),
                  *memory_tools(turn), *file_tools(turn)]

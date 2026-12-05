@@ -4,7 +4,7 @@ from sqlalchemy import select
 from finance_multiagent.api.deps import request_id
 from finance_multiagent.api.planning import DB, paginate
 from finance_multiagent.db.automation import Automation, AutomationJob
-from finance_multiagent.services import automation_runs, automations
+from ..automation import automation_runs, automations
 
 router = APIRouter(prefix="/api/v1/automations")
 
@@ -22,7 +22,7 @@ def create_automation(body: dict, request: Request, idempotency_key: str | None 
 
 @router.get("/sources")
 def sources(workspace_id: str, s=DB):
-    from finance_multiagent.services.automation_rules import list_sources
+    from ..automation.automation_rules import list_sources
 
     return list_sources(s, workspace_id)
 

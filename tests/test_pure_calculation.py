@@ -131,7 +131,7 @@ def test_direct_ack_cannot_report_pure_success_without_committed_artifact(monkey
     import json
     from contextlib import nullcontext
     from unittest.mock import Mock
-    from finance_multiagent.services import research
+    from finance_multiagent.knowledge import research
 
     db = Mock()
     plan = Row(status="succeeded", inputs=parameters())
@@ -164,7 +164,7 @@ def test_leader_calculator_creates_a_compute_only_plan(monkeypatch):
     import json
     from contextlib import nullcontext
     from unittest.mock import Mock
-    from finance_multiagent.services import research
+    from finance_multiagent.knowledge import research
     from finance_multiagent.data.surface import turn_surface
 
     assert "calculator" in [tool.qualified_name for tool in turn_surface()]

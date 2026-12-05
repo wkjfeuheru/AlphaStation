@@ -74,7 +74,7 @@ def test_stale_tokens_are_never_published(monkeypatch):
 def test_reclaimed_turn_reuses_committed_plan_with_new_model_call_id(monkeypatch):
     import json
     from contextlib import nullcontext
-    from finance_multiagent.services import research
+    from finance_multiagent.knowledge import research
     from finance_multiagent.services.task_graph import digest
 
     turn = SimpleNamespace(id=uuid4(), thread_id=uuid4(), workspace_id=uuid4(), skill_binding=None)

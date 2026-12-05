@@ -8,9 +8,9 @@ import pytest
 from finance_multiagent.data.surface import classify_tool, turn_surface
 from finance_multiagent.core.domain import DomainError
 from finance_multiagent.core.ids import encode_id
-from finance_multiagent.services import workspace_files
+from finance_multiagent.workspace import workspace_files
 from finance_multiagent.services.direct_plan import LEADER_DIRECT_CAPABILITIES
-from finance_multiagent.services.file_store import FileStore
+from finance_multiagent.workspace.file_store import FileStore
 
 ROOT = Path(__file__).resolve().parents[1]
 

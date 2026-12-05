@@ -16,7 +16,8 @@ from finance_multiagent.core.domain import DomainError
 from finance_multiagent.core.ids import decode_id, encode_id
 from finance_multiagent.core.infra import bucket_name, object_store
 from finance_multiagent.provenance import evidence
-from finance_multiagent.services import branch_runtime, knowledge_cleanup, planning_runtime, root_execution, sandbox_store, subagents
+from finance_multiagent.knowledge import knowledge_cleanup
+from finance_multiagent.services import branch_runtime, planning_runtime, root_execution, sandbox_store, subagents
 from finance_multiagent.core.clock import now
 
 pytestmark = pytest.mark.skipif(os.getenv("FMA_S5_TEST") != "1", reason="isolated rights and storage tests")

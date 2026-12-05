@@ -321,7 +321,7 @@ def _read_frozen(session, plan, run, owner, ref, allowed_kinds, offset=0):
             "payload_too_large", "冻结材料不支持该偏移量或内容过长")
     if kind == "file":
         require(permitted(plan, "files.read", capability="files"), "permission_denied", "工作区附件读取未获授权")
-        from .workspace_files import invoke
+        from ..workspace.workspace_files import invoke
         return invoke(session, plan.workspace_id, "files.read", {"file_id": ref, "sha256": row.sha256})
     return {"ref": ref, "text": read_artifact(row).decode("utf-8", errors="replace")[:24000]}
 

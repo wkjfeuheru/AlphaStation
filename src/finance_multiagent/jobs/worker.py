@@ -51,7 +51,7 @@ def main():
     threading.Thread(target=serve_knowledge,args=(stopping,),name="knowledge-worker",daemon=True).start()
     from finance_multiagent.services.result_exports import serve as serve_exports
     threading.Thread(target=serve_exports, args=(stopping,), name="export-worker", daemon=True).start()
-    from finance_multiagent.services.storage_recovery import serve as serve_cleanup
+    from ..workspace.storage_recovery import serve as serve_cleanup
     threading.Thread(target=serve_cleanup,args=(stopping,),name="storage-cleanup",daemon=True).start()
     bootstrapped = False
     next_metrics = 0.0

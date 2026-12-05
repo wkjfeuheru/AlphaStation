@@ -2,7 +2,7 @@ from types import SimpleNamespace
 
 from finance_multiagent.db.workspace_names import format_duplicate_workspace_names, is_workspace_name_conflict
 from finance_multiagent.core.domain import DomainError
-from finance_multiagent.services.workspaces import raise_name_conflict
+from finance_multiagent.workspace.workspaces import raise_name_conflict
 
 
 class FakeIntegrity(Exception):

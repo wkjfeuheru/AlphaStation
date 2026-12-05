@@ -97,7 +97,7 @@ def search_assets(session,workspace,query="",*,include_archived=False):
 def _entries_pdf(raw):
     from pypdf import PdfReader
     from time import monotonic
-    from .page_ocr import extract
+    from ..knowledge.page_ocr import extract
     deadline = monotonic() + 25
     reader = PdfReader(BytesIO(raw))
     for number,page in enumerate(reader.pages[:MAX_ITEMS+1],1):
@@ -156,7 +156,7 @@ def _entries_excel(raw):
 
 def parse(session,plan,file_id):
     from itertools import islice
-    from finance_multiagent.services.workspace_files import verified_stream
+    from .workspace_files import verified_stream
     require(any(isinstance(item,dict) and item.get("file_id")==file_id for item in plan.inputs.get("attachments",[])),
             "permission_denied","文件未绑定至研究")
     file = file_for(session,plan.workspace_id,file_id,lock=True)

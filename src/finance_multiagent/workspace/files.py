@@ -12,9 +12,9 @@ from ..core.ids import encode_id, new_uuid
 from finance_multiagent.services.access import can_access_workspace, current_user, fs_root, network_admin, owned_workspace, parse_id
 from finance_multiagent.services.audit import record
 from ..core.clock import now
-from finance_multiagent.services.file_store import FileStore, MAX_BYTES, allowed_upload, normalize_relpath, preview_prefix
+from .file_store import FileStore, MAX_BYTES, allowed_upload, normalize_relpath, preview_prefix
 from ..core.paging import decode_cursor, slice_page, typed
-from finance_multiagent.services.workspaces import _limit, policy_from_env
+from .workspaces import _limit, policy_from_env
 
 STORE = FileStore()
 
@@ -74,7 +74,7 @@ def upload_file(session: Session, workspace_id, path, filename, content_type, st
     root = fs_root(workspace, policy)
     uri = str(STORE.uri_for(root, ident))
     if workspace.root_path:
-        from finance_multiagent.services.file_store import checked_upload_path
+        from .file_store import checked_upload_path
         checked_upload_path(uri, ident, workspace.id, policy)
     try:
         digest, size = STORE.write_stream(root, ident, stream)
@@ -98,7 +98,7 @@ def upload_file(session: Session, workspace_id, path, filename, content_type, st
         record(session, workspace_id=workspace.id, actor=user, action="file.upload", target_type="file",
                target_id=ident, detail={"path": relative, "sha256": digest, "name": row.name}, request_id=request_id)
         if plan is not None:
-            from finance_multiagent.services.research_files import attach
+            from .research_files import attach
             attach(session, plan, encode_id("file", row.id), expected=digest)
         session.commit()
     except Exception as error:
@@ -144,7 +144,7 @@ def remove_file(session: Session, public_id, confirmed, request_id):
     row = _file_row(session, user, public_id)
     if row.removed_at is not None:
         return
-    from finance_multiagent.services.knowledge_cleanup import impact
+    from ..knowledge.knowledge_cleanup import impact
     if impact(session,session.get(File,row.id,with_for_update=True,populate_existing=True))["blocked"]:
         raise DomainError("evidence_dependency","附件仍是研究或对话的保留材料")
     stamp = now()

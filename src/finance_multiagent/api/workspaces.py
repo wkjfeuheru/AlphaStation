@@ -4,9 +4,9 @@ from sqlalchemy.orm import Session
 
 from finance_multiagent.api.deps import db_session, request_id
 from finance_multiagent.api.present import page
-from finance_multiagent.services import files as file_service
+from ..workspace import files as file_service
 from finance_multiagent.services import threads as thread_service
-from finance_multiagent.services import workspaces as workspace_service
+from ..workspace import workspaces as workspace_service
 
 router = APIRouter(prefix="/api/v1")
 

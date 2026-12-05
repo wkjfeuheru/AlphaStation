@@ -104,7 +104,7 @@ def verify_claim_guards(workspace, threads):
         db.commit()
         try:
             from types import SimpleNamespace
-            from finance_multiagent.services.research import make_plan_tool
+            from finance_multiagent.knowledge.research import make_plan_tool
             stale = SimpleNamespace(id=successor.id, thread_id=successor.thread_id, workspace_id=successor.workspace_id,
                                     input_json={}, skill_binding=None, lease_token=uuid4())
             for operation in (

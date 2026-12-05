@@ -10,7 +10,7 @@ from threading import Event
 from sqlalchemy.exc import SQLAlchemyError
 
 from finance_multiagent.db.session import session_factory
-from finance_multiagent.services.automation_runs import dispatch_due
+from ..automation.automation_runs import dispatch_due
 
 log = logging.getLogger(__name__)
 

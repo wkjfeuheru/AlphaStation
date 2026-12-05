@@ -133,7 +133,7 @@ def _handle(session, row):
                 from finance_multiagent.services import planning_runtime, root_execution
                 planning_runtime.advance(session, root_execution.locked(session, item.plan_id), event=item)
             elif item.type == "plan.succeeded":
-                from finance_multiagent.services.research_memory import completed
+                from ..knowledge.research_memory import completed
                 completed(session,item)
         if item.type in {"delivery.completed", "delivery.action_required", "export.completed", "export.failed", "plan.failed"}:
             from finance_multiagent.services.notifications import publish_research_event
@@ -142,7 +142,7 @@ def _handle(session, row):
         return
     if topic == "automation.dispatch":
         from ..core.infra import redis_client
-        from finance_multiagent.services.automation_runs import STREAM
+        from ..automation.automation_runs import STREAM
         with redis_client() as client:
             client.xadd(STREAM, {"job_id": payload["job_id"]}, maxlen=10000)
     elif topic == "notification.create":

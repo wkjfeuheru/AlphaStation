@@ -23,7 +23,7 @@ def test_memory_interrupted_publication_version_and_scope(factory,planned,monkey
     from finance_multiagent.data import embedding
     from finance_multiagent.db.knowledge import MemoryHead,MemoryJob
     from finance_multiagent.core.domain import DomainError
-    from finance_multiagent.services import research_memory as memory
+    from finance_multiagent.knowledge import research_memory as memory
     from finance_multiagent.core.clock import now
 
     workspace,actor = scope(factory,planned)
@@ -107,7 +107,7 @@ def test_authorized_financekb_evidence_and_expiry(factory,planned,monkeypatch):
     from finance_multiagent.core.domain import DomainError
     from finance_multiagent.core.ids import decode_id
     from finance_multiagent.provenance import evidence
-    from finance_multiagent.services import knowledge_cleanup
+    from finance_multiagent.knowledge import knowledge_cleanup
     from finance_multiagent.core.clock import now
 
     workspace,_ = scope(factory,planned)
@@ -237,7 +237,8 @@ def test_file_binding_parsing_archive_and_deletion_protection(factory,planned,tm
     from finance_multiagent.db.models import Plan
     from finance_multiagent.core.domain import DomainError
     from finance_multiagent.core.ids import encode_id
-    from finance_multiagent.services import files,research_files,knowledge_cleanup
+    from finance_multiagent.knowledge import knowledge_cleanup
+    from finance_multiagent.workspace import files, research_files
     from finance_multiagent.services.auth import actor_id
     from finance_multiagent.core.clock import now
 
@@ -268,7 +269,7 @@ def test_binding_failure_rolls_back_uploaded_file_and_audit(factory, planned, tm
     from finance_multiagent.db.models import Plan
     from finance_multiagent.core.domain import DomainError
     from finance_multiagent.core.ids import encode_id
-    from finance_multiagent.services import files
+    from finance_multiagent.workspace import files
     from finance_multiagent.services.auth import actor_id
 
     workspace, actor = scope(factory, planned)

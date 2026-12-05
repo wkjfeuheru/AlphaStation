@@ -3,8 +3,8 @@ from pathlib import PurePosixPath
 import pytest
 
 from finance_multiagent.core.domain import DomainError
-from finance_multiagent.services.file_store import FileStore
-from finance_multiagent.services.workspace_roots import RootPolicy, occupied_bind_paths, validate_bind_root
+from finance_multiagent.workspace.file_store import FileStore
+from finance_multiagent.workspace.workspace_roots import RootPolicy, occupied_bind_paths, validate_bind_root
 
 
 class MemoryFS:

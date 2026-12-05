@@ -9,8 +9,8 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from finance_multiagent.agent.context import compact
 from finance_multiagent.api import files
 from finance_multiagent.core.domain import DomainError
-from finance_multiagent.services import files as file_service
-from finance_multiagent.services.workspaces import _money
+from finance_multiagent.workspace import files as file_service
+from finance_multiagent.workspace.workspaces import _money
 
 
 def test_b13_rejects_non_finite_budget_values():

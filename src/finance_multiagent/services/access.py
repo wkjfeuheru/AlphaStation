@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from finance_multiagent.db.models import Artifact, File, Plan, Thread, User, Workspace
 from ..core.domain import DomainError
 from ..core.ids import LOCAL_USER_ID, decode_id
-from finance_multiagent.services.workspace_roots import default_volume_path, occupied_bind_paths
+from ..workspace.workspace_roots import default_volume_path, occupied_bind_paths
 
 
 def current_user(session: Session) -> User:

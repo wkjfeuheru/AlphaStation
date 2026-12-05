@@ -84,7 +84,7 @@ def ensure_builtins(session):
 
 
 def ensure_workspace_files(session):
-    from finance_multiagent.services.workspace_files import discovered_tools
+    from ..workspace.workspace_files import discovered_tools
 
     _lock_builtin(session, "workspace-files")
     tools = discovered_tools()
@@ -353,5 +353,5 @@ def _retire_secret(ref):
 
 
 def _limit(limit):
-    from finance_multiagent.services.workspaces import _limit as workspace_limit
+    from ..workspace.workspaces import _limit as workspace_limit
     return workspace_limit(limit)

@@ -195,8 +195,8 @@ def _excerpt(content, needle):
 
 def workspace_root(session, workspace_id):
     from finance_multiagent.db.models import Workspace
-    from finance_multiagent.services.workspace_roots import default_volume_path
-    from finance_multiagent.services.workspaces import policy_from_env
+    from ..workspace.workspace_roots import default_volume_path
+    from ..workspace.workspaces import policy_from_env
 
     workspace = session.get(Workspace, workspace_id)
     if workspace is None:

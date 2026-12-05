@@ -148,10 +148,10 @@ def admit(session, body, *, turn_id=None, classify=None):
                                "routing": "pending", "phase": 1, "delivery": delivery}, created_at=stamp, updated_at=stamp)
     session.add(plan)
     session.flush()
-    from finance_multiagent.services.research_files import attach
+    from ..workspace.research_files import attach
     for file in sorted(attachments,key=lambda item:item["file_id"]):
         attach(session,plan,file["file_id"],expected=file["sha256"])
-    from finance_multiagent.services.research_memory import observe_input
+    from ..knowledge.research_memory import observe_input
     if turn_id is None:
         observe_input(session,workspace.id,user.id,plan.id,objective)
     from .task_graph import digest

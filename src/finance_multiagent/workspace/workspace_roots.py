@@ -85,7 +85,7 @@ def default_volume_path(policy, workspace_id):
 
 
 def occupied_bind_paths(current_roots, storage_uris=()):
-    from finance_multiagent.services.file_store import FileStore
+    from .file_store import FileStore
     store = FileStore()
     extras = []
     for uri in storage_uris:

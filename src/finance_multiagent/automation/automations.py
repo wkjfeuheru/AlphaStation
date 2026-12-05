@@ -6,11 +6,11 @@ from finance_multiagent.db.models import Workspace
 from ..core.ids import encode_id, new_uuid
 from finance_multiagent.services.access import current_user, owned_workspace, parse_id, workspace_scope
 from finance_multiagent.services.audit import record
-from finance_multiagent.services.automation_schedule import ticks
+from .automation_schedule import ticks
 from ..core.clock import now
 from finance_multiagent.services.idempotency import find_receipt, save_receipt
 from finance_multiagent.services.task_graph import digest, require
-from finance_multiagent.services.workspaces import _require_match
+from ..workspace.workspaces import _require_match
 
 KINDS = {"daily_news", "close_summary", "price_alert", "important_news"}
 STATUSES = {"draft", "active", "paused"}
@@ -79,7 +79,7 @@ def _text(value, maximum, label, optional=False):
 
 
 def _configure(session, row, data, stamp):
-    from finance_multiagent.services.automation_rules import validate_rule
+    from .automation_rules import validate_rule
 
     require(set(data) <= FIELDS, "invalid_argument", "存在不支持的定时任务字段")
     name = _text(data.get("name", row.name), 160, "名称")

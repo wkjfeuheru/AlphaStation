@@ -13,7 +13,8 @@ from finance_multiagent.db.knowledge import CalculationRecord, CleanupJob, Evide
 from finance_multiagent.db.models import Connector, File, Workspace
 from ..core.ids import LOCAL_USER_ID, encode_id
 from finance_multiagent.provenance import evidence
-from finance_multiagent.services import knowledge_cleanup as cleanup, research_files as files, research_memory as memory
+from finance_multiagent.knowledge import knowledge_cleanup as cleanup, research_memory as memory
+from finance_multiagent.workspace import research_files as files
 from finance_multiagent.services.access import current_user, network_admin, owned_workspace, parse_id
 from finance_multiagent.services.audit import record
 from ..core.clock import now
@@ -327,7 +328,7 @@ def correct(memory_id: str,body: Correction,s: Session=DB):
 
 @router.get("/workspaces/{workspace_id}/legacy-memory")
 def historical_notes(workspace_id: str,scope: Literal["workspace","agent_md"]="workspace",s: Session=DB):
-    from finance_multiagent.services.memory import path_for,read,workspace_root
+    from ..knowledge.memory import path_for,read,workspace_root
     ws = workspace(s,workspace_id)
     root = workspace_root(s,ws.id)
     if not path_for(root,scope).is_file():

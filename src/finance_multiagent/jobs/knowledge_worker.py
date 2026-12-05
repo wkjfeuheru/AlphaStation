@@ -2,7 +2,7 @@
 import logging
 
 from finance_multiagent.db.session import session_factory
-from finance_multiagent.services import knowledge_cleanup, research_memory
+from ..knowledge import knowledge_cleanup, research_memory
 
 log = logging.getLogger(__name__)
 

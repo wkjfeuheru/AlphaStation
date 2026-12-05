@@ -18,7 +18,7 @@ from finance_multiagent.services.access import can_change_root, counts, current_
 from finance_multiagent.services.audit import record
 from ..core.clock import now
 from ..core.paging import decode_cursor, pinned_activity_keyset, slice_page, typed
-from finance_multiagent.services.workspace_roots import RootPolicy, default_volume_path, validate_bind_root
+from .workspace_roots import RootPolicy, default_volume_path, validate_bind_root
 
 LOG = logging.getLogger(__name__)
 
@@ -311,7 +311,7 @@ def purge_checkpoints(thread_ids, run_ids, plan_ids=()):
 
 
 def purge_files(workspace_id, uploads, policy):
-    from finance_multiagent.services.file_store import checked_upload_path, verify_upload
+    from .file_store import checked_upload_path, verify_upload
 
     for file_id, uri, checksum in uploads:
         path = checked_upload_path(uri, file_id, workspace_id, policy)

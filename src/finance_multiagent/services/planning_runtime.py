@@ -320,7 +320,7 @@ def planner_phase(owner, *, model_runner=run_agent):
                 return True
 
     helper_tools = subagent_tools.planner_tools(owner, phase, mode=plan.execution_mode)
-    from .research_files import planner_tools as knowledge_tools
+    from ..workspace.research_files import planner_tools as knowledge_tools
     helper_tools.extend(knowledge_tools(owner))
     answer, usage, checkpoint = model_runner(mode="task", tools=[tool, *helper_tools], checkpoint_thread=namespace,
         user_text=prompt, on_token=lambda *_: None, should_stop=should_stop, budget=budget,

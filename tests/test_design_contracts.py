@@ -52,7 +52,7 @@ def test_safe_gateway_substitution_and_hard_program_requirement():
 
 
 def test_natural_long_term_preference_excludes_single_turn(monkeypatch):
-    from finance_multiagent.services import research_memory as m
+    from finance_multiagent.knowledge import research_memory as m
     monkeypatch.setattr(m,"write_preference",lambda s,a,c,e,**kw:c)
     assert m.explicit_preference(None,"a","event","以后默认简短回答") == "简短回答"
     assert m.explicit_preference(None,"a","event","这次只给三句话") is None
@@ -87,7 +87,8 @@ def test_connector_handshake_reports_data_coverage_separately():
 def test_scanned_page_remains_located_and_reviewable(monkeypatch):
     from io import BytesIO
     from pypdf import PdfWriter
-    from finance_multiagent.services import research_files, page_ocr
+    from finance_multiagent.knowledge import page_ocr
+    from finance_multiagent.workspace import research_files
     writer = PdfWriter()
     writer.add_blank_page(width=80, height=80)
     stream = BytesIO()

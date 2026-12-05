@@ -12,7 +12,7 @@ from ..core.clock import now
 from finance_multiagent.services.idempotency import find_receipt, save_receipt
 from ..core.paging import decode_cursor, slice_page, typed
 from finance_multiagent.services.task_graph import digest
-from finance_multiagent.services.workspaces import _limit, _require_match
+from ..workspace.workspaces import _limit, _require_match
 
 
 def _thread(session, user, public_id, *, for_update=False) -> Thread:

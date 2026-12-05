@@ -11,8 +11,8 @@ from ..core.domain import DomainError
 from ..core.ids import decode_id, encode_id, new_uuid
 from ..core.clock import now
 from finance_multiagent.provenance.evidence import latest
-from finance_multiagent.services.file_store import checked_upload_path, verify_upload
-from finance_multiagent.services.workspaces import policy_from_env
+from ..workspace.file_store import checked_upload_path, verify_upload
+from ..workspace.workspaces import policy_from_env
 from finance_multiagent.services.release_control import permit_work
 from finance_multiagent.services.task_graph import digest, require
 

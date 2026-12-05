@@ -6,7 +6,7 @@ import pytest
 
 from finance_multiagent.core.domain import DomainError
 from finance_multiagent.core.ids import encode_id
-from finance_multiagent.services import memory
+from finance_multiagent.knowledge import memory
 
 
 def test_user_and_workspace_scopes_share_memory_file(tmp_path: Path):

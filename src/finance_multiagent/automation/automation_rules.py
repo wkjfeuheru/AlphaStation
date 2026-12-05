@@ -11,14 +11,14 @@ from finance_multiagent.data.registry import McpRegistry
 from finance_multiagent.db.models import Connector
 from ..core.domain import DomainError
 from finance_multiagent.services.access import current_user, owned_workspace
-from finance_multiagent.services.automation_market import (
+from .automation_market import (
     COMPARISONS,
     SHANGHAI,
     market_window,
     normalized_symbol,
     quote_result,
 )
-from finance_multiagent.services.automation_news import news_result
+from .automation_news import news_result
 from ..core.clock import now
 
 NEWS = ("daily_news", "important_news")

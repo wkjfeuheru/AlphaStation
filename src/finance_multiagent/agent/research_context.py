@@ -182,7 +182,7 @@ def middleware():
             history = request.messages if run_content(s, run, transcript) == transcript else []
             s.rollback()
         if not child and initiator and payload.get("objective"):
-            from finance_multiagent.services.research_memory import recall_for_run, refresh_recalled
+            from ..knowledge.research_memory import recall_for_run, refresh_recalled
             if recall_identity != plan_id:
                 recalled = recall_for_run(workspace_id, initiator, payload["objective"], plan_id)
                 recall_identity = plan_id
@@ -191,7 +191,7 @@ def middleware():
                 payload["memory"] = memory
             required = payload["constraints"].get("required_memory_refs",[])
             if required:
-                from finance_multiagent.services.research_memory import required_memory
+                from ..knowledge.research_memory import required_memory
                 payload["required_memory"] = required_memory(workspace_id,initiator,required)
         mandatory = _message(payload)
         remaining = window - reserve - system_cost - tool_cost - response_cost - _size(mandatory)

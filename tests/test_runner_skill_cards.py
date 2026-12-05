@@ -34,7 +34,7 @@ def test_skill_cards_tolerate_missing_bundle():
 def test_discovery_uses_selected_template_for_optional_nodes(monkeypatch):
     import json
     from unittest.mock import MagicMock
-    from finance_multiagent.services import research
+    from finance_multiagent.knowledge import research
 
     session = MagicMock()
     row = SimpleNamespace(name="report_comment", kind="delivery", description="报告", references=[],

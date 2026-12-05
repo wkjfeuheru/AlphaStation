@@ -8,8 +8,8 @@ import pytest
 
 from finance_multiagent.core.domain import DomainError
 from finance_multiagent.core.ids import encode_id
-from finance_multiagent.services import workspaces
-from finance_multiagent.services.workspace_roots import RootPolicy
+from finance_multiagent.workspace import workspaces
+from finance_multiagent.workspace.workspace_roots import RootPolicy
 
 
 def _archived(tmp_path=None, bound=False):
@@ -115,7 +115,7 @@ def test_purge_storage_removes_isolation_volume_and_blobs(tmp_path):
 
 
 def test_purge_storage_bound_root_keeps_user_files(tmp_path, monkeypatch):
-    from finance_multiagent.services.workspace_roots import HostFS
+    from finance_multiagent.workspace.workspace_roots import HostFS
 
     ident = uuid4()
     bound = tmp_path / "research-folder"
@@ -143,7 +143,7 @@ def test_purge_storage_bound_root_keeps_user_files(tmp_path, monkeypatch):
 
 
 def test_purge_preserves_changed_file_and_linked_directory(tmp_path, monkeypatch):
-    from finance_multiagent.services.workspace_roots import HostFS
+    from finance_multiagent.workspace.workspace_roots import HostFS
     bound = tmp_path / "bound"
     bound.mkdir()
     monkeypatch.setattr(HostFS, "mount_points", lambda _: [str(bound)])
@@ -172,7 +172,7 @@ def test_purge_preserves_changed_file_and_linked_directory(tmp_path, monkeypatch
 
 
 def test_new_bound_memory_cannot_fall_back_to_user_directory(tmp_path, monkeypatch):
-    from finance_multiagent.services import memory
+    from finance_multiagent.knowledge import memory
     bound = tmp_path / "user"
     bound.mkdir()
     (bound / "memory.md").write_text("personal")

@@ -484,7 +484,7 @@ def add_remote_tools(plan, task, run, turn_id, emit, granted, workflow, evidence
 
     def call_mcp(session, view, args):
         from finance_multiagent.agent.tool_events import call_fields, result_fields, resolve_id
-        from finance_multiagent.services.memory import workspace_root as volume_root
+        from ..knowledge.memory import workspace_root as volume_root
 
         ident = resolve_id(tool=view.qualified_name, args=args, turn_id=turn_id, task_run_id=run.id)
         emit(
@@ -818,7 +818,7 @@ def execute(session, plan, task, run, stop, emit):
             if getattr(plan, 'orchestration', None) and plan.execution_mode == 'direct':
                 from .planning_runtime import reconsider_tool
                 runtime_tools.append(reconsider_tool(root_owner))
-            from finance_multiagent.services.research_files import planner_tools as knowledge_tools
+            from ..workspace.research_files import planner_tools as knowledge_tools
             runtime_tools.extend(knowledge_tools(root_owner))
         else:
             runtime_tools = tools

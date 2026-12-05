@@ -90,7 +90,7 @@ def preview_prefix(mime, stream):
 def checked_upload_path(uri, file_id, workspace_id, policy):
     """Accept registered upload paths only within this volume or an allowed bind mount."""
     from ..core.domain import DomainError
-    from finance_multiagent.services.workspace_roots import HostFS
+    from .workspace_roots import HostFS
 
     path = Path(uri)
     local = Path(policy.data_root) / str(workspace_id)

@@ -155,7 +155,7 @@ def test_turn_admission_uses_original_request_and_steer_stays_on_same_plan(facto
     from finance_multiagent.core.ids import decode_id, encode_id
     from finance_multiagent.services.auth import actor_id
     from finance_multiagent.services.conversation import steer_turn
-    from finance_multiagent.services.research import admit_turn
+    from finance_multiagent.knowledge.research import admit_turn
 
     thread, turn, lease = uuid4(), uuid4(), uuid4()
     with factory() as s:

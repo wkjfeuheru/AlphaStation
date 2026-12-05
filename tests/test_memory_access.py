@@ -4,7 +4,7 @@ from unittest.mock import Mock
 
 import pytest
 from finance_multiagent.core.ids import LOCAL_USER_ID
-from finance_multiagent.services.research_memory import _workspace
+from finance_multiagent.knowledge.research_memory import _workspace
 
 
 @pytest.mark.parametrize(

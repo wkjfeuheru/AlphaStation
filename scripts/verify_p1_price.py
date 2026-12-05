@@ -17,7 +17,8 @@ from finance_multiagent.db.models import Connector
 from finance_multiagent.db.session import session_factory
 from finance_multiagent.core.ids import decode_id, new_uuid
 from finance_multiagent.jobs.automation_worker import execute
-from finance_multiagent.services import automation_runs, automations, workspaces
+from finance_multiagent.automation import automation_runs, automations
+from finance_multiagent.workspace import workspaces
 from finance_multiagent.core.clock import now
 from finance_multiagent.services.notifications import Notification
 

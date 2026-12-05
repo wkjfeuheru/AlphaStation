@@ -80,7 +80,7 @@ def submit_message(session, thread_id, payload, header_key, request_id, *, backg
         requested_skill_refs=skill_refs or None, skill_binding=binding, idempotency_key=key, created_at=stamp,
     )
     session.add(turn)
-    from finance_multiagent.services.research_memory import observe_input
+    from ..knowledge.research_memory import observe_input
     pref = observe_input(session,thread.workspace_id,user.id,turn.id,content)
     if pref is not None:
         turn.input_json = {**turn.input_json,"memory_event_id":str(pref.source_event_id)}
@@ -201,7 +201,7 @@ def cancel_turn(session, thread_id, turn_public, request_id):
 
 def list_turns(session, thread_id, status, cursor, limit):
     from ..core.paging import decode_cursor, slice_page, typed
-    from finance_multiagent.services.workspaces import _limit
+    from ..workspace.workspaces import _limit
     thread = _thread(session, current_user(session), thread_id)
     limit = _limit(limit)
     stmt = select(Turn).where(Turn.thread_id == thread.id)
@@ -218,7 +218,7 @@ def list_turns(session, thread_id, status, cursor, limit):
 
 def list_messages(session, thread_id, cursor, limit):
     from ..core.paging import decode_cursor, encode_cursor, typed
-    from finance_multiagent.services.workspaces import _limit
+    from ..workspace.workspaces import _limit
 
     thread = _thread(session, current_user(session), thread_id)
     limit = _limit(limit)

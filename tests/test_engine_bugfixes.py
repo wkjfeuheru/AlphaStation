@@ -162,7 +162,7 @@ def test_create_thread_replays_first_response_with_same_key(monkeypatch):
 
 def test_plan_create_receipt_replays_by_provider_call_id(monkeypatch):
     from finance_multiagent.agent.tool_invocations import tool_call_id
-    from finance_multiagent.services import research
+    from finance_multiagent.knowledge import research
 
     db = Mock()
     turn = SimpleNamespace(id=uuid4(), workspace_id=uuid4(), thread_id=uuid4(), skill_binding=None)

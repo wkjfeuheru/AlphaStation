@@ -278,7 +278,7 @@ def write_todos(session, owner, payload, *, authorize=None):
         by_ref[ref].status, by_ref[ref].applied_plan_version = "applied", plan.plan_version
         root.emit(session, plan.id, 'supplement.applied', {'supplement_id': ref, 'plan_version': plan.plan_version})
     if edit.apply_supplements:
-        from .research_files import attach
+        from ..workspace.research_files import attach
         for entry in sorted((file for ref in edit.apply_supplements for file in by_ref[ref].file_refs),
                             key=lambda item:item["file_id"]):
             attach(session,plan,entry["file_id"],expected=entry["sha256"])

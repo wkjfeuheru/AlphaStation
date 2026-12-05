@@ -66,7 +66,7 @@ class McpRegistry:
         if cache_hit:
             raw, endpoint, fetched_at = cached
         elif connector.transport == "internal":
-            from finance_multiagent.services.workspace_files import invoke as files_invoke
+            from ..workspace.workspace_files import invoke as files_invoke
 
             raw = files_invoke(session, workspace_id, original_name, params or {})
             endpoint, fetched_at = connector.endpoint, now().isoformat(timespec="seconds")

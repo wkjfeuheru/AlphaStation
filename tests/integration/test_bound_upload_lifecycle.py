@@ -14,8 +14,9 @@ from sqlalchemy import text
 from finance_multiagent.db.knowledge import CleanupJob
 from finance_multiagent.db.models import File
 from finance_multiagent.core.ids import decode_id
-from finance_multiagent.services import knowledge_cleanup, workspace_files
-from finance_multiagent.services.workspace_roots import HostFS
+from finance_multiagent.knowledge import knowledge_cleanup
+from finance_multiagent.workspace import workspace_files
+from finance_multiagent.workspace.workspace_roots import HostFS
 
 
 async def upload_fixture(bound, *, api_url=None):

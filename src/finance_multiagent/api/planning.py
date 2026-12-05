@@ -22,7 +22,7 @@ from finance_multiagent.services.audit import record
 from ..core.clock import now
 from ..core.paging import decode_cursor, encode_cursor
 from finance_multiagent.services.task_graph import digest, require
-from finance_multiagent.services.workspaces import _limit
+from ..workspace.workspaces import _limit
 
 router = APIRouter(prefix="/api/v1")
 DB = Depends(db_session)

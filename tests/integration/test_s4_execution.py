@@ -117,7 +117,8 @@ export default async ({input, tools, output}) => {
 
 def test_terminal_cleanup_survives_broker_failure(factory, planned, monkeypatch):
     from finance_multiagent.core.domain import DomainError
-    from finance_multiagent.services import branch_runtime, sandbox_client, storage_recovery
+    from finance_multiagent.services import branch_runtime, sandbox_client
+    from finance_multiagent.workspace import storage_recovery
 
     _, [item] = prepare(factory, planned, "export default async () => ({summary:'完成'});")
     target = item["sandbox_id"]

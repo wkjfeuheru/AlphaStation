@@ -8,8 +8,8 @@ from sqlalchemy import exists, or_, select, update
 from finance_multiagent.db.automation import Automation, AutomationJob
 from finance_multiagent.db.models import Workspace
 from ..core.ids import encode_id, new_uuid
-from finance_multiagent.services import automations
-from finance_multiagent.services.automation_schedule import ticks
+from . import automations
+from .automation_schedule import ticks
 from ..core.clock import now
 from finance_multiagent.services.outbox import enqueue
 from finance_multiagent.services.release_control import admits_new, permit_work, require_admission
@@ -66,7 +66,7 @@ def dispatch_due(session, stamp=None, limit=32):
 
 
 def manual(session, public, key):
-    from finance_multiagent.services.automation_rules import validate_rule
+    from .automation_rules import validate_rule
 
     require(isinstance(key, str) and 0 < len(key.strip()) <= 256, "invalid_argument", "立即运行需要幂等键")
     row = automations.permitted(session, public, lock=True)

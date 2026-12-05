@@ -10,7 +10,7 @@ from ..core.domain import DomainError
 from ..core.ids import encode_id
 from finance_multiagent.services.access import current_user, owned_workspace, parse_id
 from ..core.paging import decode_cursor, slice_page, typed
-from finance_multiagent.services.workspaces import _limit
+from ..workspace.workspaces import _limit
 
 router = APIRouter(prefix="/api/v1")
 

@@ -71,7 +71,7 @@ def test_results_cursor_keeps_ties_and_filters(factory,planned):
 
 def test_storage_cleanup_retries_in_new_session_and_preserves_neighbor(factory,monkeypatch):
     from finance_multiagent.core.infra import bucket_name,object_store
-    from finance_multiagent.services import workspaces,storage_recovery
+    from finance_multiagent.workspace import workspaces,storage_recovery
     target = uuid4()
     storage,bucket = object_store(),bucket_name()
     if not storage.bucket_exists(bucket):
@@ -107,7 +107,7 @@ def test_archive_delete_registers_storage_work_before_acknowledgement(factory,tm
     from finance_multiagent.db.models import File, Workspace
     from finance_multiagent.core.ids import decode_id
     from finance_multiagent.main import app
-    from finance_multiagent.services import storage_recovery
+    from finance_multiagent.workspace import storage_recovery
     from finance_multiagent.core.infra import object_store,bucket_name
 
     monkeypatch.setenv("FMA_AUTH_MODE","local")

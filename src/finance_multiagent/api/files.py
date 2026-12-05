@@ -10,8 +10,8 @@ from sqlalchemy.orm import Session
 from finance_multiagent.api.deps import db_session, request_id
 from finance_multiagent.api.present import page
 from ..core.domain import DomainError
-from finance_multiagent.services import files as file_service
-from finance_multiagent.services.file_store import MAX_BYTES
+from ..workspace import files as file_service
+from ..workspace.file_store import MAX_BYTES
 
 router = APIRouter(prefix="/api/v1")
 

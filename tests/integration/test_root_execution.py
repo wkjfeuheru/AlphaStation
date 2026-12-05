@@ -414,7 +414,8 @@ def test_model_budget_settlement_keeps_root_identity_and_is_idempotent(factory, 
 
 def test_root_detail_and_direct_result_read_no_task_graph(factory, research):
     import json
-    from finance_multiagent.services import root_execution as root, research as query
+    from finance_multiagent.knowledge import research as query
+    from finance_multiagent.services import root_execution as root
     from finance_multiagent.api.planning import plan_view
     from finance_multiagent.services.auth import actor_id
     from finance_multiagent.db.models import Plan

@@ -10,7 +10,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from finance_multiagent.db.session import session_factory
 from ..core.domain import DomainError
 from ..core.infra import redis_client
-from finance_multiagent.services import automation_runs as runs
+from ..automation import automation_runs as runs
 from finance_multiagent.services.auth import actor_id
 
 log = logging.getLogger(__name__)
@@ -28,7 +28,7 @@ def _heartbeat(done, lease):
 
 
 def execute(ident):
-    from finance_multiagent.services.automation_rules import evaluate_rule
+    from ..automation.automation_rules import evaluate_rule
 
     factory = session_factory()
     with factory() as session:

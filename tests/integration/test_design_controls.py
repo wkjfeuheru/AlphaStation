@@ -171,7 +171,8 @@ def test_source_conflict_parks_only_dependent_branch(factory, planned, monkeypat
 
 def test_memory_input_hooks_update_personal_revision_and_scope_corrections(factory,planned,monkeypatch):
     from uuid import uuid4
-    from finance_multiagent.services import research_memory as memory, root_execution
+    from finance_multiagent.knowledge import research_memory as memory
+    from finance_multiagent.services import root_execution
     with factory() as s:
         plan=root_execution.locked(s,planned)
         actor=UUID(plan.root_spec["initiator_id"])

@@ -39,7 +39,7 @@ def change(session, row, status, error=None):
         return
     row.status, row.error = status, error
     if status in {"succeeded", "failed", "cancelled", "interrupted"}:
-        from .storage_recovery import enqueue as enqueue_cleanup
+        from ..workspace.storage_recovery import enqueue as enqueue_cleanup
         enqueue_cleanup(session, row.id, "sandbox")
         row.ended_at = now()
     session.flush()
@@ -136,7 +136,7 @@ def bindings(session, plan, refs):
 def materialize(session, plan, frozen):
     from finance_multiagent.data.registry import read_provenance_result
     from finance_multiagent.services.artifact_content import read_artifact
-    from finance_multiagent.services.workspace_files import verified_stream
+    from ..workspace.workspace_files import verified_stream
 
     files, index, remaining = {}, {}, INPUT_BYTES
     for num, (ref, fingerprint) in enumerate(frozen, 1):

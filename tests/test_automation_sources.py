@@ -10,7 +10,7 @@ def stamp(value):
 
 
 def test_market_calendar_holiday_lunch_close():
-    from finance_multiagent.services.automation_rules import market_window
+    from finance_multiagent.automation.automation_rules import market_window
 
     assert market_window("price_alert", stamp("10:01:00")) is None
     assert market_window("price_alert", stamp("12:00:00"))
@@ -22,7 +22,7 @@ def test_market_calendar_holiday_lunch_close():
 
 
 def test_threshold_crossing_requires_fresh_quote_and_matching_symbol():
-    from finance_multiagent.services.automation_rules import quote_result
+    from finance_multiagent.automation.automation_rules import quote_result
 
     rule = {
         "symbol": "600519.SH",
@@ -66,7 +66,7 @@ def test_threshold_crossing_requires_fresh_quote_and_matching_symbol():
 
 
 def test_daily_close_selects_correct_bar_and_requires_session_date():
-    from finance_multiagent.services.automation_rules import quote_result
+    from finance_multiagent.automation.automation_rules import quote_result
 
     rule = {"symbol": "600519.SH"}
     raw = {
@@ -86,7 +86,7 @@ def test_daily_close_selects_correct_bar_and_requires_session_date():
 
 
 def test_gateway_response_time_cannot_certify_an_undated_stock_quote():
-    from finance_multiagent.services.automation_rules import quote_result
+    from finance_multiagent.automation.automation_rules import quote_result
 
     rule = {"symbol": "600519.SH", "metric": "price", "operator": "gt", "threshold": 10}
     raw = {
@@ -100,7 +100,7 @@ def test_gateway_response_time_cannot_certify_an_undated_stock_quote():
 
 
 def test_news_keyword_deduplication_and_window():
-    from finance_multiagent.services.automation_rules import news_result
+    from finance_multiagent.automation.automation_rules import news_result
 
     item = {
         "id": "event1",
@@ -135,7 +135,7 @@ def test_budget_for_two_scheduler_runs_is_independent():
 
 
 def test_stale_quote_failure_keeps_the_provenance_id(monkeypatch):
-    from finance_multiagent.services import automation_rules as rules
+    from finance_multiagent.automation import automation_rules as rules
 
     at = stamp("10:01:00")
     monkeypatch.setattr(rules, "now", lambda: at)
@@ -178,7 +178,7 @@ def test_stale_quote_failure_keeps_the_provenance_id(monkeypatch):
 
 
 def test_tools_for_recurring_tasks_must_identify_read_operations():
-    from finance_multiagent.services.automation_rules import _kinds
+    from finance_multiagent.automation.automation_rules import _kinds
 
     assert not _kinds({"name": "subscribe_news"})
     assert not _kinds({"name": "get_a_share_auction_snapshot"})

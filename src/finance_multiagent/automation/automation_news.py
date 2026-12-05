@@ -5,7 +5,7 @@ from hashlib import sha256
 from urllib.parse import urlsplit
 
 from ..core.domain import DomainError
-from finance_multiagent.services.automation_market import timestamp
+from .automation_market import timestamp
 
 
 def news_result(kind, rule, raw, at, state):

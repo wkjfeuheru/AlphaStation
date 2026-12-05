@@ -3,7 +3,7 @@ from io import BytesIO
 
 import pytest
 
-from finance_multiagent.services.file_store import FileStore, PREVIEW_CHARS, preview_prefix
+from finance_multiagent.workspace.file_store import FileStore, PREVIEW_CHARS, preview_prefix
 
 
 def test_write_stream_hashes_and_counts_chunks(tmp_path):
@@ -38,7 +38,7 @@ def test_preview_prefix_skips_unpreviewable_without_consuming():
 
 def test_streamed_preview_handles_nuls_and_multibyte_boundaries():
     from io import BytesIO
-    from finance_multiagent.services.file_store import bounded_text
+    from finance_multiagent.workspace.file_store import bounded_text
     payload = bytes(9000) + "好啊吧".encode()
     assert bounded_text(BytesIO(payload), 2) == ("好啊", True)
     assert bounded_text(BytesIO(payload), 3) == ("好啊吧", False)
@@ -56,7 +56,7 @@ def test_pdf_reports_real_pages_and_truncation(tmp_path, monkeypatch, pages, lim
     from pypdf import PdfWriter
     from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
     from finance_multiagent.core.ids import encode_id
-    from finance_multiagent.services import workspace_files
+    from finance_multiagent.workspace import workspace_files
 
     path = tmp_path / "document.pdf"
     writer = PdfWriter()
