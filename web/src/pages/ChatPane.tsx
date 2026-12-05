@@ -2,9 +2,15 @@ import { KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { skillList } from './Planning'
 import { ChatApprovals } from './Reports'
-import { ChatMessage, FileItem, HttpError, Thread, errorMessage, files, threads, workspaces } from '../api'
-import { Icon } from '../icons'
-import { LoadMore, usePagedList } from '../pagination'
+import { ChatMessage, FileItem, HttpError, Thread, api, errorMessage, files, threads, workspaces } from '../api'
+import { Icon } from '../components/icons'
+import { LoadMore, usePagedList } from '../components/pagination'
+import { researchEvents, useEventChannel } from '../api/researchEvents'
+import type { ResearchChoice, SourceTarget } from './ResearchPane'
+import { ResearchCitationButtons } from './ResearchResults'
+
+const conversationEvents=['turn.queued','turn.started','turn.completed','turn.failed','turn.cancelled',
+  'turn.steer_received','turn.steer_applied','agent.token','budget.warning',...researchEvents] as const
 
 const labels: Record<string, string> = {
   queued: '排队', running: '生成中', succeeded: '完成', failed: '失败', cancelled: '已取消',
@@ -35,14 +41,16 @@ function skillMatches(item: SkillOption, query: string) {
 type ChatPaneProps = {
   thread: Thread | null
   archived: boolean
-  onOpenSources: (turnId: string) => void
+  onOpenSources: (target:SourceTarget) => void
+  research?:ResearchChoice[]
+  onOpenResearch?:(id:string)=>void
 }
 
 export function ChatPane(props: ChatPaneProps) {
   return <ThreadChat key={props.thread?.id ?? 'empty'} {...props} />
 }
 
-function ThreadChat({ thread, archived, onOpenSources }: ChatPaneProps) {
+function ThreadChat({ thread, archived, onOpenSources, research=[], onOpenResearch }: ChatPaneProps) {
   const client = useQueryClient()
   const available = useQuery({queryKey:['selectable-skills'],queryFn:()=>skillList(true)})
   const params = new URLSearchParams((location.hash.split('?')[1] || ''))
@@ -55,6 +63,8 @@ function ThreadChat({ thread, archived, onOpenSources }: ChatPaneProps) {
   const [pending, setPending] = useState('')
   const [stream, setStream] = useState({id:'', text:''})
   const [notice, setNotice] = useState('')
+  const [supplementTarget,setSupplementTarget]=useState('')
+  const followTail=useRef(true)
   const terminal = useRef(new Set<string>())
   const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const retryIdentity = useRef({fingerprint:'', key:''})
@@ -111,31 +121,24 @@ function ThreadChat({ thread, archived, onOpenSources }: ChatPaneProps) {
       setStream(previous=>previous.id===turnId ? {id:'',text:''} : previous)
     }
   }
+  const streamPath=thread?'/api/v1/threads/'+thread.id:null
+  useEventChannel(streamPath?streamPath+'/events':null,streamPath?streamPath+'/snapshot':null,conversationEvents,
+    {onReconnect:()=>{refreshTurns();void client.invalidateQueries({queryKey:['thread-research',thread?.id]})},
+      onFrame:(name,payload)=>{
+        if(typeof payload.plan_id==='string'){
+          void client.invalidateQueries({queryKey:['thread-research',thread?.id]})
+          for(const prefix of ['plan','supplements','instances'])void client.invalidateQueries({queryKey:[prefix,payload.plan_id]})
+          if(/^(result|review|delivery|export)\./.test(name))void client.invalidateQueries({queryKey:['delivery']})
+        } else handler.current(name,payload)
+      }})
+  useEffect(()=>()=>{if(refreshTimer.current!==null)clearTimeout(refreshTimer.current)},[])
   useEffect(() => {
-    if (!thread) return
-    const source = new EventSource('/api/v1/threads/' + thread.id + '/events')
-    source.onopen = refreshTurns
-    const names = ['turn.queued', 'turn.started', 'turn.completed', 'turn.failed', 'turn.cancelled', 'turn.steer_received', 'turn.steer_applied', 'agent.token', 'budget.warning']
-    const listeners = names.map((name) => {
-      const listener = (event: Event) => {
-        const payload = JSON.parse((event as MessageEvent).data)
-        handler.current(name, payload)
-      }
-      source.addEventListener(name, listener)
-      return [name, listener] as const
-    })
-    return () => {
-      listeners.forEach(([name, listener]) => source.removeEventListener(name, listener))
-      if(refreshTimer.current !== null) clearTimeout(refreshTimer.current)
-      refreshTimer.current=null
-      source.close()
-    }
-  }, [thread?.id])
-  useEffect(() => {
-    scroll.current?.scrollTo({ top: scroll.current.scrollHeight })
+    if(followTail.current && scroll.current)scroll.current.scrollTo({ top: scroll.current.scrollHeight })
   }, [messages.items, stream.text])
   const rows = [...(messages.items ?? [])].reverse()
   const activeTurn = running.data?.items[0]?.id || stream.id
+  const attachable=research.filter(item=>item.can_supplement)
+  const activePlan=attachable.length===1?attachable[0]:attachable.find(item=>item.id===supplementTarget)
   const live = activeTurn === stream.id ? stream.text : ''
   const busy = !!activeTurn || !!queued.data?.items.length
   const activePhase = activeTurn ? 'running' : busy ? 'queued' : ''
@@ -154,10 +157,10 @@ function ThreadChat({ thread, archived, onOpenSources }: ChatPaneProps) {
     setMentionClosed(false)
     setMentionIndex(0)
   }
-  async function send(steering=false) {
-    if (!thread || !draft.trim() || pending || archived || (steering && !activeTurn)) return
+  async function send(steering:'turn'|'plan'|false=false) {
+    if (!thread || !draft.trim() || pending || archived || (steering==='turn'&&!activeTurn) || (steering==='plan'&&!activePlan)) return
     const content = draft
-    const fingerprint = JSON.stringify([steering ? activeTurn : null,content,skill,skillChips,picked.map(file=>file.id)])
+    const fingerprint = JSON.stringify([steering==='plan'?activePlan?.id:steering?activeTurn:null,content,skill,skillChips,picked.map(file=>file.id)])
     if (retryIdentity.current.fingerprint!==fingerprint) retryIdentity.current={fingerprint,key:crypto.randomUUID()}
     const key = retryIdentity.current.key
     setMentionClosed(false)
@@ -166,7 +169,13 @@ function ThreadChat({ thread, archived, onOpenSources }: ChatPaneProps) {
     try {
       const selected = skillChips[0] || (available.data?.items as SkillOption[] | undefined)?.find((item) => item.name === skill)
       const refs = selected ? [{ name: selected.name, fingerprint: selected.fingerprint }] : []
-      if (steering) await threads.steer(thread.id,activeTurn,content,key)
+      if (steering==='plan'&&activePlan) {
+        await api('/api/v1/threads/'+thread.id+'/steer',{method:'POST',headers:{'Idempotency-Key':key},
+          body:JSON.stringify({plan_id:activePlan.id,content,client_msg_id:key,file_refs:picked.map(file=>file.id)})})
+        void client.invalidateQueries({queryKey:['supplements',activePlan.id]})
+        onOpenResearch?.(activePlan.id)
+        setNotice('补充已收到，等待研究应用')
+      } else if (steering==='turn') await threads.steer(thread.id,activeTurn,content,key)
       else await threads.send(thread.id, content, key, refs, picked.map((file) => file.id))
       retryIdentity.current = {fingerprint:'',key:''}
       setDraft('')
@@ -195,12 +204,15 @@ function ThreadChat({ thread, archived, onOpenSources }: ChatPaneProps) {
     <p className="muted small">创建一个会话后即可提问。刷新后仍能读回终态回答。</p>
   </div>
   return <>
-    <div className="chat-scroll" id="chat-scroll" ref={scroll}>
+    <div className="chat-scroll" id="chat-scroll" ref={scroll} onScroll={event=>{
+      const node=event.currentTarget;followTail.current=node.scrollHeight-node.scrollTop-node.clientHeight<96
+    }}>
       <div className="conversation">
         <ChatApprovals thread={thread.id}/>
         {messages.isError ? <p role="alert">{errorMessage(messages.error)}</p> : null}
         {messages.hasNextPage ? <LoadMore list={messages} label="加载更早的消息" /> : null}
-        {rows.map((item) => <Message key={item.id + item.role} item={item} onOpenSources={onOpenSources} onCancel={cancel}/>)}
+        {rows.map((item) => <Message key={item.id + item.role} item={item} onOpenSources={onOpenSources} onCancel={cancel}
+          research={item.turn_id?research.filter(plan=>plan.origin_turn_id===item.turn_id):[]} onOpenResearch={onOpenResearch}/>)}
         {live ? <article className="msg-assistant">
           <div className="msg-author"><span className="author-mark"><Icon name="cpu" /></span><strong>助手</strong><span className="time">生成中</span></div>
           <div className="bubble-user" style={{ alignSelf: 'stretch', background: 'transparent', border: 0, padding: 0 }}><p>{live}</p></div>
@@ -276,8 +288,13 @@ function ThreadChat({ thread, archived, onOpenSources }: ChatPaneProps) {
           } catch (error) { setNotice(errorMessage(error)) }
         }}/></label>
         <span className="hint"><Icon name="info" />{pending || labels[activePhase] || '就绪'}{notice ? ' · ' + notice : ''}</span>
-        {!!activeTurn && <button type="button" className="btn" disabled={!!pending||archived||!draft.trim()||!!skill||!!picked.length} title="向当前回答补充文字要求"
-          onClick={()=>void send(true)}>补充到当前回答</button>}
+        {attachable.length>1&&<select aria-label="补充到哪个研究" value={supplementTarget}
+          onChange={event=>setSupplementTarget(event.target.value)}><option value="">选择要补充的研究</option>
+          {attachable.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select>}
+        {attachable.length>0&&<button type="button" className="btn" disabled={!activePlan||!!pending||archived||!draft.trim()||!!skill}
+          title={activePlan?.title||'选择要补充的研究'} onClick={()=>void send('plan')}>补充到研究</button>}
+        {!!activeTurn && !attachable.length && <button type="button" className="btn" disabled={!!pending||archived||!draft.trim()||!!skill||!!picked.length} title="向当前回答补充文字要求"
+          onClick={()=>void send('turn')}>补充到当前回答</button>}
         <button type="button" className={busy?'btn primary':'send-btn'} aria-label={busy?'排队发送':'发送'} disabled={archived || !!pending || !draft.trim()} onClick={() => void send()}>
           <Icon name="send" />{busy?'排队发送':''}</button>
       </div>
@@ -289,7 +306,9 @@ function draftLinks(text:string) {
   const links = [...new Set(text.match(/#\/automations\/au_[a-f0-9]{32}(?![a-f0-9])/gi) || [])]
   return links.map(href=><a key={href} className="btn sm" href={href}>核对并启用定时任务</a>)
 }
-function Message({ item, onOpenSources, onCancel }: { item: ChatMessage; onOpenSources: (turnId: string) => void; onCancel:(id:string)=>Promise<void> }) {
+function Message({ item, onOpenSources, onCancel,research,onOpenResearch }: {
+  item:ChatMessage;onOpenSources:(target:SourceTarget)=>void;onCancel:(id:string)=>Promise<void>;
+  research:ResearchChoice[];onOpenResearch?:(id:string)=>void}) {
   if (item.role === 'user') return <article className="msg-user">
     <div className="meta">{item.created_at?.replace('T', ' ').slice(0, 16)} · {labels[item.status || ''] || item.status}</div>
     <div className="bubble-user"><p>{item.content}</p>
@@ -303,16 +322,20 @@ function Message({ item, onOpenSources, onCancel }: { item: ChatMessage; onOpenS
   return <article className="msg-assistant">
     <div className="msg-author"><span className="author-mark"><Icon name="cpu" /></span><strong>助手</strong>
       <span className="time">{labels[item.status || ''] || ''}</span>
-      {item.turn_id ? <button type="button" className="mini-icon-btn" aria-label="查看来源" onClick={() => onOpenSources(item.turn_id!)}><Icon name="search" /></button> : null}
+      {item.turn_id ? <button type="button" className="mini-icon-btn" aria-label="查看来源" onClick={() => onOpenSources({turnId:item.turn_id!})}><Icon name="search" /></button> : null}
     </div>
     {failed ? <div className="notice amber"><Icon name="info" /><div>本次没有成功完成取数。下面的文字不能当作已验证数据。</div></div> : null}
     <p style={{ whiteSpace: 'pre-wrap', lineHeight: 1.7 }}>{item.content}</p>
+    {research.map(plan=><div className="stage-tools" key={plan.id}><button className="btn sm" type="button"
+      onClick={()=>onOpenResearch?.(plan.id)}>查看研究 · {plan.title}</button>
+      {plan.result_version_id&&<ResearchCitationButtons id={plan.result_version_id} onSource={onOpenSources}/>}</div>)}
     {draftLinks(item.content)}
     {(item.calculation_receipts ?? (item.calculation_receipt ? [item.calculation_receipt] : [])).map((receipt, index, all) =>
       <a key={receipt.artifact_id} href={`/api/v1/artifacts/${encodeURIComponent(receipt.artifact_id)}/content`}
         target="_blank" rel="noreferrer">查看计算回执{all.length > 1 ? ` ${index + 1}` : ''} · v{receipt.version}</a>)}
     {item.citations?.length ? <div className="msec"><div className="msec-title">本次实际取数</div>
-      {item.citations.map((cite) => <button key={cite.provenance_id} type="button" className="file-row" onClick={() => item.turn_id && onOpenSources(item.turn_id)}>
+      {item.citations.map((cite) => <button key={cite.provenance_id} type="button" className="file-row"
+        onClick={() => onOpenSources({turnId:item.turn_id||undefined,ref:cite.provenance_id})}>
         <span className="break">{cite.source} · {cite.tool} · {cite.as_of || '无 as_of'} · {cite.pit_quality}</span>
       </button>)}
     </div> : null}

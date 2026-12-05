@@ -1,11 +1,12 @@
 import { FormEvent, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { LoadMore, usePagedList } from '../pagination'
-import { Icon } from '../icons'
+import { LoadMore, usePagedList } from '../components/pagination'
+import { Icon } from '../components/icons'
 import { approvals, Page, plans, settings, Workspace, errorMessage, workspaces } from '../api'
-import { LocalFolderField } from '../LocalFolderField'
-import { importPickedFolder, type PickedFolder } from '../localFolder'
-import { Modal, Skeleton, toast } from '../ui'
+import { LocalFolderField } from '../components/LocalFolderField'
+import type { PickedFolder } from '../api/localFolder'
+import { useFolderImports } from '../components/FolderImportStatus'
+import { Modal, Skeleton, toast } from '../components/ui'
 
 function formatTime(value: string) {
   return value.replace('T', ' ').slice(0, 16)
@@ -13,6 +14,7 @@ function formatTime(value: string) {
 
 export function WorkspacesPage() {
   const client = useQueryClient()
+  const imports = useFolderImports()
   const active = usePagedList(['workspaces', 'active'], cursor => workspaces.list('active', cursor))
   const archived = usePagedList(['workspaces', 'archived'], cursor => workspaces.list('archived', cursor))
   const [creating, setCreating] = useState(false)
@@ -23,11 +25,11 @@ export function WorkspacesPage() {
   const create = useMutation({
     mutationFn: async ({ body, folder }: { body: Record<string, unknown>; folder: PickedFolder | null }) => {
       const row = await workspaces.create(body)
-      if (folder?.files.length) await importPickedFolder(row.id, folder)
-      return { row, imported: folder?.files.length ?? 0 }
+      return {row,folder}
     },
-    onSuccess: ({ row, imported }) => {
-      toast(imported ? '工作区「' + row.name + '」已创建，已导入 ' + imported + ' 个文件' : '工作区「' + row.name + '」已创建')
+    onSuccess: ({row,folder}) => {
+      toast('工作区「'+row.name+'」已创建')
+      if(folder?.files.length) void imports.run(row.id,folder)
       setCreating(false)
       client.invalidateQueries({ queryKey: ['workspaces'] })
     },
@@ -37,11 +39,11 @@ export function WorkspacesPage() {
   const save = useMutation({
     mutationFn: async ({ row, body, folder }: { row: Workspace; body: Record<string, unknown>; folder: PickedFolder | null }) => {
       const updated = await workspaces.patch(row.id, row.version, body)
-      if (folder?.files.length) await importPickedFolder(row.id, folder)
-      return { imported: folder?.files.length ?? 0 }
+      return {updated,folder}
     },
-    onSuccess: ({ imported }) => {
-      toast(imported ? '工作区设置已保存，已导入 ' + imported + ' 个文件' : '工作区设置已保存')
+    onSuccess: ({updated,folder}) => {
+      toast('工作区设置已保存')
+      if(folder?.files.length) void imports.run(updated.id,folder)
       setEditing(null)
       client.invalidateQueries({ queryKey: ['workspaces'] })
     },
@@ -70,7 +72,7 @@ export function WorkspacesPage() {
   const remove = useMutation({
     mutationFn: (row: Workspace) => workspaces.remove(row.id),
     onSuccess: (_data, row) => {
-      toast('已删除「' + row.name + '」及其会话与产物')
+      toast('已删除「' + row.name + '」，存储清理已排队')
       setRemoving(null)
       setEditing(null)
       client.invalidateQueries({ queryKey: ['workspaces'] })
@@ -98,6 +100,7 @@ export function WorkspacesPage() {
   const archivedItems = archived.items
 
   return <div className="page">
+    {imports.status}
     <div className="page-head">
       <div>
         <div className="eyebrow"><Icon name="grid" />研究工作区</div>

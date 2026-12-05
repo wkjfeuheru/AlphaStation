@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { errorMessage, type Workspace } from '../api'
-import { automations, kinds, type Automation, type AutomationConfig, type Kind, type Rule, type Status } from '../automations'
-import { Modal } from '../ui'
+import { automations, kinds, type Automation, type AutomationConfig, type Kind, type Rule, type Status } from '../api/automations'
+import { Modal } from '../components/ui'
 
 const schedules: Record<Kind, string> = {
   daily_news: '0 8 * * *', close_summary: '5 15 * * 1-5', price_alert: '* * * * 1-5', important_news: '*/5 * * * *',

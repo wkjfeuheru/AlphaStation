@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Icon } from '../icons'
+import { Icon } from '../components/icons'
 import { api, FileItem, Workspace, errorMessage, files, threads, workspaces } from '../api'
-import { LocalFolderField } from '../LocalFolderField'
-import { importPickedFolder, type PickedFolder } from '../localFolder'
-import { Drawer, Modal, Skeleton, toast } from '../ui'
-import { LoadMore, usePagedList } from '../pagination'
+import { LocalFolderField } from '../components/LocalFolderField'
+import type { PickedFolder } from '../api/localFolder'
+import { useFolderImports } from '../components/FolderImportStatus'
+import { Drawer, Modal, Skeleton, toast } from '../components/ui'
+import { LoadMore, usePagedList } from '../components/pagination'
 import { ChatPane } from './ChatPane'
-import { SourcesPanel } from './SourcesPanel'
-import { WorkspaceAgents, WorkspacePlans } from './Planning'
+import { ResearchPane, useThreadResearch, type PaneTab, type SourceTarget } from './ResearchPane'
 import { DeleteWorkspaceDialog } from './WorkspacesPage'
 
 function formatSize(bytes: number | null) {
@@ -29,29 +29,30 @@ function folderOf(path: string) {
 
 export function WorkspacePage({ id, threadId }: { id: string; threadId: string | null }) {
   const client = useQueryClient()
+  const imports = useFolderImports()
   const workspace = useQuery({ queryKey: ['workspace', id], queryFn: () => workspaces.get(id) })
   const threadQuery = usePagedList(['threads', id], cursor => workspaces.threads(id, cursor))
   const fileQuery = usePagedList(['files', id], cursor => workspaces.files(id, cursor))
-  const [sideTab, setSideTab] = useState<'tasks' | 'files' | 'sources' | 'agents'>('files')
-  const [sourceTurn, setSourceTurn] = useState<string | null>(null)
+  const [sideTab, setSideTab] = useState<PaneTab>('tasks')
+  const [source, setSource] = useState<SourceTarget|null>(null)
+  const [selectedPlan,setSelectedPlan]=useState<{thread:string;id:string}|null>(null)
   const [filter, setFilter] = useState('')
   const [editing, setEditing] = useState<Workspace | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [editFolder, setEditFolder] = useState<PickedFolder | null>(null)
   const [preview, setPreview] = useState<FileItem | null>(null)
-  const [previewText, setPreviewText] = useState<string | null>(null)
-  const [previewError, setPreviewError] = useState('')
+  const previewQuery = useQuery({queryKey:['file-preview', id, preview?.id],
+    enabled: !!preview && preview.workspace_id === id, queryFn: () => files.preview(preview!.id)})
+  const previewText = previewQuery.data?.preview_text
+  const previewRequest = useRef(0)
   const fileId = new URLSearchParams(location.hash.split('?')[1]).get('file')
   useEffect(() => {
     if (!fileId) return
-    let live = true
-    api<FileItem>('/api/v1/files/'+encodeURIComponent(fileId)).then(async item => {
-      if (!live || item.workspace_id !== id) return
-      setPreview(item); setPreviewText(null); setPreviewError('')
-      const result = await files.preview(item.id)
-      if (live) setPreviewText(result.preview_text)
-    }).catch(error => { if (live) setPreviewError(errorMessage(error)) })
-    return () => { live=false }
+    const request = ++previewRequest.current
+    api<FileItem>('/api/v1/files/'+encodeURIComponent(fileId)).then(item => {
+      if (request === previewRequest.current && item.workspace_id === id) setPreview(item)
+    }).catch(error => { if (request === previewRequest.current) toast(errorMessage(error), 'error') })
+    return () => { previewRequest.current++ }
   }, [id,fileId])
   const [removing, setRemoving] = useState<FileItem | null>(null)
   const uploadRef = useRef<HTMLInputElement>(null)
@@ -92,11 +93,11 @@ export function WorkspacePage({ id, threadId }: { id: string; threadId: string |
   const save = useMutation({
     mutationFn: async ({ original, body, folder }: { original: Workspace; body: Record<string, unknown>; folder: PickedFolder | null }) => {
       const updated = await workspaces.patch(original.id, original.version, body)
-      if (folder?.files.length) await importPickedFolder(original.id, folder)
-      return { updated, imported: folder?.files.length ?? 0 }
+      return {updated,folder}
     },
-    onSuccess: ({ imported }) => {
-      toast(imported ? '工作区设置已保存，已导入 ' + imported + ' 个文件' : '工作区设置已保存')
+    onSuccess: ({updated,folder}) => {
+      toast('工作区设置已保存')
+      if(folder?.files.length) void imports.run(updated.id,folder)
       setEditing(null)
       setEditFolder(null)
       client.invalidateQueries({ queryKey: ['workspace', id] })
@@ -128,7 +129,7 @@ export function WorkspacePage({ id, threadId }: { id: string; threadId: string |
   const removeWorkspace = useMutation({
     mutationFn: () => workspaces.remove(id),
     onSuccess: () => {
-      toast('工作区已删除，会话与产物已清空')
+      toast('工作区记录已删除，存储清理已排队')
       setDeleting(false)
       location.hash = '#/workspaces'
     },
@@ -143,6 +144,21 @@ export function WorkspacePage({ id, threadId }: { id: string; threadId: string |
     enabled: Boolean(threadId && !listedThread),
   })
   const activeThread = threadId ? listedThread ?? (selected.data?.workspace_id === id ? selected.data : null) : threadList[0]
+  const research=useThreadResearch(activeThread?.id||null)
+  const choices=research.data?.items||[]
+  const urlPlan=new URLSearchParams(location.hash.split('?')[1]).get('plan')
+  const choice=choices.find(plan=>plan.id===(selectedPlan?.thread===activeThread?.id?selectedPlan?.id:urlPlan))||choices[0]||null
+  const choose=(planId:string)=>{
+    if(activeThread)setSelectedPlan({thread:activeThread.id,id:planId})
+    setSource(null)
+  }
+  const openSource=(target:SourceTarget)=>{
+    const matching=choices.find(plan=>target.resultId?plan.result_version_id===target.resultId:
+      target.turnId&&plan.origin_turn_id===target.turnId)
+    if(matching)choose(matching.id)
+    setSource(target);setSideTab('sources')
+  }
+  useEffect(()=>{setSource(null);setSideTab('tasks')},[activeThread?.id])
   const fileItems = fileQuery.items
   const groups = useMemo(() => {
     const map = new Map<string, FileItem[]>()
@@ -164,6 +180,7 @@ export function WorkspacePage({ id, threadId }: { id: string; threadId: string |
   const ws = workspace.data
 
   return <div className="page">
+    {imports.status}
     <div className="page-head">
       <div>
         <div className="eyebrow"><Icon name="folder" />研究工作区</div>
@@ -182,7 +199,7 @@ export function WorkspacePage({ id, threadId }: { id: string; threadId: string |
           </>
           : <>
             <button className="btn" type="button" onClick={() => createThread.mutate()}><Icon name="edit" />新会话</button>
-            <a className="btn primary" href={'#/plans?new=1&workspace='+ws.id}><Icon name="play" />发起研究</a>
+            <a className="btn primary" href={'#/plans?new=1&workspace='+ws.id+(activeThread?'&thread='+activeThread.id:'')}><Icon name="play" />发起研究</a>
           </>}
       </div>
     </div>
@@ -199,16 +216,11 @@ export function WorkspacePage({ id, threadId }: { id: string; threadId: string |
           {ws.status === 'archived' ? null : <button type="button" className="thread-chip thread-new" onClick={() => createThread.mutate()}><Icon name="plus" />新会话</button>}
           <span className="spacer" />
         </div>
-        <ChatPane thread={activeThread ?? null} archived={ws.status === 'archived'} onOpenSources={(turnId) => { setSourceTurn(turnId); setSideTab('sources') }} />
+        <ChatPane thread={activeThread ?? null} archived={ws.status === 'archived'} onOpenSources={openSource}
+          research={choices} onOpenResearch={(planId)=>{choose(planId);setSideTab('tasks')}}/>
       </section>
-      <aside className="side-panel"><section className="card side-card">
-        <div className="side-tabs" role="tablist" aria-label="工作区面板">
-          {([['tasks', '任务', ws.counts.plans], ['files', '文件', ws.counts.files], ['sources', '来源', 0], ['agents', 'Agent', 0]] as const).map(([key, label, count]) =>
-            <button key={key} type="button" role="tab" aria-selected={sideTab === key} onClick={() => setSideTab(key)}>
-              {label}<span className="cnt">{count}</span></button>)}
-        </div>
-        <div className="side-panel-body" id="side-body">
-          {sideTab === 'files' ? <div className="panel-block">
+      <ResearchPane workspaceId={ws.id} choice={choice} choices={choices} choose={choose} tab={sideTab} setTab={setSideTab}
+        source={source} openSource={openSource} editable={ws.status!=='archived'} legacyFiles={<div className="panel-block">
             <div className="file-toolbar">
               <div className="search-input" style={{ height: 30 }}><Icon name="search" />
                 <input value={filter} onChange={(event) => setFilter(event.target.value)} placeholder="过滤文件" aria-label="过滤文件" /></div>
@@ -228,21 +240,22 @@ export function WorkspacePage({ id, threadId }: { id: string; threadId: string |
             </div> : <div className="file-tree">{groups.map(([folder, group]) =>
               <details key={folder} open data-folder-group>
                 <summary><Icon name="folder" />{folder}<span className="tiny muted">{group.length}</span><span className="chev"><Icon name="chevronRight" /></span></summary>
-                {group.map((item) => <button key={item.id} type="button" className="file-row" onClick={async () => {
-                  setPreview(item); setPreviewText(null); setPreviewError('')
-                  try { setPreviewText((await files.preview(item.id)).preview_text) }
-                  catch (error) { setPreviewError(errorMessage(error)) }
-                }}><Icon name="doc" /><span className="break">{item.name}</span><span className="sz">{formatSize(item.size_bytes)}</span></button>)}
+                {group.map((item) => <button key={item.id} type="button" className="file-row" onClick={() => { previewRequest.current++; setPreview(item) }}><Icon name="doc" /><span className="break">{item.name}</span><span className="sz">{formatSize(item.size_bytes)}</span></button>)}
               </details>)}</div>}
             <LoadMore list={fileQuery} label="加载更多文件" />
             <div className="tiny muted" style={{ marginTop: 10 }}>移除需确认并记审计；原件保留，同路径重传使用新文件 ID。</div>
-          </div> : sideTab === 'sources' ? <SourcesPanel turnId={sourceTurn} /> : sideTab === 'agents' ? <WorkspaceAgents ws={ws.id}/> : <WorkspacePlans ws={ws.id}/>}
-        </div>
-      </section></aside>
+          </div>}/>
     </div>
-    {preview ? <Drawer title={preview.name} subtitle={<><span className="chip">工作区文件</span><span className="chip mono">{preview.id}</span></>}
-      onClose={() => setPreview(null)}
+    {preview && preview.workspace_id === id ? <Drawer title={preview.name} subtitle={<><span className="chip">工作区文件</span><span className="chip mono">{preview.id}</span></>}
+      onClose={() => {previewRequest.current++; setPreview(null)}}
       footer={<>
+        {preview.origin==='upload'&&preview.sha256&&ws.status!=='archived'&&<button className="btn" type="button" onClick={async()=>{
+          try{
+            await api('/api/v1/workspaces/'+ws.id+'/knowledge-assets',{method:'POST',body:JSON.stringify({file_id:preview.id,sha256:preview.sha256})})
+            await client.invalidateQueries({queryKey:['knowledge',ws.id]})
+            toast('已保存到工作区知识库')
+          }catch(e){toast(errorMessage(e),'error')}
+        }}>保存到工作区知识库</button>}
         <button className="btn subtle" type="button" onClick={() => { location.href = files.contentUrl(preview.id) }}><Icon name="download" />下载</button>
         <button className="btn danger" type="button" onClick={() => setRemoving(preview)}><Icon name="trash" />移除</button>
       </>}>
@@ -252,9 +265,9 @@ export function WorkspacePage({ id, threadId }: { id: string; threadId: string |
         <div><div className="k">类型</div><div className="v">{preview.mime || '—'}</div></div>
         <div><div className="k">SHA-256</div><div className="v">{preview.sha256 || '—'}</div></div>
       </div>
-      {previewText ? <div className="msec" style={{ marginTop: 14 }}><div className="msec-title"><Icon name="doc" />预览</div>
+      {previewText !== undefined ? <div className="msec" style={{ marginTop: 14 }}><div className="msec-title"><Icon name="doc" />预览</div>
         <pre className="code-block" style={{ maxHeight: 320, overflow: 'auto' }}>{previewText}</pre></div>
-        : <div className="gap-box" style={{ marginTop: 14 }}><Icon name="info" /><div>{previewError || '正在准备预览…'}</div></div>}
+        : <div className="gap-box" style={{ marginTop: 14 }}><Icon name="info" /><div>{previewQuery.error ? errorMessage(previewQuery.error) : '正在准备预览…'}</div></div>}
     </Drawer> : null}
     {removing ? <Modal title="确认移除附件" subtitle={removing.name} onClose={() => setRemoving(null)}
       footer={<>

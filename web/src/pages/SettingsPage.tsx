@@ -1,17 +1,18 @@
 import { FormEvent, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { auditLogs, Connector, errorMessage, settings } from '../api'
-import { Icon } from '../icons'
-import { LoadMore, usePagedList } from '../pagination'
-import { Skeleton, toast } from '../ui'
+import { api, auditLogs, Connector, errorMessage, settings } from '../api'
+import { Icon } from '../components/icons'
+import { LoadMore, usePagedList } from '../components/pagination'
+import { Skeleton, toast } from '../components/ui'
 import { Members } from './Members'
+import { ResearchMemories } from './ResearchKnowledge'
 
 const labels: Record<string, string> = {
   postgres: 'PostgreSQL', redis: 'Redis', minio: 'MinIO',
   data_gateway: '行情 MCP', knowledge: '知识 MCP', model: '云端模型',
 }
 const statusText: Record<string, string> = { ok: '可用', unavailable: '不可用', unconfigured: '未配置', online: '在线', offline: '未配置' }
-const tabs = [['models', '模型与成本'], ['gateway', '数据网关'], ['members', '成员与权限'], ['security', '安全与审计']] as const
+const tabs = [['models', '模型'], ['gateway', '数据连接器'], ['members', '成员与权限'], ['resources','资源配置'], ['security', '安全与审计']] as const
 type Identity = { account_enabled: boolean; user: { id: string; role: string; display_name?: string } }
 
 const policies = [
@@ -21,23 +22,85 @@ const policies = [
   { icon: 'checkCircle', title: '独立复核', desc: 'review 请求修订时保留人工处置；运行时失败仅允许管理员显式降级。' },
 ]
 
+function ResourceSettings() {
+  const query = useQuery({queryKey:['settings','resources'],queryFn:()=>api<Record<string,number>>('/api/v1/settings/resources')})
+  const labels:Record<string,string>={global_sandbox_slots:'全局沙箱槽位',workspace_sandbox_slots:'工作区沙箱槽位',
+    sandbox_queue_seconds:'最长排队时间（秒）',ptc_max_calls:'单次 PTC 调用上限',ptc_max_inflight:'PTC 在途调用上限'}
+  return <section className="card card-pad"><h2>研究资源配置</h2>
+    {query.error?<p role="alert">{errorMessage(query.error)}</p>:query.data?<dl>{Object.entries(labels).map(([key,label])=>
+      <div key={key}><dt>{label}</dt><dd>{query.data?.[key]}</dd></div>)}</dl>:<p>正在读取配置…</p>}
+    <a href="#/cost">预算与费用</a></section>
+}
+
 export function SettingsPage({ query }: { query?: URLSearchParams }) {
   const requested = query?.get('tab')
-  const active = tabs.some(([key]) => key === requested) ? requested! : 'models'
+  const systemRequested=tabs.some(([key])=>key===requested)||query?.get('group')==='system'
+  const identity=useQueryClient().getQueryData<Identity>(['identity'])
+  const admin=identity?.user.role==='admin'||identity?.account_enabled===false
+  const systemTabs=tabs.filter(([key])=>admin||!['members','resources','security'].includes(key))
+  const active=systemTabs.some(([key])=>key===requested)?requested!:'models'
   return <div className="page">
     <div className="page-head"><div>
-      <div className="eyebrow"><Icon name="settings" />系统</div>
       <h1>设置</h1>
-      <div className="head-sub">模型与成本、数据网关、成员权限和安全审计集中在这里。密钥只保存在服务端。</div>
     </div></div>
-    <div className="tabs" role="tablist" style={{ marginBottom: 16 }}>
-      {tabs.map(([key, label]) => <button key={key} role="tab" aria-selected={active === key}
-        onClick={() => { location.hash = key === 'models' ? '#/settings' : '#/settings?tab=' + key }}>{label}</button>)}
+    <div className="tabs" role="tablist" aria-label="设置分组">
+      <button type="button" role="tab" aria-selected={!systemRequested} onClick={()=>{location.hash='#/settings'}}>个人设置</button>
+      <button type="button" role="tab" aria-selected={systemRequested} onClick={()=>{location.hash='#/settings?group=system'}}>系统管理</button>
+    </div>
+    {!systemRequested?<PersonalSettings/>:<>
+    <div className="tabs" role="tablist" aria-label="系统设置">
+      {systemTabs.map(([key, label]) => <button key={key} role="tab" aria-selected={active === key}
+        onClick={() => { location.hash = '#/settings?group=system&tab='+key }}>{label}</button>)}
     </div>
     {active === 'models' && <ModelsPanel />}
     {active === 'gateway' && <GatewayPanel />}
     {active === 'members' && <MembersPanel />}
+    {active === 'resources'&&<ResourceSettings/>}
     {active === 'security' && <SecurityPanel />}
+    </>}
+  </div>
+}
+
+const preferenceLabels={delivery:'研究已交付',actions:'需要本人处理',failures:'研究执行失败',exports:'所需文件生成结果'}
+type NotificationPreferences={version:number;enabled:Record<keyof typeof preferenceLabels,boolean>}
+
+function PersonalSettings(){
+  const client=useQueryClient()
+  const query=useQuery({queryKey:['notice-preferences'],queryFn:()=>api<NotificationPreferences>('/api/v1/settings/notifications')})
+  const [text,setText]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[note,setNote]=useState('')
+  async function saveNotice(key:keyof typeof preferenceLabels,enabled:boolean){
+    if(!query.data)return
+    const previous=query.data
+    setBusy(true);setError('');setNote('')
+    client.setQueryData<NotificationPreferences>(['notice-preferences'],{...previous,enabled:{...previous.enabled,[key]:enabled}})
+    try {
+      const next=await api<NotificationPreferences>('/api/v1/settings/notifications',{method:'PATCH',
+        body:JSON.stringify({expected_version:previous.version,enabled:{[key]:enabled}})})
+      client.setQueryData(['notice-preferences'],next);setNote('通知偏好已保存')
+    }catch(e){client.setQueryData(['notice-preferences'],previous);setError(errorMessage(e));await query.refetch()}finally{setBusy(false)}
+  }
+  async function saveResearch(event:FormEvent){
+    event.preventDefault();setBusy(true);setError('');setNote('')
+    try{await api('/api/v1/settings/preferences',{method:'PATCH',body:JSON.stringify({content:text,event_id:crypto.randomUUID()})})
+      setText('');await client.invalidateQueries({queryKey:['memories']});setNote('研究偏好已保存')
+    }catch(e){setError(errorMessage(e))}finally{setBusy(false)}
+  }
+  return <div>
+    {(error||query.error)&&<p role="alert">{error||errorMessage(query.error)}</p>}
+    {note&&<p role="status">{note}</p>}
+    <section className="card card-pad"><h2>研究偏好与本人记忆</h2>
+      <form onSubmit={saveResearch}><label>添加长期研究偏好<textarea value={text} maxLength={1500}
+        onChange={event=>setText(event.target.value)}/></label>
+        <button className="btn" disabled={busy||!text.trim()}>保存偏好</button></form>
+      <ResearchMemories/>
+    </section>
+    <section className="card card-pad"><h2>通知偏好</h2>
+      {query.isPending&&<Skeleton rows={2}/>}
+      {Object.entries(preferenceLabels).map(([key,label])=>query.data&&<p key={key}><label><input type="checkbox"
+        disabled={busy} checked={query.data.enabled[key as keyof typeof preferenceLabels]}
+        onChange={event=>void saveNotice(key as keyof typeof preferenceLabels,event.target.checked)}/> {label}</label></p>)}
+      <p className="tiny">关闭通知后，相关待办仍可在「待我确认」处理。</p>
+    </section>
   </div>
 }
 
@@ -167,7 +230,7 @@ function ConnectorCard({ item, onChanged }: { item: Connector; onChanged: () => 
   const [message, setMessage] = useState('')
   const test = useMutation({
     mutationFn: () => settings.testConnector(item.id),
-    onSuccess: (result) => { setMessage(`握手成功，${result.tools_discovered} 个工具，${result.latency_ms} ms`); onChanged() },
+    onSuccess: (result) => { setMessage(`握手成功，${result.tools_discovered} 个工具，${result.latency_ms} ms，${result.data_coverage==='unverified'?'数据覆盖未核验':'覆盖状态未知'}`); onChanged() },
     onError: (error) => setMessage(errorMessage(error)),
   })
   const save = useMutation({

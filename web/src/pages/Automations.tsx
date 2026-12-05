@@ -1,13 +1,13 @@
 import { useDeferredValue, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { errorMessage, workspaces } from '../api'
-import { automations, kinds, statuses, runStates, dateTime, type Automation } from '../automations'
-import { Icon } from '../icons'
-import { LoadMore, usePagedList } from '../pagination'
-import { Modal, Skeleton, toast } from '../ui'
+import { automations, kinds, statuses, runStates, dateTime, type Automation } from '../api/automations'
+import { Icon } from '../components/icons'
+import { LoadMore, usePagedList } from '../components/pagination'
+import { Modal, Skeleton, toast } from '../components/ui'
 import { AutomationForm } from './AutomationForm'
 import { ProvenanceDetail } from './SourcesPanel'
-import './automations.css'
+import '../styles/automations.css'
 
 const back = <a className="page-back" href="#/automations"><Icon name="chevronRight"/>全部定时任务</a>
 const route = (id:string, run?:string) => '#/automations/' + id + (run ? '?run=' + encodeURIComponent(run) : '')

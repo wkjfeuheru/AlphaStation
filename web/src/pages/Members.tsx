@@ -1,7 +1,7 @@
 import { FormEvent, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Icon } from '../icons'
-import { Skeleton } from '../ui'
+import { Icon } from '../components/icons'
+import { Skeleton } from '../components/ui'
 import { api, errorMessage, Page } from '../api'
 
 type Member = {id:string;email:string;display_name:string;role:string;status:string}

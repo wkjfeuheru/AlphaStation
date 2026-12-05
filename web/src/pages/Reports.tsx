@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Icon } from '../icons'
-import { Skeleton } from '../ui'
+import { Icon } from '../components/icons'
+import { Skeleton } from '../components/ui'
 import { api, errorMessage, type Page } from '../api'
-import { LoadMore, usePagedList } from '../pagination'
+import { LoadMore, usePagedList } from '../components/pagination'
+import { DeliveryActions, ResultDetail, ResultLinks } from './ResearchResults'
 
 const root = '/api/v1'
 type Ref = {artifact_id:string}
@@ -81,14 +82,17 @@ export function ReportCenter({approval,id}:{approval:boolean;id:string|null}){
   const [status,setStatus]=useState('pending'),[cursor,setCursor]=useState(''),[back,setBack]=useState<string[]>([])
   const path=approval?'/approvals?status='+status:'/artifacts?kind=draft&is_current=true'
   const list=useQuery({queryKey:['reports','list',path,cursor],queryFn:()=>api<Page<Draft|Approval>>(root+path+'&limit=24&cursor='+encodeURIComponent(cursor)),enabled:!id,refetchInterval:4000})
-  if(id)return approval?<ApprovalDetail key={id} id={id}/>:<DraftDetail key={id} id={id}/>
+  if(id)return approval?(id.startsWith('pa_')?<main className="page"><a href="#/approvals">返回待我确认</a>
+    <DeliveryActions actionId={id}/></main>:<ApprovalDetail key={id} id={id}/>):id.startsWith('rv_')?<ResultDetail id={id}/>:<DraftDetail key={id} id={id}/>
   const page=list.data
   return <main className="page">
     <header className="page-head"><div><div className="eyebrow"><Icon name={approval?'checkCircle':'doc'}/>{approval?'审批流转':'研报交付'}</div>
-      <h1>{approval?'审批中心':'草稿中心'}</h1>
-      <div className="head-sub">{approval?'审阅待批准的研究草稿，记录批注与决策。':'浏览当前草稿版本，回溯数字来源并导出终稿。'}</div></div>
+      <h1>{approval?'待我确认':'研究成果'}</h1>
+      <div className="head-sub">{approval?'处理与本人关联的研究事项。':'查看成果版本、来源和各格式交付状态。'}</div></div>
       <div className="page-actions"><a className="btn" href={approval?'#/drafts':'#/approvals'}>
-        <Icon name={approval?'doc':'checkCircle'}/>{approval?'草稿中心':'审批中心'}</a></div></header>
+        <Icon name={approval?'doc':'checkCircle'}/>{approval?'研究成果':'待我确认'}</a></div></header>
+    {approval?<DeliveryActions/>:<ResultLinks/>}
+    <details><summary>{approval?'历史审批':'历史草稿'}</summary>
     {approval&&<div className="filterbar"><label className="field-inline"><span>审批状态</span>
       <select value={status} onChange={e=>{setStatus(e.target.value);setBack([]);setCursor('')}}>
         {Object.entries({...states,all:'全部'}).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
@@ -111,7 +115,7 @@ export function ReportCenter({approval,id}:{approval:boolean;id:string|null}){
       {list.error&&<div className="card-pad"><div className="notice red" role="alert"><Icon name="alert"/><span>{errorMessage(list.error)}</span></div></div>}
       <div className="list-foot">{back.length>0&&<button className="btn sm subtle" onClick={()=>{setCursor(back.at(-1)!);setBack(back.slice(0,-1))}}>上一页</button>}
         {page?.next_cursor&&<button className="btn sm" onClick={()=>{setBack([...back,cursor]);setCursor(page.next_cursor!)}}>下一页</button>}</div>
-    </section></main>
+    </section></details></main>
 }
 
 function ApprovalDetail({id}:{id:string}){

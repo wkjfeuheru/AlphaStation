@@ -1,4 +1,4 @@
-import { Icon } from '../icons'
+import { Icon } from '../components/icons'
 
 export function PlaceholderPage({ title, detail }: { title: string; detail: string }) {
   return <div className="page">

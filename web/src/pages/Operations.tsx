@@ -1,8 +1,11 @@
 import { FormEvent, ReactNode, useEffect, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Icon } from '../icons'
-import { Skeleton } from '../ui'
+import { Icon } from '../components/icons'
+import { Skeleton } from '../components/ui'
 import { api, errorMessage, HttpError, Page, setCsrf, workspaces } from '../api'
+import { useEventChannel } from '../api/researchEvents'
+
+const noticeEvents=['notification.created','notification.updated','session.expired'] as const
 
 const root = '/api/v1'
 type Identity = { user: { display_name: string; role: string }; csrf_token?: string; account_enabled: boolean }
@@ -85,26 +88,28 @@ export function GlobalActions() {
   const ready=useQuery({queryKey:['readyz-topbar'],queryFn:async()=>{
     const response=await fetch('/readyz',{cache:'no-store'})
     const body=await response.json()
-    return body.checks as Record<string,string>
+    return {checks:body.checks as Record<string,string>, checked:response.headers.get('Last-Modified')}
   },refetchInterval:30000})
   const me=client.getQueryData<Identity>(['identity'])
-  useEffect(()=>{
-    const events=new EventSource(root+'/notifications/events')
-    events.addEventListener('notification.created',()=>{void client.invalidateQueries({queryKey:['notices']})})
-    events.addEventListener('session.expired',()=>{events.close();window.dispatchEvent(new Event('session-expired'))})
-    return ()=>events.close()
-  },[client])
+  useEventChannel(root+'/notifications/events',root+'/notifications/snapshot',noticeEvents,{
+    onSnapshot:snapshot=>{const value=snapshot as typeof snapshot&{unread_count?:number}
+      if(typeof value.unread_count==='number')client.setQueryData(['notices','count'],{count:value.unread_count})},
+    onReconnect:()=>void client.invalidateQueries({queryKey:['notices']}),
+    onFrame:type=>{if(type==='session.expired')window.dispatchEvent(new Event('session-expired'))
+      else void client.invalidateQueries({queryKey:['notices']})},
+  })
   const state=(raw?:string)=>ready.isPending?'checking':raw==='ok'?'ok':raw==='unconfigured'?'degraded':'down'
-  const fuyao=state(ready.data?.data_gateway)
-  const knowledge=state(ready.data?.knowledge)
+  const fuyao=state(ready.data?.checks.data_gateway)
+  const knowledge=state(ready.data?.checks.knowledge)
+  const checked=ready.data?.checked ? " · 最近检测 "+new Date(ready.data.checked).toLocaleTimeString() : ""
   const unread=count.data?.count||0
   return <div className="global-actions">
     <form className="global-search" role="search" onSubmit={e=>{e.preventDefault();if(q.trim().length>=2)location.hash='/search?q='+encodeURIComponent(q.trim())}}>
       <Icon name="search"/>
-      <input aria-label="全局搜索" placeholder="搜索工作区、任务、线程、文件" minLength={2} required value={q} onChange={e=>setQ(e.target.value)}/>
+      <input aria-label="全局搜索" placeholder="搜索工作区、任务、文件和成果" minLength={2} required value={q} onChange={e=>setQ(e.target.value)}/>
     </form>
-    <a className={'gw-chip '+fuyao} href="#/settings?tab=gateway" title="同花顺 fuyao 数据网关 · 点击查看设置">fuyao {GATEWAY_LABEL[fuyao]}</a>
-    <a className={'gw-chip '+knowledge} href="#/settings?tab=gateway" title="financekb 知识库 · 点击查看设置">financekb {GATEWAY_LABEL[knowledge]}</a>
+    <a className={'gw-chip '+fuyao} href="#/settings?tab=gateway" title={"同花顺 fuyao 数据网关"+checked}>fuyao {GATEWAY_LABEL[fuyao]}</a>
+    <a className={'gw-chip '+knowledge} href="#/settings?tab=gateway" title={"financekb 知识库"+checked}>financekb {GATEWAY_LABEL[knowledge]}</a>
     <a className="icon-btn bordered notif" href="#/notifications" aria-label={unread?`通知，${unread} 条未读`:'通知'} title="通知中心">
       <Icon name="bell"/>{unread>0&&<span className="dot-badge"/>}</a>
     {me?.account_enabled&&<button className="icon-btn" aria-label="退出登录" title="退出登录" onClick={async()=>{await api(root+'/auth/logout',{method:'POST'});setCsrf(null);location.reload()}}><Icon name="logout"/></button>}
@@ -116,17 +121,18 @@ function Notices(){
   const [cursor,setCursor]=useState('')
   const q=useQuery({queryKey:['notices','list',cursor],queryFn:()=>api<Page<Notice>>(root+'/notifications?cursor='+cursor)})
   const [err,setErr]=useState('')
+  const count=useQuery({queryKey:['notices','count'],queryFn:()=>api<{count:number}>(root+'/notifications/unread-count')})
   async function mark(id?:string){
     try{await api(root+'/notifications/read',{method:'POST',body:JSON.stringify(id?{ids:[id]}:{all:true})});await client.invalidateQueries({queryKey:['notices']})}
     catch(e){setErr(errorMessage(e))}
   }
   return <section className="card card-table">
     <div className="card-head"><div className="card-title"><Icon name="bell"/>全部通知
-      {!!q.data?.items.length&&<span className="card-sub">{q.data.items.filter(n=>!n.read_at).length} 条未读</span>}</div>
-      <button className="btn sm subtle" disabled={!q.data?.items.some(n=>!n.read_at)} onClick={()=>mark()}>全部标为已读</button></div>
+      {!!count.data?.count&&<span className="card-sub">{count.data.count} 条未读</span>}</div>
+      <button className="btn sm subtle" disabled={!count.data?.count} onClick={()=>mark()}>全部标为已读</button></div>
     {q.isPending&&<Skeleton rows={5}/>}
     {q.data&&!q.data.items.length&&<div className="empty"><span className="empty-ico"><Icon name="bell"/></span>
-      <div className="big">暂无通知</div><p>审批提醒、任务失败与系统事件会出现在这里。</p></div>}
+      <div className="big">暂无通知</div><p>研究交付、待处理事项及所需文件的生成结果会出现在这里。</p></div>}
     {!!q.data?.items.length&&<div className="notif-list">{q.data.items.map(n=><div key={n.id} className={'notif-item'+(n.read_at?'':' unread')}>
       {n.read_at?<span className="ni-ico"><Icon name="bell"/></span>:<span className="ni-unread" aria-label="未读"/>}
       <div className="ni-main"><a className="ni-t" href={n.href} onClick={()=>mark(n.id)}>{n.title}</a><div className="ni-d">{n.body}</div></div>
@@ -217,8 +223,8 @@ function Spend(){
   </>
 }
 
-const SCOPES: Record<string,string> = { workspace:'工作区', plans:'计划', threads:'线程', files:'文件' }
-const SCOPE_ICONS: Record<string,string> = { workspace:'folder', plans:'play', threads:'activity', files:'file' }
+const SCOPES: Record<string,string> = { workspace:'工作区', plans:'研究', threads:'会话', files:'文件', results:'成果' }
+const SCOPE_ICONS: Record<string,string> = { workspace:'folder', plans:'play', threads:'activity', files:'file', results:'doc' }
 
 const PAGE_META: Record<string,{eyebrow:string;title:string;sub:string;icon:string}> = {
   search:{eyebrow:'检索',title:'全局搜索',sub:'在整个投研工作台中检索工作区、研究计划、线程与文件。',icon:'search'},

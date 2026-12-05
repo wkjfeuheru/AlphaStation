@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Icon } from './icons'
+import { Icon } from './components/icons'
 import { Members } from './pages/Members'
 import { GlobalActions, Operations, SessionGate } from './pages/Operations'
 
@@ -9,15 +9,15 @@ import { PlansPage, SkillsPage } from './pages/Planning'
 import { SettingsPage } from './pages/SettingsPage'
 import { WorkspacePage } from './pages/WorkspacePage'
 import { WorkspacesPage } from './pages/WorkspacesPage'
-import { ToastHost } from './ui'
+import { ToastHost } from './components/ui'
 import { AutomationsPage } from './pages/Automations'
 
 const NAV = [
   { id: 'workspaces', href: '#/workspaces', label: '工作区', en: 'Workspace', icon: 'grid' },
   { id: 'plans', href: '#/plans', label: '任务中心', en: 'Task Center', icon: 'play' },
-  { id: 'automations', href: '#/automations', label: '定时任务', en: 'Schedules', icon: 'clock' },
   { id: 'extensions', href: '#/extensions', label: '技能中心', en: 'SkillHub', icon: 'cpu' },
-  { id: 'drafts', href: '#/drafts', label: '草稿中心', en: 'Draft Center', icon: 'doc' },
+  { id: 'drafts', href: '#/drafts', label: '研究成果', en: 'Research Results', icon: 'doc' },
+  { id: 'approvals', href: '#/approvals', label: '待我确认', en: 'Pending Actions', icon: 'checkCircle' },
 ]
 
 type Route = { key: string; id: string | null; query: URLSearchParams; nav: string; title: string; crumbs: string[] }
@@ -30,17 +30,22 @@ function parseHash(): Route {
   const segs = path.split('/').filter(Boolean)
   const key = segs[0] || 'workspaces'
   if (key === 'extensions' && query.get('tab') === 'agents') {
-    query.delete('tab')
-    location.replace('#/automations' + (query.size ? '?' + query : ''))
-    return { key:'automations', id:null, query, nav:'automations', title:'定时任务', crumbs:['定时任务'] }
+    return {key:'extensions',id:null,query:new URLSearchParams(),nav:'extensions',title:'技能中心',crumbs:['技能中心']}
   }
   if (key === 'mcp' || key === 'datasets') {
     if (location.hash !== '#/settings?tab=gateway') location.replace('#/settings?tab=gateway')
     return { key: 'settings', id: null, query: new URLSearchParams('tab=gateway'), nav: 'settings', title: '设置', crumbs: ['设置'] }
   }
-  const id = segs[1] ? decodeURIComponent(segs[1]) : null
+  let id: string | null
+  try {
+    id = segs[1] ? decodeURIComponent(segs[1]) : null
+  } catch (error) {
+    if (!(error instanceof URIError)) throw error
+    return {key:'not-found', id:null, query, nav:'', title:'页面不存在', crumbs:['未找到']}
+  }
   if (key === 'workspace' && id) return { key, id, query, nav: 'workspaces', title: '工作区', crumbs: ['工作区', id] }
-  if (key === 'approvals') return {key,id,query,nav:'drafts',title:'审批中心',crumbs:['草稿中心','审批中心']}
+  if (key === 'automations') return {key,id,query,nav:'plans',title:'定时任务',crumbs:['任务中心','定时任务']}
+  if (key === 'approvals') return {key,id,query,nav:'approvals',title:'待我确认',crumbs:['待我确认']}
   if (key in extra) return {key,id,query,nav:key,title:extra[key],crumbs:[extra[key]]}
   if (key === 'settings') return { key, id, query, nav: 'settings', title: '设置', crumbs: ['设置'] }
   const nav = NAV.find((item) => item.id === key) ?? NAV[0]
@@ -55,7 +60,9 @@ export function App() {
     window.addEventListener('hashchange', update)
     return () => window.removeEventListener('hashchange', update)
   }, [])
-  const page = route.key === 'workspace' && route.id
+  const page = route.key === 'not-found'
+    ? <main className="page"><h1>页面不存在</h1><a href="#/workspaces">回到工作区</a></main>
+    : route.key === 'workspace' && route.id
     ? <WorkspacePage id={route.id} threadId={route.query.get('thread')} />
     : route.key === 'settings' ? <SettingsPage query={route.query} />
       : route.key === 'plans' ? <PlansPage id={route.id} query={route.query}/>
@@ -78,15 +85,10 @@ export function App() {
           </a>)}</nav>
         <p className="rail-label">系统</p>
         <nav className="rail-nav">
-          {[['factors','chart'],['backtests','activity'],['cost','wallet'],['audit','list'],['members','shield']].map(([key,icon])=><a key={key} href={'#/'+key} className={route.key===key?'active':undefined}>
-            <span className="rail-ico"><Icon name={icon}/></span><span className="rail-txt">{extra[key]}</span></a>)}
           <a href="#/settings" data-nav="settings" className={route.nav === 'settings' ? 'active' : undefined}>
             <span className="rail-ico"><Icon name="settings" /></span><span className="rail-txt">设置</span>
           </a>
         </nav>
-      </div>
-      <div className="rail-foot">
-        <a className="rail-txt" href="#/approvals">审批中心</a>
       </div>
     </aside>
     <div className="main">
