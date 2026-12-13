@@ -89,7 +89,7 @@ def main():
         sibling = dict(author, task_key="sibling")
         blocked = task(
             "blocked",
-            "domain-research",
+            "industry_analyst",
             "复核行业",
             {"memo": "text"},
             deps=["author"],
@@ -192,7 +192,7 @@ def main():
 
     blocked = task(
         "industry",
-        "domain-research",
+        "industry_analyst",
         "分析行业资料",
         {"memo": "text"},
         skill="industry_research",
@@ -291,4 +291,6 @@ def main():
 
 
 if __name__ == "__main__":
+    from finance_multiagent.composition.agents import initialize
+    initialize()
     main()

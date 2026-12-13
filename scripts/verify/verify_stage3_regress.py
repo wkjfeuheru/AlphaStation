@@ -103,7 +103,7 @@ print("sse", text.replace("\n", " | "), flush=True)
 conn.close()
 
 held = {**base, "FMA_TURN_HOLD_SECONDS": "5", "FMA_MAX_CONCURRENT_TURNS": "8", "FMA_WEB_PORT": str(PORT)}
-compose("up", "-d", "--no-deps", "--force-recreate", "--wait", "api", "job-worker", env=held)
+compose("up", "-d", "--no-deps", "--force-recreate", "--wait", "api", env=held)
 _, busy, _ = http("POST", "/api/v1/threads", {"workspace_id": ws})
 key = "cancel-" + uuid.uuid4().hex
 code, accepted, _ = http("POST", f"/api/v1/threads/{busy['id']}/messages",
@@ -121,5 +121,5 @@ assert status == "running", status
 cancelled = http("POST", f"/api/v1/threads/{busy['id']}/cancel", {"turn_id": accepted["turn_id"]})
 assert cancelled[0] == 200 and cancelled[1]["status"] == "cancelled", cancelled[1]
 print("cancel", accepted["turn_id"], flush=True)
-compose("up", "-d", "--no-deps", "--force-recreate", "--wait", "api", "job-worker", env={**base, "FMA_WEB_PORT": str(PORT)})
+compose("up", "-d", "--no-deps", "--force-recreate", "--wait", "api", env={**base, "FMA_WEB_PORT": str(PORT)})
 print("regression ok", flush=True)

@@ -1,0 +1,242 @@
+{
+  "id": "J01",
+  "synthetic": true,
+  "baseline_eligible": false,
+  "business": [
+    {
+      "id": "execution:01a26aef-6961-763e-97bc-c47fa73c952c:1:2:call_00_ET_FIOmoIdgzxpUvD18uLS14816",
+      "tool": "query_finance_data",
+      "args": {
+        "query": "查询贵州茅台（600519）2025年年度归母净利润"
+      },
+      "status": "error",
+      "attempts": 1,
+      "reused": false,
+      "origin": "direct",
+      "error": "upstream_timeout"
+    },
+    {
+      "id": "execution:01a26aef-6961-763e-97bc-c47fa73c952c:1:3:call_00_TS3dv736ee63DaCapBsK3368",
+      "tool": "query_finance_data",
+      "args": {
+        "query": "贵州茅台 600519 2025年 归母净利润",
+        "limit": "5"
+      },
+      "status": "success",
+      "attempts": 1,
+      "reused": false,
+      "origin": "direct",
+      "rows": [
+        {
+          "symbol": "600519",
+          "year": 2025,
+          "profit": 84
+        }
+      ],
+      "units": {
+        "profit": {
+          "currency": "CNY",
+          "unit": "元",
+          "scale": 1
+        }
+      }
+    },
+    {
+      "id": "execution:01a26aef-6961-763e-97bc-c47fa73c952c:1:4:call_00_xvDFDArs9FaruVhYliOB9859",
+      "tool": "query_finance_data",
+      "args": {
+        "query": "查询贵州茅台（600519）2025年年度营业收入、归母净利润、总资产",
+        "limit": "5"
+      },
+      "status": "success",
+      "attempts": 1,
+      "reused": false,
+      "origin": "direct",
+      "rows": [
+        {
+          "symbol": "600519",
+          "year": 2025,
+          "revenue": 1180,
+          "profit": 84,
+          "assets": 3000
+        }
+      ],
+      "units": {
+        "revenue": {
+          "currency": "CNY",
+          "unit": "元",
+          "scale": 1
+        },
+        "profit": {
+          "currency": "CNY",
+          "unit": "元",
+          "scale": 1
+        },
+        "assets": {
+          "currency": "CNY",
+          "unit": "元",
+          "scale": 1
+        }
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "turn": 1,
+      "user_turn": 1,
+      "id": "call_00_GBikqOwPHdTPVOFQ7oOX7080",
+      "name": "tool_search",
+      "args": {
+        "query": "财务数据查询 营业收入 归母净利润"
+      }
+    },
+    {
+      "turn": 2,
+      "user_turn": 1,
+      "id": "call_00_ET_FIOmoIdgzxpUvD18uLS14816",
+      "name": "query_finance_data",
+      "args": {
+        "query": "查询贵州茅台（600519）2025年年度归母净利润"
+      }
+    },
+    {
+      "turn": 3,
+      "user_turn": 1,
+      "id": "call_00_TS3dv736ee63DaCapBsK3368",
+      "name": "query_finance_data",
+      "args": {
+        "query": "贵州茅台 600519 2025年 归母净利润",
+        "limit": "5"
+      }
+    },
+    {
+      "turn": 4,
+      "user_turn": 1,
+      "id": "call_00_xvDFDArs9FaruVhYliOB9859",
+      "name": "query_finance_data",
+      "args": {
+        "query": "查询贵州茅台（600519）2025年年度营业收入、归母净利润、总资产",
+        "limit": "5"
+      }
+    }
+  ],
+  "sandbox": [],
+  "usage": [
+    {
+      "attempt_id": "975c565d-e2cd-431c-9805-e72307a685b3",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 11105,
+      "estimated_input_tokens": 3873,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 7969,
+      "input_error": 1140,
+      "input_tokens": 2733,
+      "output_tokens": 76,
+      "elapsed_ms": 1432,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "c7cc6fc5-f9a1-4757-b2fc-379b1ab44bef",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 12725,
+      "estimated_input_tokens": 4413,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 8509,
+      "input_error": 1274,
+      "input_tokens": 3139,
+      "output_tokens": 54,
+      "elapsed_ms": 656,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "0081e5ea-c2bb-45fe-b4b8-87dc36976e2f",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 13194,
+      "estimated_input_tokens": 4569,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 8665,
+      "input_error": 1338,
+      "input_tokens": 3231,
+      "output_tokens": 80,
+      "elapsed_ms": 834,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "111749d6-7896-4cf2-9380-76a77f69f7dc",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 13821,
+      "estimated_input_tokens": 4778,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 8874,
+      "input_error": 1388,
+      "input_tokens": 3390,
+      "output_tokens": 246,
+      "elapsed_ms": 2729,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "909ecaf0-648b-4717-aff5-ea157ebd24f2",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 15335,
+      "estimated_input_tokens": 5283,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 9379,
+      "input_error": 1508,
+      "input_tokens": 3775,
+      "output_tokens": 205,
+      "elapsed_ms": 1169,
+      "user_turn": 1
+    }
+  ],
+  "requests": 5,
+  "tokens": 16929,
+  "answer": "{\"rows\": [{\"symbol\": \"600519\", \"year\": 2025, \"profit\": 84}]}",
+  "feedback": [
+    {
+      "id": "call_00_GBikqOwPHdTPVOFQ7oOX7080",
+      "content": "[{\"name\": \"query_finance_data\", \"qualified_name\": \"query_finance_data\", \"description\": \"查询全市场个股营业收入、净利润、ROE、负债率、现金流等财务指标。输入自然语言问句。 合成快照，金额单位为人民币元，股价为元/股，scale=1。直接使用原值，不按公司规模推断为万元或亿元。\", \"match_kind\": \"query\", \"loaded\": true, \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}]"
+    },
+    {
+      "id": "call_00_ET_FIOmoIdgzxpUvD18uLS14816",
+      "content": "{\"status\": \"error\", \"error\": \"upstream_timeout\", \"data\": {\"message\": \"请求超时\"}}"
+    },
+    {
+      "id": "call_00_TS3dv736ee63DaCapBsK3368",
+      "content": "{\"datas\": [{\"symbol\": \"600519\", \"year\": 2025, \"profit\": 84}], \"_attribution\": \"synthetic-p0\", \"synthetic\": true, \"units\": {\"profit\": {\"currency\": \"CNY\", \"unit\": \"元\", \"scale\": 1}}}"
+    },
+    {
+      "id": "call_00_xvDFDArs9FaruVhYliOB9859",
+      "content": "{\"datas\": [{\"symbol\": \"600519\", \"year\": 2025, \"revenue\": 1180, \"profit\": 84, \"assets\": 3000}], \"_attribution\": \"synthetic-p0\", \"synthetic\": true, \"units\": {\"revenue\": {\"currency\": \"CNY\", \"unit\": \"元\", \"scale\": 1}, \"profit\": {\"currency\": \"CNY\", \"unit\": \"元\", \"scale\": 1}, \"assets\": {\"currency\": \"CNY\", \"unit\": \"元\", \"scale\": 1}}}"
+    }
+  ],
+  "faults": [
+    {
+      "fault": "J01",
+      "logical": "execution:01a26aef-6961-763e-97bc-c47fa73c952c:1:2:call_00_ET_FIOmoIdgzxpUvD18uLS14816",
+      "tool": "query_finance_data",
+      "effect": "timeout"
+    }
+  ],
+  "file_events": [],
+  "files": {},
+  "answers": [
+    "{\"rows\": [{\"symbol\": \"600519\", \"year\": 2025, \"profit\": 84}]}"
+  ],
+  "budget_events": [],
+  "delivery_version": "rows.1",
+  "delivery_notes": "数据来源：合成快照财务查询工具，返回 600519 2025 年归母净利润 profit=84，单位人民币元、scale=1，按原值直接采用未按公司规模换算。两次查询（单指标与营收/总资产合并查询）返回的 profit 一致（84），无冲突。首次查询因上游超时失败，已通过重试补齐。该快照为隔离合成数据，数值量级不代表真实公司规模。",
+  "budget_summary": {
+    "samples": 5,
+    "actual_input": 16268,
+    "estimated_input": 22916,
+    "ratio": 1.4086550282763708,
+    "mean_absolute_error": 1329.6,
+    "underestimates": 0,
+    "max_underestimate": 0,
+    "reserved": 43396,
+    "original_reserved": 86660
+  },
+  "observed_fault": true,
+  "elapsed_ms": 19350,
+  "wall_ms": 21471
+}

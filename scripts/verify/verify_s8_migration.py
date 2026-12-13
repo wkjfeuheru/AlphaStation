@@ -6,7 +6,7 @@ from alembic import command, op
 from alembic.config import Config
 from sqlalchemy import create_engine, text
 
-from finance_multiagent.core.infra import database_url
+from finance_multiagent.infrastructure.persistence.session import database_url
 from verify_s1_migration import snapshot, validate_pending_constraints
 
 TARGET = "0015_release_admission"
@@ -70,4 +70,6 @@ def main():
 
 
 if __name__ == "__main__":
+    from finance_multiagent.composition.agents import initialize
+    initialize()
     main()

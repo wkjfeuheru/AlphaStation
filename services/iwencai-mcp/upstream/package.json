@@ -1,0 +1,50 @@
+{
+  "name": "iwencai-mcp",
+  "version": "0.2.1",
+  "description": "问财 (Iwencai) MCP server — 聚合同花顺问财 25 个官方技能(行情/行业/财务/宏观/指数/基金/期货/研报/事件/经营/股东/基本资料 + 选股筛选器 + 新闻/公告/研报搜索)为一个 MCP 服务",
+  "type": "module",
+  "bin": {
+    "iwencai-mcp": "./dist/server.js"
+  },
+  "main": "dist/server.js",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/server.ts",
+    "start": "node dist/server.js",
+    "smoke": "node scripts/smoke.mjs",
+    "prepublishOnly": "npm run build"
+  },
+  "files": [
+    "dist",
+    "src",
+    "skills"
+  ],
+  "keywords": [
+    "mcp",
+    "iwencai",
+    "同花顺",
+    "问财",
+    "stock",
+    "行情",
+    "finance",
+    "a-share"
+  ],
+  "author": "Huang Tianhui <huangtianhui@xiaobangtouzi.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/homeant/iwencai-mcp.git"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

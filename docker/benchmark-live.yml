@@ -1,0 +1,9 @@
+# Explicit opt-in for real model calls. Base benchmark tests stay offline.
+services:
+  test:
+    environment:
+      MODEL_URL: ${FMA_MODEL_URL:?FMA_MODEL_URL required}
+      MODEL_KEY: ${FMA_MODEL_KEY:?FMA_MODEL_KEY required}
+      MODEL_STANDARD: ${FMA_MODEL_STANDARD:?FMA_MODEL_STANDARD required}
+      MODEL_FAST: ${FMA_MODEL_STANDARD:?FMA_MODEL_STANDARD required}
+      MODEL_STRONG: ${FMA_MODEL_STANDARD:?FMA_MODEL_STANDARD required}

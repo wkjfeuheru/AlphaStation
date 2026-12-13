@@ -105,7 +105,7 @@ if not args.already_started:
             raise SystemExit("existing " + kind + "; choose a fresh project")
     compose("up", "-d", "--build", capture=False)
 else:
-    compose("up", "-d", "--no-deps", "--force-recreate", "api", "job-worker", capture=False)
+    compose("up", "-d", "--no-deps", "--force-recreate", "api", capture=False)
 ready = wait_ready()
 assert psql("SELECT version_num FROM alembic_version") == "0006_turn_leases"
 counts = psql("""SELECT (SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_name<>'alembic_version'),
@@ -146,7 +146,7 @@ print("same-thread queued", results, flush=True)
 wait_idle()
 
 env["FMA_MAX_CONCURRENT_TURNS"] = "1"
-compose("up", "-d", "--no-deps", "--force-recreate", "api", "job-worker", capture=False)
+compose("up", "-d", "--no-deps", "--force-recreate", "api", capture=False)
 wait_ready()
 _, left_thread, _ = http("POST", "/api/v1/threads", {"workspace_id": workspace_id})
 _, right_thread, _ = http("POST", "/api/v1/threads", {"workspace_id": workspace_id})
@@ -168,7 +168,7 @@ print("global capacity queued", busy, flush=True)
 wait_idle()
 env["FMA_MAX_CONCURRENT_TURNS"] = "8"
 env.pop("FMA_TURN_HOLD_SECONDS", None)
-compose("up", "-d", "--no-deps", "--force-recreate", "api", "job-worker", capture=False)
+compose("up", "-d", "--no-deps", "--force-recreate", "api", capture=False)
 wait_ready()
 
 status, missing, _ = post_message(thread_id, "引用不存在的附件", "missing-" + uuid.uuid4().hex, ["file_does_not_exist"])

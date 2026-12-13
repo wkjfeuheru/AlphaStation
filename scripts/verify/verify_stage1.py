@@ -110,7 +110,7 @@ def check_witness(action):
 
 
 check_witness("write")
-compose("restart", "postgres", "redis", "minio", "job-worker", "api", "web", capture=False)
+compose("restart", "postgres", "redis", "minio", "api", "web", capture=False)
 wait_ready()
 check_witness("read")
 print("restart: database, versioned object and workspace file verified", flush=True)

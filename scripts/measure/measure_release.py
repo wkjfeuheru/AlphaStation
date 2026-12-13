@@ -9,14 +9,17 @@ from uuid import uuid4
 
 import httpx
 from sqlalchemy import select, text
-from finance_multiagent.db.models import Artifact, Plan
-from finance_multiagent.db.session import session_factory
-from finance_multiagent.events.store import append_event, lock_thread, publish_thread
-from finance_multiagent.core.ids import decode_id
-from finance_multiagent.delivery.reports import reports
-from finance_multiagent.execution import skills
-from finance_multiagent.delivery.artifacts.artifact_content import read_artifact
-from finance_multiagent.data.registry import McpRegistry
+from finance_multiagent.infrastructure.persistence.models.models import Artifact
+from finance_multiagent.infrastructure.persistence.models.models import Plan
+from finance_multiagent.infrastructure.persistence.session import session_factory
+from finance_multiagent.infrastructure.events.streams import append_event
+from finance_multiagent.infrastructure.events.streams import lock_thread
+from finance_multiagent.infrastructure.events.streams import publish_thread
+from finance_multiagent.shared.ids import decode_id
+from finance_multiagent.application.delivery.reports import reports
+from finance_multiagent.application.research import skill_bundles as skills
+from finance_multiagent.infrastructure.storage.artifact_bytes import read_artifact
+from finance_multiagent.application.sources.service import SourceService
 
 
 def p95(values):
@@ -139,7 +142,7 @@ def main(pid):
             )
         with session_factory()() as s:
             times = []
-            registry = McpRegistry()
+            registry = SourceService()
             for i in range(7):
                 start = monotonic()
                 result = registry.call(
@@ -160,4 +163,6 @@ def main(pid):
 
 
 if __name__ == "__main__":
+    from finance_multiagent.composition.agents import initialize
+    initialize()
     main(sys.argv[1])

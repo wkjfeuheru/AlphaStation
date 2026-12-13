@@ -1,0 +1,151 @@
+{
+  "id": "H01",
+  "synthetic": true,
+  "baseline_eligible": false,
+  "business": [],
+  "decisions": [],
+  "sandbox": [],
+  "usage": [
+    {
+      "attempt_id": "5c233d86-01b8-4524-9730-eb8b46cb0d3f",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 9572,
+      "estimated_input_tokens": 3362,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 7458,
+      "input_error": 1002,
+      "input_tokens": 2360,
+      "output_tokens": 364,
+      "elapsed_ms": 1968,
+      "user_turn": 1
+    }
+  ],
+  "requests": 1,
+  "tokens": 2724,
+  "answer": "**市盈率（P/E，Price-to-Earnings Ratio）的定义**\n\n市盈率是股票市场价格与每股收益的比值，用来衡量投资者为每一元净利润所支付的价格：\n\n$$PE = \\frac{\\text{每股股价}}{\\text{每股收益（EPS）}} = \\frac{\\text{总市值}}{\\text{归母净利润}}$$\n\n**几个关键口径**\n\n| 口径 | 分子 | 分母（EPS/净利润） | 用途 |\n|---|---|---|---|\n| 静态 PE（LYR） | 当前股价/市值 | 上一完整会计年度的净利润 | 有已审数据，但滞后 |\n| 滚动 PE（TTM） | 当前股价/市值 | 最近四个季度净利润之和 | 最常用于横向比较 |\n| 动态 PE（预测） | 当前股价/市值 | 未来年度一致预期净利润 | 前瞻，但依赖预测假设 |\n\n**使用要点**\n- 分母为负（亏损）时 PE 无经济意义，通常显示为“—”或不适用，不能当作“很便宜”来解读。\n- 分母为 0 时，PE 趋于无穷，失去可比性。\n- 该指标只适用于盈利为正、且盈利具备一定可比性的企业；周期股在盈利高点时 PE 反而很低，需结合盈利周期判断。\n- 跨公司或跨市场比较时须统一口径（TTM/静态）、统一币种、同一时点股价，否则不可比。\n- 常见延伸指标：PEG（PE/盈利增速）、扣非后 PE（剔除一次性损益）。\n\n市盈率本身是一个纯定义/公式问题，本轮不涉及具体标的或数值，因此未调用数据工具。",
+  "feedback": [],
+  "faults": [],
+  "file_events": [],
+  "files": {},
+  "answers": [
+    "**市盈率（P/E，Price-to-Earnings Ratio）的定义**\n\n市盈率是股票市场价格与每股收益的比值，用来衡量投资者为每一元净利润所支付的价格：\n\n$$PE = \\frac{\\text{每股股价}}{\\text{每股收益（EPS）}} = \\frac{\\text{总市值}}{\\text{归母净利润}}$$\n\n**几个关键口径**\n\n| 口径 | 分子 | 分母（EPS/净利润） | 用途 |\n|---|---|---|---|\n| 静态 PE（LYR） | 当前股价/市值 | 上一完整会计年度的净利润 | 有已审数据，但滞后 |\n| 滚动 PE（TTM） | 当前股价/市值 | 最近四个季度净利润之和 | 最常用于横向比较 |\n| 动态 PE（预测） | 当前股价/市值 | 未来年度一致预期净利润 | 前瞻，但依赖预测假设 |\n\n**使用要点**\n- 分母为负（亏损）时 PE 无经济意义，通常显示为“—”或不适用，不能当作“很便宜”来解读。\n- 分母为 0 时，PE 趋于无穷，失去可比性。\n- 该指标只适用于盈利为正、且盈利具备一定可比性的企业；周期股在盈利高点时 PE 反而很低，需结合盈利周期判断。\n- 跨公司或跨市场比较时须统一口径（TTM/静态）、统一币种、同一时点股价，否则不可比。\n- 常见延伸指标：PEG（PE/盈利增速）、扣非后 PE（剔除一次性损益）。\n\n市盈率本身是一个纯定义/公式问题，本轮不涉及具体标的或数值，因此未调用数据工具。"
+  ],
+  "timing": {
+    "version": 1,
+    "spans": [
+      {
+        "stage": "create_owner",
+        "start_ms": 0.219,
+        "duration_ms": 229.838,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_load",
+        "start_ms": 245.639,
+        "duration_ms": 9.0,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_load",
+        "start_ms": 254.675,
+        "duration_ms": 6.974,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 261.743,
+        "duration_ms": 7.852,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 293.349,
+        "duration_ms": 8.01,
+        "ok": true
+      },
+      {
+        "stage": "budget_reserve",
+        "start_ms": 334.769,
+        "duration_ms": 12.409,
+        "ok": true
+      },
+      {
+        "stage": "model",
+        "start_ms": 347.433,
+        "duration_ms": 1967.553,
+        "ok": true
+      },
+      {
+        "stage": "budget_settle",
+        "start_ms": 2315.438,
+        "duration_ms": 7.832,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 2341.115,
+        "duration_ms": 8.178,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 2365.134,
+        "duration_ms": 7.632,
+        "ok": true
+      },
+      {
+        "stage": "finalize",
+        "start_ms": 2373.617,
+        "duration_ms": 30.77,
+        "ok": true
+      },
+      {
+        "stage": "program_cleanup",
+        "start_ms": 2404.418,
+        "duration_ms": 0.006,
+        "ok": true
+      },
+      {
+        "stage": "shutdown",
+        "start_ms": 2404.505,
+        "duration_ms": 0.198,
+        "ok": true
+      }
+    ],
+    "totals_ms": {
+      "create_owner": 229.838,
+      "checkpoint_load": 15.974,
+      "checkpoint_commit": 31.672,
+      "budget_reserve": 12.409,
+      "model": 1967.553,
+      "budget_settle": 7.832,
+      "finalize": 30.77,
+      "program_cleanup": 0.006,
+      "shutdown": 0.198
+    },
+    "initialization_ms": 235.59,
+    "runner_ms": 2404.716,
+    "sandbox_ms": {
+      "submit": 0,
+      "wait": 0,
+      "cleanup": 0,
+      "cleanup_failures": 0
+    }
+  },
+  "budget_events": [],
+  "delivery_version": "rows.1",
+  "budget_summary": {
+    "samples": 1,
+    "actual_input": 2360,
+    "estimated_input": 3362,
+    "ratio": 1.4245762711864407,
+    "mean_absolute_error": 1002.0,
+    "underestimates": 0,
+    "max_underestimate": 0,
+    "reserved": 7458,
+    "original_reserved": 13668
+  },
+  "observed_fault": false,
+  "elapsed_ms": 2174,
+  "wall_ms": 2405
+}

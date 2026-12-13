@@ -5,7 +5,7 @@ Only the in-process function is replaced; repository files remain untouched.
 import inspect
 import os
 import pytest
-from finance_multiagent.runtime.roots import root_execution
+from finance_multiagent.application.research import root_state as root_execution
 
 assert os.getenv('FMA_S1_TEST') == '1'
 original = root_execution.guard
@@ -16,7 +16,7 @@ namespace = vars(root_execution).copy()
 exec(compile(mutant, '<lease-mutation>', 'exec'), namespace)
 root_execution.guard = namespace['guard']
 try:
-    code = pytest.main(['tests/integration/test_root_execution.py', '-q', '-k',
+    code = pytest.main(['tests/integration/harness/test_root_execution.py', '-q', '-k',
                         'concurrent_claim_fences_stale_commit', '--tb=short', '-p', 'no:cacheprovider'])
 finally:
     root_execution.guard = original

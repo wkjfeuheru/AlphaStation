@@ -53,8 +53,8 @@ def main():
             r = client.post("/jobs", json={"kind": k, "workspace_id": workspace, "spec": {}})
             assert r.status_code == 501 and r.json()["error"]["code"] == "not_implemented"
         assert client.get("/jobs", params={"workspace_id": workspace}).json()["items"] == []
-        draft = post("/automations", {"workspace_id": workspace, "name": "晨报-"+suffix, "kind": "daily_news",
-                                      "schedule_cron": "30 8 * * 1-5", "status": "draft"})
+        draft = post("/automations", {"workspace_id": workspace, "name": "晨报-"+suffix, "instructions": "汇总市场动态",
+                                      "schedule_type": "weekdays", "schedule_config": {"time":"08:30"}, "status": "draft"})
         catalog = client.get("/automations", params={"workspace_id": workspace, "q": suffix}).json()
         assert [a["id"] for a in catalog["items"]] == [draft["id"]] and draft["next_run_at"] is None
         deleted = client.delete("/automations/"+draft["id"], headers={"If-Match": str(draft["version"])})
@@ -100,4 +100,6 @@ def main():
 
 
 if __name__ == "__main__":
+    from finance_multiagent.composition.agents import initialize
+    initialize()
     main()

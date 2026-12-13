@@ -1,0 +1,332 @@
+{
+  "id": "D02",
+  "synthetic": true,
+  "baseline_eligible": false,
+  "business": [
+    {
+      "id": "execution:01a26c57-3d78-7bba-a8b4-54445142253c:1:1:call_00_pW8F5UBWULoXt9YbqQPC5897",
+      "tool": "query_finance_data",
+      "args": {
+        "query": "查询五粮液(000858)、泸州老窖(000568)、山西汾酒(600809) 2025年的总资产和总负债"
+      },
+      "status": "success",
+      "attempts": 1,
+      "reused": false,
+      "origin": "direct",
+      "rows": [
+        {
+          "symbol": "000858",
+          "year": 2025,
+          "assets": 3300,
+          "debt": 1080
+        },
+        {
+          "symbol": "000568",
+          "year": 2025,
+          "assets": 3600,
+          "debt": 1260
+        },
+        {
+          "symbol": "600809",
+          "year": 2025,
+          "assets": 3900,
+          "debt": 1440
+        }
+      ],
+      "units": {
+        "assets": {
+          "currency": "CNY",
+          "unit": "元",
+          "scale": 1
+        },
+        "debt": {
+          "currency": "CNY",
+          "unit": "元",
+          "scale": 1
+        }
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "turn": 1,
+      "user_turn": 1,
+      "id": "call_00_pW8F5UBWULoXt9YbqQPC5897",
+      "name": "query_finance_data",
+      "args": {
+        "query": "查询五粮液(000858)、泸州老窖(000568)、山西汾酒(600809) 2025年的总资产和总负债"
+      }
+    },
+    {
+      "turn": 2,
+      "user_turn": 1,
+      "id": "call_00_xIbtdY9s2Hrx3hQVe8sq8110",
+      "name": "write",
+      "args": {
+        "path": "report.csv",
+        "content": "symbol,year,assets,debt\n000858,2025,3300,1080\n000568,2025,3600,1260\n600809,2025,3900,1440\n"
+      }
+    }
+  ],
+  "sandbox": [],
+  "usage": [
+    {
+      "attempt_id": "7e2197c0-63c0-4430-a6f8-abbed079fdaa",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 12338,
+      "estimated_input_tokens": 4284,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 8380,
+      "input_error": 1216,
+      "input_tokens": 3068,
+      "output_tokens": 123,
+      "elapsed_ms": 573,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "0e664512-ae81-4913-a7b8-90e9657a2be8",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 13365,
+      "estimated_input_tokens": 4626,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 8722,
+      "input_error": 1266,
+      "input_tokens": 3360,
+      "output_tokens": 140,
+      "elapsed_ms": 619,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "13f47109-55f7-4995-a59f-a786f3ea5ac1",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 14051,
+      "estimated_input_tokens": 4855,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 8951,
+      "input_error": 1297,
+      "input_tokens": 3558,
+      "output_tokens": 203,
+      "elapsed_ms": 964,
+      "user_turn": 1
+    }
+  ],
+  "requests": 3,
+  "tokens": 10452,
+  "answer": "{\"rows\": [{\"symbol\": \"000858\", \"year\": 2025, \"assets\": 3300, \"debt\": 1080}, {\"symbol\": \"000568\", \"year\": 2025, \"assets\": 3600, \"debt\": 1260}, {\"symbol\": \"600809\", \"year\": 2025, \"assets\": 3900, \"debt\": 1440}]}",
+  "feedback": [
+    {
+      "id": "call_00_pW8F5UBWULoXt9YbqQPC5897",
+      "content": "{\"datas\": [{\"symbol\": \"000858\", \"year\": 2025, \"assets\": 3300, \"debt\": 1080}, {\"symbol\": \"000568\", \"year\": 2025, \"assets\": 3600, \"debt\": 1260}, {\"symbol\": \"600809\", \"year\": 2025, \"assets\": 3900, \"debt\": 1440}], \"_attribution\": \"synthetic-p0\", \"synthetic\": true, \"units\": {\"assets\": {\"currency\": \"CNY\", \"unit\": \"元\", \"scale\": 1}, \"debt\": {\"currency\": \"CNY\", \"unit\": \"元\", \"scale\": 1}}}"
+    },
+    {
+      "id": "call_00_xIbtdY9s2Hrx3hQVe8sq8110",
+      "content": "{\"path\": \"report.csv\", \"sha256\": \"98658a8d47eda3cb4f12665701ba5b140012991c74bd2538838f5702f4414794\"}"
+    }
+  ],
+  "faults": [],
+  "file_events": [
+    {
+      "name": "write",
+      "path": "report.csv",
+      "status": "ok",
+      "sha256": "98658a8d47eda3cb4f12665701ba5b140012991c74bd2538838f5702f4414794"
+    }
+  ],
+  "files": {
+    "report.csv": "symbol,year,assets,debt\n000858,2025,3300,1080\n000568,2025,3600,1260\n600809,2025,3900,1440\n"
+  },
+  "answers": [
+    "{\"rows\": [{\"symbol\": \"000858\", \"year\": 2025, \"assets\": 3300, \"debt\": 1080}, {\"symbol\": \"000568\", \"year\": 2025, \"assets\": 3600, \"debt\": 1260}, {\"symbol\": \"600809\", \"year\": 2025, \"assets\": 3900, \"debt\": 1440}]}"
+  ],
+  "timing": {
+    "version": 1,
+    "spans": [
+      {
+        "stage": "create_owner",
+        "start_ms": 0.149,
+        "duration_ms": 193.317,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_load",
+        "start_ms": 205.584,
+        "duration_ms": 6.537,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_load",
+        "start_ms": 212.145,
+        "duration_ms": 6.007,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 218.214,
+        "duration_ms": 9.532,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 251.558,
+        "duration_ms": 7.01,
+        "ok": true
+      },
+      {
+        "stage": "budget_reserve",
+        "start_ms": 289.003,
+        "duration_ms": 12.95,
+        "ok": true
+      },
+      {
+        "stage": "model",
+        "start_ms": 302.199,
+        "duration_ms": 573.03,
+        "ok": true
+      },
+      {
+        "stage": "budget_settle",
+        "start_ms": 875.721,
+        "duration_ms": 9.257,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 900.504,
+        "duration_ms": 6.917,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 988.461,
+        "duration_ms": 8.056,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 1005.018,
+        "duration_ms": 7.69,
+        "ok": true
+      },
+      {
+        "stage": "budget_reserve",
+        "start_ms": 1047.536,
+        "duration_ms": 17.4,
+        "ok": true
+      },
+      {
+        "stage": "model",
+        "start_ms": 1065.217,
+        "duration_ms": 619.387,
+        "ok": true
+      },
+      {
+        "stage": "budget_settle",
+        "start_ms": 1684.981,
+        "duration_ms": 8.782,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 1711.504,
+        "duration_ms": 8.396,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 1754.158,
+        "duration_ms": 7.626,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 1770.699,
+        "duration_ms": 7.662,
+        "ok": true
+      },
+      {
+        "stage": "budget_reserve",
+        "start_ms": 1808.388,
+        "duration_ms": 9.909,
+        "ok": true
+      },
+      {
+        "stage": "model",
+        "start_ms": 1818.552,
+        "duration_ms": 964.169,
+        "ok": true
+      },
+      {
+        "stage": "budget_settle",
+        "start_ms": 2783.029,
+        "duration_ms": 8.572,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 2810.129,
+        "duration_ms": 7.656,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 2835.316,
+        "duration_ms": 8.83,
+        "ok": true
+      },
+      {
+        "stage": "finalize",
+        "start_ms": 2845.2,
+        "duration_ms": 24.102,
+        "ok": true
+      },
+      {
+        "stage": "program_cleanup",
+        "start_ms": 2869.334,
+        "duration_ms": 0.006,
+        "ok": true
+      },
+      {
+        "stage": "shutdown",
+        "start_ms": 2869.464,
+        "duration_ms": 0.195,
+        "ok": true
+      }
+    ],
+    "totals_ms": {
+      "create_owner": 193.317,
+      "checkpoint_load": 12.544,
+      "checkpoint_commit": 79.375,
+      "budget_reserve": 40.259,
+      "model": 2156.586,
+      "budget_settle": 26.611,
+      "finalize": 24.102,
+      "program_cleanup": 0.006,
+      "shutdown": 0.195
+    },
+    "initialization_ms": 196.926,
+    "runner_ms": 2869.668,
+    "sandbox_ms": {
+      "submit": 0,
+      "wait": 0,
+      "cleanup": 0,
+      "cleanup_failures": 0
+    }
+  },
+  "budget_events": [],
+  "delivery_version": "rows.1",
+  "delivery_notes": "金额单位为人民币元，scale=1，直接使用工具返回原值（合成快照数据，量级不代表真实公司规模）。数据来源为合成财务数据快照查询（2025年度）。report.csv 已按 symbol,year,assets,debt 列顺序写入工作区。",
+  "budget_summary": {
+    "samples": 3,
+    "actual_input": 9986,
+    "estimated_input": 13765,
+    "ratio": 1.3784298017224115,
+    "mean_absolute_error": 1259.6666666666667,
+    "underestimates": 0,
+    "max_underestimate": 0,
+    "reserved": 26053,
+    "original_reserved": 52042
+  },
+  "observed_fault": false,
+  "elapsed_ms": 2676,
+  "wall_ms": 2870
+}

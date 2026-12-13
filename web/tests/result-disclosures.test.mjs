@@ -6,6 +6,19 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createServer } from 'vite'
 
+test('tool approval shows the frozen arguments and explicit approval choices', async () => {
+  const server=await createServer({server:{middlewareMode:true,hmr:false},appType:'custom',optimizeDeps:{noDiscovery:true,include:[]}})
+  const client=new QueryClient()
+  try {
+    const {DeliveryActions}=await server.ssrLoadModule('/src/pages/ResearchResults.tsx')
+    client.setQueryData(['delivery','action','pa_tool'],{id:'pa_tool',kind:'tool_approval',plan_id:'pl_test',status:'pending',
+      version:1,title:'研究',tool:'write',arguments:{path:'report.md',content:'42'},available_actions:['approve_tool','reject_tool']})
+    const html=renderToStaticMarkup(createElement(QueryClientProvider,{client},createElement(DeliveryActions,{actionId:'pa_tool'})))
+    for(const text of ['确认工具调用','report.md','批准本次调用','拒绝本次调用'])assert.ok(html.includes(text),text)
+    assert.ok(!html.includes('#/drafts/undefined'))
+  }finally{client.clear();await server.close()}
+})
+
 test('full result view discloses the assumptions and limits of the selected version', async () => {
   const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', optimizeDeps: { noDiscovery: true, include: [] } })
   const client = new QueryClient()

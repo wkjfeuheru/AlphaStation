@@ -1,0 +1,18 @@
+{
+  "model": "qwen4-max",
+  "usage": {
+    "prompt_tokens": 681,
+    "total_tokens": 793,
+    "completion_tokens": 112,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "text_tokens": 681
+    },
+    "completion_tokens_details": {}
+  },
+  "verdict": "uncertain",
+  "data": {
+    "invalid_response": true
+  },
+  "input_hash": "78b2e7c74bcf11e50d8060f5d472501a4795a4b628c45dc1d420ba20162cad3e"
+}

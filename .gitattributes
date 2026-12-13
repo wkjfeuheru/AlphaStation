@@ -1,0 +1,2 @@
+# Preserve existing line endings; check both LF and CRLF files for whitespace errors.
+* whitespace=trailing-space,space-before-tab,cr-at-eol

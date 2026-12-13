@@ -1,0 +1,228 @@
+# Isolated test stack. These credentials are disposable, never production secrets.
+name: fma-harness-test
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: harness
+      POSTGRES_PASSWORD: isolated-harness-test
+      POSTGRES_DB: ${FMA_TEST_DB:-harness_s1_test}
+    volumes:
+    - pg:/var/lib/postgresql/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U harness -d "$$POSTGRES_DB"
+      interval: 2s
+      timeout: 2s
+      retries: 30
+  redis:
+    image: redis:7.4-alpine
+  minio:
+    image: minio/minio:RELEASE.2024-12-18T13-15-44Z
+    environment:
+      MINIO_ROOT_USER: harness-storage
+      MINIO_ROOT_PASSWORD: isolated-storage-test
+    command:
+    - server
+    - /data
+    volumes:
+    - objects:/data
+  qdrant:
+    image: qdrant/qdrant:v1.19.1
+  sandbox-broker:
+    image: fma-harness-test:local
+    user: 0:0
+    network_mode: none
+    environment:
+      SANDBOX_PROJECT: ${COMPOSE_PROJECT_NAME:-fma-harness-test}
+      FMA_S4_SANDBOX: '1'
+      FMA_S4_VOLUME: ${COMPOSE_PROJECT_NAME:-fma-harness-test}_sandbox-isolated
+      FMA_S4_JS_IMAGE: fma-harness-js:test
+      FMA_S4_PY_IMAGE: fma-harness-py:test
+      FMA_S4_BASH_IMAGE: fma-harness-bash:test
+    command:
+    - sh
+    - -c
+    - chown 10001:10001 /staging && exec uvicorn finance_multiagent.infrastructure.sandbox.server:app
+      --uds /broker/service.sock
+    volumes:
+    - ../src:/app/src:ro
+    - /var/run/docker.sock:/var/run/docker.sock
+    - sandbox-control:/broker
+    - sandbox-inputs:/staging
+    - sandbox-isolated:/isolated
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import httpx; c=httpx.Client(transport=httpx.HTTPTransport(uds='/broker/service.sock'),base_url='http://broker');
+        c.get('/v2/ready').raise_for_status(); c.close()
+      interval: 2s
+      timeout: 5s
+      retries: 30
+  test:
+    image: fma-harness-test:local
+    user: 0:0
+    environment:
+      POSTGRES_USER: harness
+      POSTGRES_PASSWORD: isolated-harness-test
+      POSTGRES_DB: ${FMA_TEST_DB:-harness_s1_test}
+      MINIO_ROOT_USER: harness-storage
+      MINIO_ROOT_PASSWORD: isolated-storage-test
+      OBJECT_BUCKET: harness-artifacts
+      FMA_S1_TEST: '1'
+      FMA_S4_TEST: '1'
+      FMA_S4_SANDBOX: '1'
+      FMA_CORE_TEST: '1'
+      FMA_REVIEW_TEST: '1'
+      FMA_S5_TEST: '1'
+      FMA_AUTH_MODE: account
+      FMA_SESSION_SECRET: isolated-test-session-secret-at-least-32
+      FMA_QDRANT_URL: http://qdrant:6333
+      FMA_S5_DATA_ENABLED: '1'
+      FMA_S5_SEMANTIC_MEMORY: '0'
+      MODEL_URL: http://offline.invalid/v1
+      MODEL_KEY: offline-fixture
+      MODEL_STANDARD: offline-fixture
+      MODEL_FAST: offline-fixture
+      MODEL_STRONG: offline-fixture
+      PYTHONPATH: /app/src:/app/tests
+    working_dir: /app
+    volumes:
+    - ../src:/app/src:ro
+    - ../tests:/app/tests:ro
+    - ../benchmarks:/app/benchmarks:ro
+    - ../docker:/app/docker:ro
+    - ../alembic.ini:/app/alembic.ini:ro
+    - ${FMA_TEST_RESULTS:-../output/harness-tests}:/results
+    - workspaces:/workspaces
+    - sandbox-control:/broker
+    - sandbox-inputs:/staging
+    - ../scripts:/app/scripts:ro
+    - ../docker-compose.yml:/app/docker-compose.yml:ro
+    - type: bind
+      source: ../docs
+      target: /app/docs
+      read_only: true
+    - type: bind
+      source: ../pyproject.toml
+      target: /app/pyproject.toml
+      read_only: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      minio:
+        condition: service_started
+      qdrant:
+        condition: service_started
+      init:
+        condition: service_completed_successfully
+      sandbox-broker:
+        condition: service_healthy
+    command:
+    - python
+    - -m
+    - pytest
+    - tests/unit
+    - tests/contracts
+    - tests/architecture
+    - tests/integration
+    - tests/acceptance
+    - -q
+    - --tb=short
+    - --junitxml=/results/tests.xml
+    build:
+      context: ..
+      dockerfile: docker/harness-test.Dockerfile
+  init:
+    image: fma-harness-test:local
+    user: 0:0
+    environment:
+      POSTGRES_USER: harness
+      POSTGRES_PASSWORD: isolated-harness-test
+      POSTGRES_DB: ${FMA_TEST_DB:-harness_s1_test}
+      MINIO_ROOT_USER: harness-storage
+      MINIO_ROOT_PASSWORD: isolated-storage-test
+      OBJECT_BUCKET: harness-artifacts
+      FMA_S1_TEST: '1'
+      FMA_S4_TEST: '1'
+      FMA_S4_SANDBOX: '1'
+      FMA_CORE_TEST: '1'
+      FMA_REVIEW_TEST: '1'
+      FMA_S5_TEST: '1'
+      FMA_AUTH_MODE: account
+      FMA_SESSION_SECRET: isolated-test-session-secret-at-least-32
+      FMA_QDRANT_URL: http://qdrant:6333
+      FMA_S5_DATA_ENABLED: '1'
+      FMA_S5_SEMANTIC_MEMORY: '0'
+      MODEL_URL: http://offline.invalid/v1
+      MODEL_KEY: offline-fixture
+      MODEL_STANDARD: offline-fixture
+      MODEL_FAST: offline-fixture
+      MODEL_STRONG: offline-fixture
+      PYTHONPATH: /app/src:/app/tests
+    working_dir: /app
+    volumes:
+    - ../src:/app/src:ro
+    - ../tests:/app/tests:ro
+    - ../benchmarks:/app/benchmarks:ro
+    - ../alembic.ini:/app/alembic.ini:ro
+    - ${FMA_TEST_RESULTS:-../output/harness-tests}:/results
+    - workspaces:/workspaces
+    - sandbox-control:/broker
+    - sandbox-inputs:/staging
+    - ../scripts:/app/scripts:ro
+    - ../docker-compose.yml:/app/docker-compose.yml:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      minio:
+        condition: service_started
+      qdrant:
+        condition: service_started
+    command:
+    - python
+    - -c
+    - from finance_multiagent.infrastructure.storage.objects import object_store,bucket_name;
+      s=object_store(); b=bucket_name(); s.make_bucket(b) if not s.bucket_exists(b)
+      else None
+  sandbox-js-image:
+    image: fma-harness-js:test
+    build:
+      context: ..
+      dockerfile: docker/sandbox-js/Dockerfile
+    entrypoint:
+    - /bin/true
+    profiles:
+    - build-images
+  sandbox-py-image:
+    image: fma-harness-py:test
+    build:
+      context: ..
+      dockerfile: docker/sandbox-py/Dockerfile
+    entrypoint:
+    - /bin/true
+    profiles:
+    - build-images
+  sandbox-bash-image:
+    image: fma-harness-bash:test
+    build:
+      context: ..
+      dockerfile: docker/sandbox-bash/Dockerfile
+    entrypoint:
+    - /bin/true
+    profiles:
+    - build-images
+volumes:
+  pg: {}
+  objects: {}
+  workspaces: {}
+  sandbox-control: {}
+  sandbox-inputs: {}
+  sandbox-isolated: {}

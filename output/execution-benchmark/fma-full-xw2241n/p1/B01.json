@@ -1,0 +1,240 @@
+{
+  "id": "B01",
+  "synthetic": true,
+  "baseline_eligible": false,
+  "business": [
+    {
+      "id": "execution:01a26d7e-ba74-75fb-b737-d83b012ea295:1:1:call_00_Fh4pduDONwuwRTXbRij22545",
+      "tool": "search_announcements",
+      "args": {
+        "query": "五粮液 2025 年公司公告",
+        "size": "10"
+      },
+      "status": "success",
+      "attempts": 1,
+      "reused": false,
+      "origin": "direct",
+      "rows": [
+        {
+          "symbol": "000858",
+          "year": 2025,
+          "title": "五粮液2025年公告",
+          "source": "synthetic",
+          "summary": "P0 离线合成材料"
+        }
+      ],
+      "units": {}
+    }
+  ],
+  "decisions": [
+    {
+      "turn": 1,
+      "user_turn": 1,
+      "id": "call_00_Fh4pduDONwuwRTXbRij22545",
+      "name": "search_announcements",
+      "args": {
+        "query": "五粮液 2025 年公司公告",
+        "size": "10"
+      }
+    }
+  ],
+  "sandbox": [],
+  "usage": [
+    {
+      "attempt_id": "025382af-c3dc-4698-8d95-f88dd8905be2",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 12416,
+      "estimated_input_tokens": 4310,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 8406,
+      "input_error": 1256,
+      "input_tokens": 3054,
+      "output_tokens": 134,
+      "elapsed_ms": 1161,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "626906ce-31ed-445d-abab-ffb13823983b",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 13274,
+      "estimated_input_tokens": 4596,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 8692,
+      "input_error": 1332,
+      "input_tokens": 3264,
+      "output_tokens": 164,
+      "elapsed_ms": 994,
+      "user_turn": 1
+    }
+  ],
+  "requests": 2,
+  "tokens": 6616,
+  "answer": "{\"rows\": [{\"symbol\": \"000858\", \"year\": 2025, \"title\": \"五粮液2025年公告\"}]}",
+  "feedback": [
+    {
+      "id": "call_00_Fh4pduDONwuwRTXbRij22545",
+      "content": "{\"data\": [{\"symbol\": \"000858\", \"year\": 2025, \"title\": \"五粮液2025年公告\", \"source\": \"synthetic\", \"summary\": \"P0 离线合成材料\"}], \"_attribution\": \"synthetic-p0\", \"synthetic\": true}"
+    }
+  ],
+  "faults": [],
+  "file_events": [],
+  "files": {},
+  "answers": [
+    "{\"rows\": [{\"symbol\": \"000858\", \"year\": 2025, \"title\": \"五粮液2025年公告\"}]}"
+  ],
+  "timing": {
+    "version": 1,
+    "spans": [
+      {
+        "stage": "create_owner",
+        "start_ms": 0.26,
+        "duration_ms": 277.857,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_load",
+        "start_ms": 291.835,
+        "duration_ms": 9.373,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_load",
+        "start_ms": 301.251,
+        "duration_ms": 7.909,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 309.257,
+        "duration_ms": 11.041,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 350.924,
+        "duration_ms": 8.914,
+        "ok": true
+      },
+      {
+        "stage": "budget_reserve",
+        "start_ms": 402.51,
+        "duration_ms": 20.756,
+        "ok": true
+      },
+      {
+        "stage": "model",
+        "start_ms": 423.581,
+        "duration_ms": 1161.087,
+        "ok": true
+      },
+      {
+        "stage": "budget_settle",
+        "start_ms": 1585.826,
+        "duration_ms": 12.11,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 1626.688,
+        "duration_ms": 12.41,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 1807.654,
+        "duration_ms": 12.683,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 1837.858,
+        "duration_ms": 12.566,
+        "ok": true
+      },
+      {
+        "stage": "budget_reserve",
+        "start_ms": 1900.751,
+        "duration_ms": 17.667,
+        "ok": true
+      },
+      {
+        "stage": "model",
+        "start_ms": 1918.743,
+        "duration_ms": 994.184,
+        "ok": true
+      },
+      {
+        "stage": "budget_settle",
+        "start_ms": 2913.406,
+        "duration_ms": 15.113,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 2954.591,
+        "duration_ms": 11.992,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 2990.505,
+        "duration_ms": 11.35,
+        "ok": true
+      },
+      {
+        "stage": "finalize",
+        "start_ms": 3003.758,
+        "duration_ms": 52.007,
+        "ok": true
+      },
+      {
+        "stage": "program_cleanup",
+        "start_ms": 3055.827,
+        "duration_ms": 0.06,
+        "ok": true
+      },
+      {
+        "stage": "shutdown",
+        "start_ms": 3056.05,
+        "duration_ms": 0.323,
+        "ok": true
+      }
+    ],
+    "totals_ms": {
+      "create_owner": 277.857,
+      "checkpoint_load": 17.282,
+      "checkpoint_commit": 80.956,
+      "budget_reserve": 38.423,
+      "model": 2155.271,
+      "budget_settle": 27.223,
+      "finalize": 52.007,
+      "program_cleanup": 0.06,
+      "shutdown": 0.323
+    },
+    "initialization_ms": 280.656,
+    "runner_ms": 3056.394,
+    "sandbox_ms": {
+      "submit": 0,
+      "wait": 0,
+      "cleanup": 0,
+      "cleanup_failures": 0
+    }
+  },
+  "budget_events": [],
+  "delivery_version": "rows.1",
+  "delivery_notes": "数据来源：search_announcements（隔离合成快照，合成标注 synthetic-p0）；查询关键词“五粮液 2025 年公司公告”，检索结果 data 数组首条即所取标题，标的代码 000858。",
+  "budget_summary": {
+    "samples": 2,
+    "actual_input": 6318,
+    "estimated_input": 8906,
+    "ratio": 1.4096232985121875,
+    "mean_absolute_error": 1294.0,
+    "underestimates": 0,
+    "max_underestimate": 0,
+    "reserved": 17098,
+    "original_reserved": 33882
+  },
+  "observed_fault": false,
+  "elapsed_ms": 2777,
+  "wall_ms": 3058
+}

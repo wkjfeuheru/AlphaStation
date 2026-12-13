@@ -2,7 +2,7 @@
 
 Run the --serve-model mode only in a test network; point both test workers at it.
 The driver expects FMA_WORKER_TURN_SLOTS=1 and FMA_MAX_CONCURRENT_TURNS=2.
-It kills exactly the owning job-worker in the supplied disposable Compose project.
+It kills exactly the owning worker process in the supplied disposable Compose project.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -72,12 +72,13 @@ def verify_claim_guards(workspace, threads):
     """Uncommitted fixtures exercise SQL admission independently of local executor capacity."""
     import os
 
-    from finance_multiagent.db.models import Turn
-    from finance_multiagent.db.session import session_factory
-    from finance_multiagent.core.ids import decode_id, new_uuid
-    from finance_multiagent.runtime import runner
-    from finance_multiagent.runtime.turns import turn_queue
-    from finance_multiagent.core.clock import now
+    from finance_multiagent.infrastructure.persistence.models.models import Turn
+    from finance_multiagent.infrastructure.persistence.session import session_factory
+    from finance_multiagent.shared.ids import decode_id
+    from finance_multiagent.shared.ids import new_uuid
+    from finance_multiagent.application.conversations import runner
+    from finance_multiagent.application.conversations import queue as turn_queue
+    from finance_multiagent.shared.clock import now
 
     with session_factory()() as db:
         def insert(thread, seq, status):
@@ -105,7 +106,7 @@ def verify_claim_guards(workspace, threads):
         db.commit()
         try:
             from types import SimpleNamespace
-            from finance_multiagent.knowledge.research import make_plan_tool
+            from finance_multiagent.application.research.tools import make_plan_tool
             stale = SimpleNamespace(id=successor.id, thread_id=successor.thread_id, workspace_id=successor.workspace_id,
                                     input_json={}, skill_binding=None, lease_token=uuid4())
             for operation in (
@@ -135,12 +136,12 @@ def verify_cold_start(project):
                                           "-t","public.connectors","--schema-only"], timeout=10)
         subprocess.run(["docker","exec","-i",pg,"psql","-qX","-v","ON_ERROR_STOP=1","-U","finance","-d",database],
                        input=schema, check=True, capture_output=True, timeout=10)
-        boot = ("from finance_multiagent.agent.runtime import checkpointer; "
-                "from finance_multiagent.execution.connectors import ensure_builtins; "
-                "from finance_multiagent.db.session import session_factory; "
+        boot = ("from finance_multiagent.application.runtime import checkpointer; "
+                "from finance_multiagent.application.sources.connectors import ensure_builtins; "
+                "from finance_multiagent.infrastructure.persistence.session import session_factory; "
                 "checkpointer(); db=session_factory()(); ensure_builtins(db); db.close()")
         def worker(number):
-            subprocess.run(["docker","exec","-e","POSTGRES_DB="+database,project+f"-job-worker-{number}",
+            subprocess.run(["docker","exec","-e","POSTGRES_DB="+database,project+f"-api-{number}",
                             "python","-c",boot], check=True, timeout=45)
         with ThreadPoolExecutor(2) as pool:
             list(pool.map(worker, [1,2]))
@@ -223,20 +224,24 @@ def verify(project, port, model_port):
     token = sql(f"SELECT lease_token FROM turns WHERE id='{ident}'")
     container = docker("inspect", "-f", "{{.Name}}", owner).lstrip("/")
     assert docker("inspect", "-f", '{{index .Config.Labels "com.docker.compose.project"}}', container) == project
-    assert docker("inspect", "-f", '{{index .Config.Labels "com.docker.compose.service"}}', container) == "job-worker"
-    docker("kill", container)
+    assert docker("inspect", "-f", '{{index .Config.Labels "com.docker.compose.service"}}', container) == "api"
+    from backend_fault import kill_child
+    # Keep the owning replica offline until the other replica has recovered its turn.
+    docker("update", "--restart=no", container)
     try:
+        kill_child(project, container, "worker")
+        until(lambda: docker("inspect", "-f", "{{.State.Running}}", container) == "false", timeout=45)
         # Advance just the dead worker's lease clock; the other replica performs the normal expiry scan.
         sql(f"UPDATE turns SET heartbeat_at=now()-interval '91 seconds' WHERE id='{ident}' AND lease_token='{token}'")
-        until(lambda: succeeded(2, crash), timeout=45)
+        until(lambda: sql(f"SELECT status FROM turns WHERE id='{ident}'") == "succeeded", timeout=45)
         attempts = sql(f"SELECT count(distinct payload->>'worker') FROM turn_events WHERE turn_id='{ident}' AND type='turn.started'")
         assert attempts == "2" and sql(f"SELECT lease_token FROM turns WHERE id='{ident}'") != token
         assert sql(f"SELECT count(*) FROM turn_events WHERE turn_id='{ident}' AND type='turn.completed'") == "1"
         # A delayed original executor must not replace the successful result.
         late_write = """from uuid import UUID
-from finance_multiagent.db.models import Turn
-from finance_multiagent.db.session import session_factory
-from finance_multiagent.runtime.runner import _succeed
+from finance_multiagent.infrastructure.persistence.models.models import Turn
+from finance_multiagent.infrastructure.persistence.session import session_factory
+from finance_multiagent.application.conversations.runner import _succeed
 import sys
 with session_factory()() as s:
     row = s.get(Turn, UUID(sys.argv[1]))
@@ -244,13 +249,16 @@ with session_factory()() as s:
     _succeed(s, row, 'obsolete answer', {}, None, UUID(sys.argv[2]))
     assert s.get(Turn, row.id, populate_existing=True).answer_json == answer
 """
-        docker("exec", project+"-api-1", "python", "-c", late_write, ident, token)
+        docker("exec", next(name for name in (project+"-api-1", project+"-api-2") if name != container), "python", "-c", late_write, ident, token)
     finally:
+        docker("update", "--restart=unless-stopped", container)
         docker("start", container)
     print("PASS killed owning worker, different replica reclaimed the expired lease, one terminal answer", flush=True)
 
 
 if __name__ == "__main__":
+    from finance_multiagent.composition.agents import initialize
+    initialize()
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--verify-claims", nargs=4)
     p.add_argument("--serve-model", action="store_true")

@@ -11,8 +11,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-from finance_multiagent.delivery import contracts, memo
-from finance_multiagent.execution import skills  # noqa: E402
+from finance_multiagent.application.delivery import contracts
+from finance_multiagent.application.delivery import memo
+from finance_multiagent.application.research import skill_bundles as skills  # noqa: E402
 
 RESEARCH_PACKS = [
     "evidence_research",
@@ -130,4 +131,6 @@ def main():
 
 
 if __name__ == "__main__":
+    from finance_multiagent.composition.agents import initialize
+    initialize()
     main()

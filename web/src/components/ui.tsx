@@ -4,7 +4,7 @@ import { Icon } from './icons'
 let toastHandler: ((text: string, tone?: string) => void) | null = null
 
 export function Skeleton({ rows = 4 }: { rows?: number }) {
-  return <div className="sk-rows" aria-hidden="true">{Array.from({ length: rows }, (_, i) => <div className="sk sk-line" key={i} />)}</div>
+  return <div className="sk-rows" role="status" aria-label="正在加载">{Array.from({ length: rows }, (_, i) => <div className="sk sk-line" key={i} />)}</div>
 }
 
 export function toast(text: string, tone = 'ok') {
@@ -14,17 +14,27 @@ export function toast(text: string, tone = 'ok') {
 export function ToastHost() {
   const [items, setItems] = useState<{ id: number; text: string; tone: string }[]>([])
   useEffect(() => {
+    const timers = new Set<number>()
     toastHandler = (text, tone = 'ok') => {
       const id = Date.now() + Math.random()
       setItems((current) => [...current, { id, text, tone }])
-      setTimeout(() => setItems((current) => current.filter((item) => item.id !== id)), 3600)
+      const timer = window.setTimeout(() => {
+        timers.delete(timer)
+        setItems((current) => current.filter((item) => item.id !== id))
+      }, 3600)
+      timers.add(timer)
     }
-    return () => { toastHandler = null }
+    return () => {
+      toastHandler = null
+      timers.forEach(timer => window.clearTimeout(timer))
+    }
   }, [])
   return <div className="toasts" aria-live="polite">{items.map((item) =>
     <div key={item.id} className={'toast ' + (item.tone === 'ok' ? '' : item.tone)}>
       <span className="t-ico"><Icon name={item.tone === 'error' ? 'alert' : 'checkCircle'} /></span>
       <div className="t-body">{item.text}</div>
+      <button type="button" className="t-close" aria-label="关闭提示"
+        onClick={()=>setItems(current=>current.filter(row=>row.id!==item.id))}><Icon name="x"/></button>
     </div>)}</div>
 }
 
@@ -32,8 +42,13 @@ function DialogLayer({ titleId, onClose, children }: {titleId:string; onClose:()
   const ref = useRef<HTMLDialogElement>(null)
   useLayoutEffect(() => {
     const dialog = ref.current!
+    const opener = document.activeElement
     dialog.showModal()
-    return () => dialog.close()
+    dialog.querySelector<HTMLElement>('[data-initial-focus]')?.focus()
+    return () => {
+      dialog.close()
+      if (opener instanceof window.HTMLElement && opener.isConnected) opener.focus()
+    }
   }, [])
   return <dialog ref={ref} className="dialog-layer" aria-modal="true" aria-labelledby={titleId}
     onCancel={event => { event.preventDefault(); onClose() }}
@@ -80,4 +95,32 @@ export function Drawer({ title, subtitle, children, footer, onClose }: {
       {footer ? <div className="drawer-foot">{footer}</div> : null}
     </aside>
   </DialogLayer>
+}
+
+export function Brand() {
+  return <span className="brand">
+    <svg aria-hidden="true" width="34" height="34" viewBox="0 0 36 36" fill="currentColor">
+      <path d="M1 31 15 4h7L9 31Z"/>
+      <path d="M12 31 24 8l11 23h-8l-3.6-8H16Z" opacity=".8"/>
+      <path d="M12 31 16 23h7.4l-4 8Z"/>
+    </svg>
+    <strong>AlphaStation</strong>
+  </span>
+}
+
+export function IconButton({icon,label,...props}: {icon:string;label:string} & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+  return <button type="button" className="icon-btn" title={label} aria-label={label} {...props}><Icon name={icon}/></button>
+}
+
+export function EmptyState({icon,title,children,action}: {icon:string; title:string;children?:ReactNode;action?:ReactNode}) {
+  return <div className="empty">
+    <span className="empty-ico"><Icon name={icon}/></span>
+    <div className="big">{title}</div>
+    {children && <p>{children}</p>}
+    {action && <div className="empty-actions">{action}</div>}
+  </div>
+}
+
+export function StatusBadge({tone,children}: {tone:string;children:ReactNode}) {
+  return <span className={'badge '+tone}><span className="d"/>{children}</span>
 }

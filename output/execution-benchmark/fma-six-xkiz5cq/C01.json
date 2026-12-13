@@ -1,0 +1,168 @@
+{
+  "id": "C01",
+  "synthetic": true,
+  "baseline_eligible": false,
+  "business": [
+    {
+      "id": "execution:01a26ab6-9c1b-7eea-a748-5846a0155933:1:3:call_00_ET_nc9qslme6xigQbr0rC5v9770",
+      "tool": "query_finance_data",
+      "args": {
+        "query": "泸州老窖 2023年、2024年、2025年 营业收入（元）",
+        "limit": "20"
+      },
+      "status": "success",
+      "attempts": 1,
+      "reused": false,
+      "origin": "direct",
+      "rows": [
+        {
+          "symbol": "000568",
+          "year": 2023,
+          "revenue": 1150
+        },
+        {
+          "symbol": "000568",
+          "year": 2024,
+          "revenue": 1400
+        },
+        {
+          "symbol": "000568",
+          "year": 2025,
+          "revenue": 1650
+        }
+      ],
+      "units": {
+        "revenue": {
+          "currency": "CNY",
+          "unit": "元",
+          "scale": 1
+        }
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "turn": 1,
+      "user_turn": 1,
+      "id": "call_00_uvxrGyzquvMR9t5pHQPd1385",
+      "name": "tool_search",
+      "args": {
+        "query": "财务数据 年度营业收入 查询 financial"
+      }
+    },
+    {
+      "turn": 2,
+      "user_turn": 1,
+      "id": "call_00_HC9rXENSWQAOja7NH6Bh8200",
+      "name": "tool_load",
+      "args": {
+        "name": "query_finance_data"
+      }
+    },
+    {
+      "turn": 3,
+      "user_turn": 1,
+      "id": "call_00_ET_nc9qslme6xigQbr0rC5v9770",
+      "name": "query_finance_data",
+      "args": {
+        "query": "泸州老窖 2023年、2024年、2025年 营业收入（元）",
+        "limit": "20"
+      }
+    }
+  ],
+  "sandbox": [],
+  "usage": [
+    {
+      "attempt_id": "f352c06f-dc21-4993-a4c0-8328f7abed30",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 10816,
+      "estimated_input_tokens": 3776,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 7872,
+      "input_error": 1097,
+      "input_tokens": 2679,
+      "output_tokens": 57,
+      "elapsed_ms": 643,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "027fe735-acb6-4099-b60b-cd3ffd819fb9",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 16559,
+      "estimated_input_tokens": 5691,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 9787,
+      "input_error": 1624,
+      "input_tokens": 4067,
+      "output_tokens": 49,
+      "elapsed_ms": 495,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "b56f80d0-7e15-47fb-bc5c-d11c7c278a2d",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 18472,
+      "estimated_input_tokens": 6328,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 10424,
+      "input_error": 1728,
+      "input_tokens": 4600,
+      "output_tokens": 77,
+      "elapsed_ms": 985,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "f8f7735a-5158-414e-883d-e22580840e92",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 19202,
+      "estimated_input_tokens": 6572,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 10668,
+      "input_error": 1769,
+      "input_tokens": 4803,
+      "output_tokens": 240,
+      "elapsed_ms": 1068,
+      "user_turn": 1
+    }
+  ],
+  "requests": 4,
+  "tokens": 16572,
+  "answer": "{\"rows\": [{\"symbol\": \"000568\", \"year\": 2023, \"revenue\": 1150}, {\"symbol\": \"000568\", \"year\": 2024, \"revenue\": 1400}, {\"symbol\": \"000568\", \"year\": 2025, \"revenue\": 1650}]}",
+  "feedback": [
+    {
+      "id": "call_00_uvxrGyzquvMR9t5pHQPd1385",
+      "content": "[{\"name\": \"query_basicinfo_data\", \"qualified_name\": \"query_basicinfo_data\", \"description\": \"查询全品类标的（股票、指数、基金、期货、期权、转债、债券、理财、保险等）基础信息、发行主体、机构资料、费率、上市地点/日期等静态信息。输入自然语言问句。 隔离合成测试目录。\", \"match_kind\": \"query\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"query_business_data\", \"qualified_name\": \"query_business_data\", \"description\": \"查询主营业务构成、主要客户、供应商、参控股公司、股权投资、重大合同等经营数据。输入自然语言问句。 隔离合成测试目录。\", \"match_kind\": \"query\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"query_event_data\", \"qualified_name\": \"query_event_data\", \"description\": \"查询个股业绩预告、增发、质押、解禁、调研、监管函等事件数据。输入自然语言问句。 隔离合成测试目录。\", \"match_kind\": \"query\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"query_finance_data\", \"qualified_name\": \"query_finance_data\", \"description\": \"查询全市场个股营业收入、净利润、ROE、负债率、现金流等财务指标。输入自然语言问句。 合成快照，金额单位为人民币元，股价为元/股，scale=1。直接使用原值，不按公司规模推断为万元或亿元。\", \"match_kind\": \"query\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"query_futures_data\", \"qualified_name\": \"query_futures_data\", \"description\": \"查询期货期权行情、波动率、产销、会员持仓、会员榜单、行权等数据。输入自然语言问句。 隔离合成测试目录。\", \"match_kind\": \"query\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"query_index_data\", \"qualified_name\": \"query_index_data\", \"description\": \"查询上证指数、沪深300、创业板指、恒生指数、纳斯达克指数等指数行情(涨跌幅/成交量/点位)。输入自然语言问句。 隔离合成测试目录。\", \"match_kind\": \"query\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"query_industry_data\", \"qualified_name\": \"query_industry_data\", \"description\": \"查询行业估值、财务、盈利、行情、板块排名等数据。输入自然语言问句。 隔离合成测试目录。\", \"match_kind\": \"query\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"query_insresearch_data\", \"qualified_name\": \"query_insresearch_data\", \"description\": \"查询研报评级、业绩预测、ESG、信用评级、主体评级、基金评级、券商金股等机构观点数据。输入自然语言问句。 隔离合成测试目录。\", \"match_kind\": \"query\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"query_macro_data\", \"qualified_name\": \"query_macro_data\", \"description\": \"查询 GDP、CPI、PPI、利率、汇率、社融、M2 等宏观经济指标。输入自然语言问句。 隔离合成测试目录。\", \"match_kind\": \"query\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"query_management_data\", \"qualified_name\": \"query_management_data\", \"description\": \"查询股本结构、股权结构、股东户数、前十大股东/流通股东、主要持有人、实控人等股权信息。输入自然语言问句。 隔离合成测试目录。\", \"match_kind\": \"query\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"search_announcements\", \"qualified_name\": \"search_announcements\", \"description\": \"查询 A股、港股、基金、ETF 等金融标的公告，类型含定期财务报告、分红派息、回购增持、资产重组等。返回标题、链接、摘要、公告日期。 隔离合成测试目录。\", \"match_kind\": \"query\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"select_astock\", \"qualified_name\": \"select_astock\", \"description\": \"通过自然语言查询进行 A 股筛选，支持行情指标、技术形态、财务指标、行业概念等多条件组合筛选。 合成快照，金额单位为人民币元，股价为元/股，scale=1。直接使用原值，不按公司规模推断为万元或亿元。\", \"match_kind\": \"query\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"select_hkstock\", \"qualified_name\": \"select_hkstock\", \"description\": \"通过自然语言查询进行港股筛选，支持行情指标、财务指标、行业概念、陆港通等多条件组合筛选。 隔离合成测试目录。\", \"match_kind\": \"query\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"select_usstock\", \"qualified_name\": \"select_usstock\", \"description\": \"通过自然语言查询进行美股筛选，支持行情指标、财务指标、行业概念、业绩预测、研报评级等多条件组合筛选。 隔离合成测试目录。\", \"match_kind\": \"query\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}]"
+    },
+    {
+      "id": "call_00_HC9rXENSWQAOja7NH6Bh8200",
+      "content": "{\"name\": \"query_finance_data\", \"qualified_name\": \"query_finance_data\", \"description\": \"查询全市场个股营业收入、净利润、ROE、负债率、现金流等财务指标。输入自然语言问句。 合成快照，金额单位为人民币元，股价为元/股，scale=1。直接使用原值，不按公司规模推断为万元或亿元。\", \"schema\": {\"$schema\": \"http://json-schema.org/draft-07/schema#\", \"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 2000}, \"page\": {\"type\": \"string\", \"maxLength\": 6, \"pattern\": \"^[1-9]\\\\d*$\"}, \"limit\": {\"type\": \"string\", \"maxLength\": 6, \"pattern\": \"^[1-9]\\\\d*$\"}}, \"required\": [\"query\"]}, \"fingerprint\": \"11299e635b3b45599135972d47a9bdee3f9e3c890c056bc603e2ac71b316c3b9\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}"
+    },
+    {
+      "id": "call_00_ET_nc9qslme6xigQbr0rC5v9770",
+      "content": "{\"datas\": [{\"symbol\": \"000568\", \"year\": 2023, \"revenue\": 1150}, {\"symbol\": \"000568\", \"year\": 2024, \"revenue\": 1400}, {\"symbol\": \"000568\", \"year\": 2025, \"revenue\": 1650}], \"_attribution\": \"synthetic-p0\", \"synthetic\": true, \"units\": {\"revenue\": {\"currency\": \"CNY\", \"unit\": \"元\", \"scale\": 1}}}"
+    }
+  ],
+  "faults": [],
+  "file_events": [],
+  "files": {},
+  "answers": [
+    "{\"rows\": [{\"symbol\": \"000568\", \"year\": 2023, \"revenue\": 1150}, {\"symbol\": \"000568\", \"year\": 2024, \"revenue\": 1400}, {\"symbol\": \"000568\", \"year\": 2025, \"revenue\": 1650}]}"
+  ],
+  "budget_events": [],
+  "delivery_version": "rows.1",
+  "delivery_notes": "数据来源：隔离合成快照财务查询（query_finance_data），标注 synthetic、attribution=synthetic-p0，货币 CNY、单位元、scale=1。按要求直接使用原值，未做万元/亿元换算或规模推断；该量级仅反映合成数据，不代表真实公司规模。",
+  "budget_summary": {
+    "samples": 4,
+    "actual_input": 16149,
+    "estimated_input": 22367,
+    "ratio": 1.3850393213202057,
+    "mean_absolute_error": 1554.5,
+    "underestimates": 0,
+    "max_underestimate": 0,
+    "reserved": 38751,
+    "original_reserved": 81433
+  },
+  "observed_fault": false,
+  "elapsed_ms": 4107,
+  "wall_ms": 4290
+}

@@ -33,7 +33,7 @@ def main():
             "api",
             "python",
             "-m",
-            "finance_multiagent.bootstrap_admin",
+            "finance_multiagent.composition.commands",
             mail,
         ],
         input=password + "\n",
@@ -96,4 +96,6 @@ def main():
 
 
 if __name__ == "__main__":
+    from finance_multiagent.composition.agents import initialize
+    initialize()
     main()

@@ -1,0 +1,28 @@
+# Overlay only: docker compose -p fma-benchmark-20261210 -f docker/harness-test.yml -f docker/benchmark.yml ...
+services:
+  test:
+    environment:
+      FMA_BENCH_INTEGRATION: '1'
+      PYTHONPATH: /app/src:/app/tests:/app
+      FMA_IWENCAI_MCP_URL: http://benchmark-source:8080/mcp
+      FMA_IWENCAI_MCP_TOKEN: ${FMA_IWENCAI_MCP_TOKEN:-}
+    volumes:
+      - ../benchmarks:/app/benchmarks:ro
+  init:
+    volumes:
+      - ../benchmarks:/app/benchmarks:ro
+  benchmark-source:
+    profiles: [capture]
+    image: fma-benchmark-iwencai:local
+    build:
+      context: ..
+      dockerfile: services/iwencai-mcp/Dockerfile
+    environment:
+      FMA_IWENCAI_MCP_TOKEN: ${FMA_IWENCAI_MCP_TOKEN:-}
+      IWENCAI_API_KEY: ${IWENCAI_API_KEY:-}
+      IWENCAI_BASE_URL: ${IWENCAI_BASE_URL:-https://openapi.iwencai.com}
+      IWENCAI_TIMEOUT_MS: '30000'
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    tmpfs: [/tmp]

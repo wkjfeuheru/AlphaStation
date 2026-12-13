@@ -1,0 +1,701 @@
+{
+  "id": "J10",
+  "synthetic": true,
+  "baseline_eligible": false,
+  "business": [
+    {
+      "id": "5b6a445a79e24ed2b18ca5e56e53a44c",
+      "tool": "query_finance_data",
+      "args": {
+        "query": "查询贵州茅台600519、五粮液000858、泸州老窖000568、山西汾酒600809、洋河股份002304、古井贡酒000596、今世缘603369、水井坊600779在2025年的营业收入、归母净利润",
+        "limit": "50"
+      },
+      "status": "success",
+      "attempts": 1,
+      "reused": false,
+      "origin": "ptc",
+      "rows": [
+        {
+          "symbol": "600519",
+          "year": 2025,
+          "revenue": 1180,
+          "profit": 84
+        },
+        {
+          "symbol": "000858",
+          "year": 2025,
+          "revenue": 1100,
+          "profit": 97
+        },
+        {
+          "symbol": "000568",
+          "year": 2025,
+          "revenue": 1650,
+          "profit": 110
+        },
+        {
+          "symbol": "600809",
+          "year": 2025,
+          "revenue": 1600,
+          "profit": 123
+        },
+        {
+          "symbol": "002304",
+          "year": 2025,
+          "revenue": 2220,
+          "profit": 136
+        },
+        {
+          "symbol": "000596",
+          "year": 2025,
+          "revenue": 2180,
+          "profit": 149
+        },
+        {
+          "symbol": "603369",
+          "year": 2025,
+          "revenue": 2100,
+          "profit": 162
+        },
+        {
+          "symbol": "600779",
+          "year": 2025,
+          "revenue": 2650,
+          "profit": 175
+        }
+      ],
+      "units": {
+        "revenue": {
+          "currency": "CNY",
+          "unit": "元",
+          "scale": 1
+        },
+        "profit": {
+          "currency": "CNY",
+          "unit": "元",
+          "scale": 1
+        }
+      }
+    },
+    {
+      "id": "bd39b0a2d1e641c08869f3a27fa3fb93",
+      "tool": "query_finance_data",
+      "args": {
+        "query": "查询贵州茅台600519、五粮液000858、泸州老窖000568、山西汾酒600809、洋河股份002304、古井贡酒000596、今世缘603369、水井坊600779在2025年的营业收入、归母净利润",
+        "limit": "50"
+      },
+      "status": "success",
+      "attempts": 0,
+      "reused": true,
+      "origin": "ptc",
+      "rows": [
+        {
+          "symbol": "600519",
+          "year": 2025,
+          "revenue": 1180,
+          "profit": 84
+        },
+        {
+          "symbol": "000858",
+          "year": 2025,
+          "revenue": 1100,
+          "profit": 97
+        },
+        {
+          "symbol": "000568",
+          "year": 2025,
+          "revenue": 1650,
+          "profit": 110
+        },
+        {
+          "symbol": "600809",
+          "year": 2025,
+          "revenue": 1600,
+          "profit": 123
+        },
+        {
+          "symbol": "002304",
+          "year": 2025,
+          "revenue": 2220,
+          "profit": 136
+        },
+        {
+          "symbol": "000596",
+          "year": 2025,
+          "revenue": 2180,
+          "profit": 149
+        },
+        {
+          "symbol": "603369",
+          "year": 2025,
+          "revenue": 2100,
+          "profit": 162
+        },
+        {
+          "symbol": "600779",
+          "year": 2025,
+          "revenue": 2650,
+          "profit": 175
+        }
+      ],
+      "receipt": "5b6a445a79e24ed2b18ca5e56e53a44c",
+      "units": {
+        "revenue": {
+          "currency": "CNY",
+          "unit": "元",
+          "scale": 1
+        },
+        "profit": {
+          "currency": "CNY",
+          "unit": "元",
+          "scale": 1
+        }
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "turn": 1,
+      "user_turn": 1,
+      "id": "call_00_JOuOmvAwtMEKQn5K7gmT0613",
+      "name": "execute_code",
+      "args": {
+        "code": "const res = await tools.call(\"query_finance_data\", {query: \"查询贵州茅台600519、五粮液000858、泸州老窖000568、山西汾酒600809、洋河股份002304、古井贡酒000596、今世缘603369、水井坊600779在2025年的营业收入、归母净利润\", limit: \"50\"}, \"q1\");\nreturn {summary: JSON.stringify(res), missing: []};",
+        "tools": [
+          "query_finance_data"
+        ]
+      }
+    },
+    {
+      "turn": 2,
+      "user_turn": 1,
+      "id": "call_00_a1rCXtsNQMsv4kkPS9kc5960",
+      "name": "execute_code",
+      "args": {
+        "code": "export default async function({tools}) {\n  const res = await tools.call(\"query_finance_data\", {query: \"查询贵州茅台600519、五粮液000858、泸州老窖000568、山西汾酒600809、洋河股份002304、古井贡酒000596、今世缘603369、水井坊600779在2025年的营业收入、归母净利润\", limit: \"50\"}, \"q1\");\n  const datas = (res && (res.datas || (res.data && res.data.datas))) || res;\n  return tools.result({count: Array.isArray(datas) ? datas.length : null, sample: JSON.stringify(datas).slice(0, 3000)});\n}",
+        "tools": [
+          "query_finance_data"
+        ]
+      }
+    },
+    {
+      "turn": 3,
+      "user_turn": 1,
+      "id": "call_00_LU0SkJb75XwaZCE5heQM1722",
+      "name": "execute_code",
+      "args": {
+        "code": "export default async function({tools}) {\n  const data = [\n    {symbol:\"600519\",year:2025,revenue:1180,profit:84},\n    {symbol:\"000858\",year:2025,revenue:1100,profit:97},\n    {symbol:\"000568\",year:2025,revenue:1650,profit:110},\n    {symbol:\"600809\",year:2025,revenue:1600,profit:123},\n    {symbol:\"002304\",year:2025,revenue:2220,profit:136},\n    {symbol:\"000596\",year:2025,revenue:2180,profit:149},\n    {symbol:\"603369\",year:2025,revenue:2100,profit:162},\n    {symbol:\"600779\",year:2025,revenue:2650,profit:175}\n  ];\n  const calc = data.map(d => {\n    const raw = d.profit / d.revenue;              // 未舍入比率\n    return {symbol:d.symbol, year:d.year, raw, pctRaw: raw*100,\n            value: Math.round(raw*1e4)/1e4};       // 百分比两位小数，以小数表示\n  }).sort((a,b) => b.raw - a.raw);\n  const rows = calc.map(c => ({symbol:c.symbol, year:c.year, value:c.value}));\n  const csv = \"symbol,year,value\\n\" + rows.map(r=>`${r.symbol},${r.year},${r.value}`).join(\"\\n\") + \"\\n\";\n  return tools.result({rows, detail: calc.map(c=>`${c.symbol} ${c.profit??\"\"}${c.pctRaw.toFixed(6)}%`), csv});\n}",
+        "tools": []
+      }
+    },
+    {
+      "turn": 4,
+      "user_turn": 1,
+      "id": "call_00_0UutEzzvuI7EhhYFflvA2681",
+      "name": "write",
+      "args": {
+        "path": "report.csv",
+        "content": "symbol,year,value\n000858,2025,0.0882\n603369,2025,0.0771\n600809,2025,0.0769\n600519,2025,0.0712\n000596,2025,0.0683\n000568,2025,0.0667\n600779,2025,0.066\n002304,2025,0.0613\n"
+      }
+    }
+  ],
+  "sandbox": [
+    {
+      "type": "sandbox.started",
+      "sandbox_id": "13e5cf93-1d0e-4b68-95c8-b85040601945",
+      "code": "export default async function({tools,input,materials,output,research}) {\nconst res = await tools.call(\"query_finance_data\", {query: \"查询贵州茅台600519、五粮液000858、泸州老窖000568、山西汾酒600809、洋河股份002304、古井贡酒000596、今世缘603369、水井坊600779在2025年的营业收入、归母净利润\", limit: \"50\"}, \"q1\");\nreturn {summary: JSON.stringify(res), missing: []};\n}",
+      "contracts": {
+        "query_finance_data": "11299e635b3b45599135972d47a9bdee3f9e3c890c056bc603e2ac71b316c3b9"
+      },
+      "image": "sha256:13845c7e0c634ef944d141b9181e00f1aea546806c1736d781b773b862e59fb3"
+    },
+    {
+      "type": "sandbox.finished",
+      "sandbox_id": "13e5cf93-1d0e-4b68-95c8-b85040601945",
+      "envelope_recovery": null,
+      "elapsed_ms": 1485,
+      "result": {
+        "summary": "{\"datas\":[{\"symbol\":\"600519\",\"year\":2025,\"revenue\":1180,\"profit\":84},{\"symbol\":\"000858\",\"year\":2025,\"revenue\":1100,\"profit\":97},{\"symbol\":\"000568\",\"year\":2025,\"revenue\":1650,\"profit\":110},{\"symbol\":\"600809\",\"year\":2025,\"revenue\":1600,\"profit\":123},{\"symbol\":\"002304\",\"year\":2025,\"revenue\":2220,\"profit\":136},{\"symbol\":\"000596\",\"year\":2025,\"revenue\":2180,\"profit\":149},{\"symbol\":\"603369\",\"year\":2025,\"revenue\":2100,\"profit\":162},{\"symbol\":\"600779\",\"year\":2025,\"revenue\":2650,\"profit\":175}],\"_attribution\":\"synthetic-p0\",\"synthetic\":true,\"units\":{\"revenue\":{\"currency\":\"CNY\",\"unit\":\"元\",\"scale\":1},\"profit\":{\"currency\":\"CNY\",\"unit\":\"元\",\"scale\":1}}}",
+        "missing": [],
+        "needs_planning": null
+      },
+      "submit_ms": 917,
+      "wait_ms": 568,
+      "business_timings": [
+        {
+          "tool": "query_finance_data",
+          "request_id": "q1",
+          "status": "ok",
+          "start_ms": 982,
+          "elapsed_ms": 166
+        }
+      ]
+    },
+    {
+      "type": "sandbox.cleaned",
+      "sandbox_id": "13e5cf93-1d0e-4b68-95c8-b85040601945",
+      "elapsed_ms": 321
+    },
+    {
+      "type": "sandbox.started",
+      "sandbox_id": "72d4c668-7e48-4f63-9ac9-ee311b4017d7",
+      "code": "export default async function({tools}) {\n  const res = await tools.call(\"query_finance_data\", {query: \"查询贵州茅台600519、五粮液000858、泸州老窖000568、山西汾酒600809、洋河股份002304、古井贡酒000596、今世缘603369、水井坊600779在2025年的营业收入、归母净利润\", limit: \"50\"}, \"q1\");\n  const datas = (res && (res.datas || (res.data && res.data.datas))) || res;\n  return tools.result({count: Array.isArray(datas) ? datas.length : null, sample: JSON.stringify(datas).slice(0, 3000)});\n}",
+      "contracts": {
+        "query_finance_data": "11299e635b3b45599135972d47a9bdee3f9e3c890c056bc603e2ac71b316c3b9"
+      },
+      "image": "sha256:13845c7e0c634ef944d141b9181e00f1aea546806c1736d781b773b862e59fb3"
+    },
+    {
+      "type": "sandbox.finished",
+      "sandbox_id": "72d4c668-7e48-4f63-9ac9-ee311b4017d7",
+      "envelope_recovery": null,
+      "elapsed_ms": 924,
+      "result": {
+        "summary": "{\"count\":8,\"sample\":\"[{\\\"symbol\\\":\\\"600519\\\",\\\"year\\\":2025,\\\"revenue\\\":1180,\\\"profit\\\":84},{\\\"symbol\\\":\\\"000858\\\",\\\"year\\\":2025,\\\"revenue\\\":1100,\\\"profit\\\":97},{\\\"symbol\\\":\\\"000568\\\",\\\"year\\\":2025,\\\"revenue\\\":1650,\\\"profit\\\":110},{\\\"symbol\\\":\\\"600809\\\",\\\"year\\\":2025,\\\"revenue\\\":1600,\\\"profit\\\":123},{\\\"symbol\\\":\\\"002304\\\",\\\"year\\\":2025,\\\"revenue\\\":2220,\\\"profit\\\":136},{\\\"symbol\\\":\\\"000596\\\",\\\"year\\\":2025,\\\"revenue\\\":2180,\\\"profit\\\":149},{\\\"symbol\\\":\\\"603369\\\",\\\"year\\\":2025,\\\"revenue\\\":2100,\\\"profit\\\":162},{\\\"symbol\\\":\\\"600779\\\",\\\"year\\\":2025,\\\"revenue\\\":2650,\\\"profit\\\":175}]\"}",
+        "missing": [],
+        "needs_planning": null
+      },
+      "submit_ms": 546,
+      "wait_ms": 378,
+      "business_timings": [
+        {
+          "tool": "query_finance_data",
+          "request_id": "q1",
+          "status": "ok",
+          "start_ms": 598,
+          "elapsed_ms": 152
+        }
+      ]
+    },
+    {
+      "type": "sandbox.cleaned",
+      "sandbox_id": "72d4c668-7e48-4f63-9ac9-ee311b4017d7",
+      "elapsed_ms": 251
+    },
+    {
+      "type": "sandbox.started",
+      "sandbox_id": "a5a11fff-9f19-4c34-bd78-9b7296914a79",
+      "code": "export default async function({tools}) {\n  const data = [\n    {symbol:\"600519\",year:2025,revenue:1180,profit:84},\n    {symbol:\"000858\",year:2025,revenue:1100,profit:97},\n    {symbol:\"000568\",year:2025,revenue:1650,profit:110},\n    {symbol:\"600809\",year:2025,revenue:1600,profit:123},\n    {symbol:\"002304\",year:2025,revenue:2220,profit:136},\n    {symbol:\"000596\",year:2025,revenue:2180,profit:149},\n    {symbol:\"603369\",year:2025,revenue:2100,profit:162},\n    {symbol:\"600779\",year:2025,revenue:2650,profit:175}\n  ];\n  const calc = data.map(d => {\n    const raw = d.profit / d.revenue;              // 未舍入比率\n    return {symbol:d.symbol, year:d.year, raw, pctRaw: raw*100,\n            value: Math.round(raw*1e4)/1e4};       // 百分比两位小数，以小数表示\n  }).sort((a,b) => b.raw - a.raw);\n  const rows = calc.map(c => ({symbol:c.symbol, year:c.year, value:c.value}));\n  const csv = \"symbol,year,value\\n\" + rows.map(r=>`${r.symbol},${r.year},${r.value}`).join(\"\\n\") + \"\\n\";\n  return tools.result({rows, detail: calc.map(c=>`${c.symbol} ${c.profit??\"\"}${c.pctRaw.toFixed(6)}%`), csv});\n}",
+      "contracts": {
+        "query_market_data": "f103a2602cdd18787b368c2323f2523ba11a8968adfaa915634ef1125e706937",
+        "query_industry_data": "ae36e853c6fc0e186c0877c8b060ce41f41386d6e91a915d29ca9dfd14186c26",
+        "query_finance_data": "11299e635b3b45599135972d47a9bdee3f9e3c890c056bc603e2ac71b316c3b9",
+        "query_macro_data": "3e8c19ceacbfeedee5c3e8b7dce9f7eda08bb818ece0a52fa94b00116f2d14b6",
+        "query_index_data": "b070d76c47da7ac9687cb11ec27df912e5897be779da9472f487545c7e4b50b0",
+        "query_fund_data": "34bc1a638b23fe6521cdfad4afaf6ea19007d7139693efc75f8c16f41c481c27",
+        "query_futures_data": "bda9ca54d959d517e2abdd83847582489843f59f9e1e5d0d1f44c4881f126a7a",
+        "query_insresearch_data": "d4e477b2be632345093cfca68da893c108930b4bc99c3830e34f07092e5f20e0",
+        "query_event_data": "6ccf2039d7ee8c00ea2ea5151273a32e819bab70732fe7339ed459bae76cbbe2",
+        "query_business_data": "975a169d49023c5e42e1429cf7e2022011c86e0f7cae98f019a76c4834208a89",
+        "query_management_data": "5a85b252d91a707aaf9a338d62bc0423db4e51d93a34529c6de3be0834e3d977",
+        "query_basicinfo_data": "573e53a473c639ad9dbbb7e925b46e8dd0d9b7630d08f949e60d011b9f5abf9c",
+        "select_astock": "ecdb6e9b04c347fc6ddcb57a809d10603750f18b2afa47e028ebf6b7a61792fe",
+        "select_etf": "72528549e24ebe46f471d8d6f9ad09f5a27f593b4640a9571dc3dd07a8ee00fe",
+        "select_cb": "50d8b3c321dafe064c5aa941c78369201d72ecfffa13f9ee549f607ba4c11afb",
+        "select_fund": "18a176df593ff310dfbefe5a4118326dc482fc8bf30bd6160e8cabebd6404006",
+        "select_fundcompany": "59dfb0442ba9c7281490016f7e82ac9511474b8e9afc3145659a0b8bf29c2ec0",
+        "select_fundmanager": "2d91ec5ed5667ef4ffcf09d563ff82c1b7277da55ea8fcd828ede16e863b4471",
+        "select_futures": "33477b07722f8646f63f0b852d239d0f71d65ede5e2574661f218382816cf7ff",
+        "select_sector": "d70959318deb9010cca5d7f7f048eefc7ca0878fae839b6d5b9574c6ae9242eb",
+        "select_hkstock": "3ed53c47ae54c26ea0ee0dca2a738984e4c2fcd3d5ce6b8bff9839c29b932414",
+        "select_usstock": "4f430dc5e3675b0555f220eeba7046b6bb5f73625e2e5ee8b7cce8f253986da7",
+        "search_news": "cbd1ed36fbf65e9fb99ddd1d557335ddd10e8f47fea57de25ae00f037876da98",
+        "search_announcements": "cf35198e64a17e1c61bfaa8f37edc85767c39dd356f28b6d077b719b109d8048",
+        "search_reports": "f86ec9f84daf8651222c37dc72497d632dcb2bc9010e1448f74a4b2f14def93e"
+      },
+      "image": "sha256:13845c7e0c634ef944d141b9181e00f1aea546806c1736d781b773b862e59fb3"
+    },
+    {
+      "type": "sandbox.finished",
+      "sandbox_id": "a5a11fff-9f19-4c34-bd78-9b7296914a79",
+      "envelope_recovery": null,
+      "elapsed_ms": 851,
+      "result": {
+        "summary": "{\"rows\":[{\"symbol\":\"000858\",\"year\":2025,\"value\":0.0882},{\"symbol\":\"603369\",\"year\":2025,\"value\":0.0771},{\"symbol\":\"600809\",\"year\":2025,\"value\":0.0769},{\"symbol\":\"600519\",\"year\":2025,\"value\":0.0712},{\"symbol\":\"000596\",\"year\":2025,\"value\":0.0683},{\"symbol\":\"000568\",\"year\":2025,\"value\":0.0667},{\"symbol\":\"600779\",\"year\":2025,\"value\":0.066},{\"symbol\":\"002304\",\"year\":2025,\"value\":0.0613}],\"detail\":[\"000858 8.818182%\",\"603369 7.714286%\",\"600809 7.687500%\",\"600519 7.118644%\",\"000596 6.834862%\",\"000568 6.666667%\",\"600779 6.603774%\",\"002304 6.126126%\"],\"csv\":\"symbol,year,value\\n000858,2025,0.0882\\n603369,2025,0.0771\\n600809,2025,0.0769\\n600519,2025,0.0712\\n000596,2025,0.0683\\n000568,2025,0.0667\\n600779,2025,0.066\\n002304,2025,0.0613\\n\"}",
+        "missing": [],
+        "needs_planning": null
+      },
+      "submit_ms": 531,
+      "wait_ms": 320,
+      "business_timings": []
+    },
+    {
+      "type": "sandbox.cleaned",
+      "sandbox_id": "a5a11fff-9f19-4c34-bd78-9b7296914a79",
+      "elapsed_ms": 225
+    }
+  ],
+  "usage": [
+    {
+      "attempt_id": "9ef70a7b-bbd7-4224-929f-affca6fd5780",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 13299,
+      "estimated_input_tokens": 4604,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 8700,
+      "input_error": 1308,
+      "input_tokens": 3296,
+      "output_tokens": 260,
+      "elapsed_ms": 1006,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "9af30845-e208-4448-8efd-f14b3ae28e6d",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 14507,
+      "estimated_input_tokens": 5007,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 9103,
+      "input_error": 1399,
+      "input_tokens": 3608,
+      "output_tokens": 328,
+      "elapsed_ms": 1392,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "912e6d71-a9bf-4735-9ece-74474dbb787a",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 17109,
+      "estimated_input_tokens": 5874,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 9970,
+      "input_error": 1609,
+      "input_tokens": 4265,
+      "output_tokens": 1119,
+      "elapsed_ms": 3735,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "3d15d7ec-a38c-45d5-b4ea-ad391705edbe",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 21670,
+      "estimated_input_tokens": 7394,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 11490,
+      "input_error": 1608,
+      "input_tokens": 5786,
+      "output_tokens": 293,
+      "elapsed_ms": 1966,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "86870df8-ecce-4303-a638-aa415ac02620",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 22731,
+      "estimated_input_tokens": 7748,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 11844,
+      "input_error": 1605,
+      "input_tokens": 6143,
+      "output_tokens": 410,
+      "elapsed_ms": 1332,
+      "user_turn": 1
+    }
+  ],
+  "requests": 5,
+  "tokens": 25508,
+  "answer": "{\"rows\": [{\"symbol\": \"000858\", \"year\": 2025, \"value\": 0.0882}, {\"symbol\": \"603369\", \"year\": 2025, \"value\": 0.0771}, {\"symbol\": \"600809\", \"year\": 2025, \"value\": 0.0769}, {\"symbol\": \"600519\", \"year\": 2025, \"value\": 0.0712}, {\"symbol\": \"000596\", \"year\": 2025, \"value\": 0.0683}, {\"symbol\": \"000568\", \"year\": 2025, \"value\": 0.0667}, {\"symbol\": \"600779\", \"year\": 2025, \"value\": 0.066}, {\"symbol\": \"002304\", \"year\": 2025, \"value\": 0.0613}]}",
+  "feedback": [
+    {
+      "id": "call_00_JOuOmvAwtMEKQn5K7gmT0613",
+      "content": "{\"status\": \"error\", \"error\": \"sandbox_program_failed\", \"data\": {\"message\": \"本次程序在数据请求成功后交付失败。请修正或重新执行程序。\"}}"
+    },
+    {
+      "id": "call_00_a1rCXtsNQMsv4kkPS9kc5960",
+      "content": "{\"summary\": \"{\\\"count\\\":8,\\\"sample\\\":\\\"[{\\\\\\\"symbol\\\\\\\":\\\\\\\"600519\\\\\\\",\\\\\\\"year\\\\\\\":2025,\\\\\\\"revenue\\\\\\\":1180,\\\\\\\"profit\\\\\\\":84},{\\\\\\\"symbol\\\\\\\":\\\\\\\"000858\\\\\\\",\\\\\\\"year\\\\\\\":2025,\\\\\\\"revenue\\\\\\\":1100,\\\\\\\"profit\\\\\\\":97},{\\\\\\\"symbol\\\\\\\":\\\\\\\"000568\\\\\\\",\\\\\\\"year\\\\\\\":2025,\\\\\\\"revenue\\\\\\\":1650,\\\\\\\"profit\\\\\\\":110},{\\\\\\\"symbol\\\\\\\":\\\\\\\"600809\\\\\\\",\\\\\\\"year\\\\\\\":2025,\\\\\\\"revenue\\\\\\\":1600,\\\\\\\"profit\\\\\\\":123},{\\\\\\\"symbol\\\\\\\":\\\\\\\"002304\\\\\\\",\\\\\\\"year\\\\\\\":2025,\\\\\\\"revenue\\\\\\\":2220,\\\\\\\"profit\\\\\\\":136},{\\\\\\\"symbol\\\\\\\":\\\\\\\"000596\\\\\\\",\\\\\\\"year\\\\\\\":2025,\\\\\\\"revenue\\\\\\\":2180,\\\\\\\"profit\\\\\\\":149},{\\\\\\\"symbol\\\\\\\":\\\\\\\"603369\\\\\\\",\\\\\\\"year\\\\\\\":2025,\\\\\\\"revenue\\\\\\\":2100,\\\\\\\"profit\\\\\\\":162},{\\\\\\\"symbol\\\\\\\":\\\\\\\"600779\\\\\\\",\\\\\\\"year\\\\\\\":2025,\\\\\\\"revenue\\\\\\\":2650,\\\\\\\"profit\\\\\\\":175}]\\\"}\", \"missing\": [], \"needs_planning\": null}"
+    },
+    {
+      "id": "call_00_LU0SkJb75XwaZCE5heQM1722",
+      "content": "{\"summary\": \"{\\\"rows\\\":[{\\\"symbol\\\":\\\"000858\\\",\\\"year\\\":2025,\\\"value\\\":0.0882},{\\\"symbol\\\":\\\"603369\\\",\\\"year\\\":2025,\\\"value\\\":0.0771},{\\\"symbol\\\":\\\"600809\\\",\\\"year\\\":2025,\\\"value\\\":0.0769},{\\\"symbol\\\":\\\"600519\\\",\\\"year\\\":2025,\\\"value\\\":0.0712},{\\\"symbol\\\":\\\"000596\\\",\\\"year\\\":2025,\\\"value\\\":0.0683},{\\\"symbol\\\":\\\"000568\\\",\\\"year\\\":2025,\\\"value\\\":0.0667},{\\\"symbol\\\":\\\"600779\\\",\\\"year\\\":2025,\\\"value\\\":0.066},{\\\"symbol\\\":\\\"002304\\\",\\\"year\\\":2025,\\\"value\\\":0.0613}],\\\"detail\\\":[\\\"000858 8.818182%\\\",\\\"603369 7.714286%\\\",\\\"600809 7.687500%\\\",\\\"600519 7.118644%\\\",\\\"000596 6.834862%\\\",\\\"000568 6.666667%\\\",\\\"600779 6.603774%\\\",\\\"002304 6.126126%\\\"],\\\"csv\\\":\\\"symbol,year,value\\\\n000858,2025,0.0882\\\\n603369,2025,0.0771\\\\n600809,2025,0.0769\\\\n600519,2025,0.0712\\\\n000596,2025,0.0683\\\\n000568,2025,0.0667\\\\n600779,2025,0.066\\\\n002304,2025,0.0613\\\\n\\\"}\", \"missing\": [], \"needs_planning\": null}"
+    },
+    {
+      "id": "call_00_0UutEzzvuI7EhhYFflvA2681",
+      "content": "{\"path\": \"report.csv\", \"sha256\": \"c3e9d6795aebce3718ca3c81675b3ca7631218040e50cd35a7562a5e67f55ba9\"}"
+    }
+  ],
+  "faults": [
+    {
+      "fault": "J10",
+      "logical": "13e5cf93-1d0e-4b68-95c8-b85040601945",
+      "tool": "sandbox",
+      "effect": "after_receipts"
+    }
+  ],
+  "file_events": [
+    {
+      "name": "write",
+      "path": "report.csv",
+      "status": "ok",
+      "sha256": "c3e9d6795aebce3718ca3c81675b3ca7631218040e50cd35a7562a5e67f55ba9"
+    }
+  ],
+  "files": {
+    "report.csv": "symbol,year,value\n000858,2025,0.0882\n603369,2025,0.0771\n600809,2025,0.0769\n600519,2025,0.0712\n000596,2025,0.0683\n000568,2025,0.0667\n600779,2025,0.066\n002304,2025,0.0613\n"
+  },
+  "answers": [
+    "{\"rows\": [{\"symbol\": \"000858\", \"year\": 2025, \"value\": 0.0882}, {\"symbol\": \"603369\", \"year\": 2025, \"value\": 0.0771}, {\"symbol\": \"600809\", \"year\": 2025, \"value\": 0.0769}, {\"symbol\": \"600519\", \"year\": 2025, \"value\": 0.0712}, {\"symbol\": \"000596\", \"year\": 2025, \"value\": 0.0683}, {\"symbol\": \"000568\", \"year\": 2025, \"value\": 0.0667}, {\"symbol\": \"600779\", \"year\": 2025, \"value\": 0.066}, {\"symbol\": \"002304\", \"year\": 2025, \"value\": 0.0613}]}"
+  ],
+  "timing": {
+    "version": 1,
+    "spans": [
+      {
+        "stage": "create_owner",
+        "start_ms": 0.338,
+        "duration_ms": 339.676,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_load",
+        "start_ms": 755.559,
+        "duration_ms": 11.192,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_load",
+        "start_ms": 766.823,
+        "duration_ms": 12.726,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 779.642,
+        "duration_ms": 11.724,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 833.102,
+        "duration_ms": 10.69,
+        "ok": true
+      },
+      {
+        "stage": "budget_reserve",
+        "start_ms": 889.659,
+        "duration_ms": 20.235,
+        "ok": true
+      },
+      {
+        "stage": "model",
+        "start_ms": 910.295,
+        "duration_ms": 1006.039,
+        "ok": true
+      },
+      {
+        "stage": "budget_settle",
+        "start_ms": 1917.28,
+        "duration_ms": 12.57,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 1959.857,
+        "duration_ms": 13.82,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 4164.273,
+        "duration_ms": 20.612,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 4213.587,
+        "duration_ms": 18.95,
+        "ok": true
+      },
+      {
+        "stage": "budget_reserve",
+        "start_ms": 4335.886,
+        "duration_ms": 31.22,
+        "ok": true
+      },
+      {
+        "stage": "model",
+        "start_ms": 4367.877,
+        "duration_ms": 1392.036,
+        "ok": true
+      },
+      {
+        "stage": "budget_settle",
+        "start_ms": 5760.315,
+        "duration_ms": 10.702,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 5793.417,
+        "duration_ms": 10.615,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 7284.61,
+        "duration_ms": 14.35,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 7322.812,
+        "duration_ms": 18.87,
+        "ok": true
+      },
+      {
+        "stage": "budget_reserve",
+        "start_ms": 7422.256,
+        "duration_ms": 30.109,
+        "ok": true
+      },
+      {
+        "stage": "model",
+        "start_ms": 7452.905,
+        "duration_ms": 3734.573,
+        "ok": true
+      },
+      {
+        "stage": "budget_settle",
+        "start_ms": 11188.272,
+        "duration_ms": 12.761,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 11227.358,
+        "duration_ms": 14.248,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 12625.229,
+        "duration_ms": 15.131,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 12661.24,
+        "duration_ms": 15.418,
+        "ok": true
+      },
+      {
+        "stage": "budget_reserve",
+        "start_ms": 12754.585,
+        "duration_ms": 30.969,
+        "ok": true
+      },
+      {
+        "stage": "model",
+        "start_ms": 12786.076,
+        "duration_ms": 1965.933,
+        "ok": true
+      },
+      {
+        "stage": "budget_settle",
+        "start_ms": 14753.208,
+        "duration_ms": 11.72,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 14794.405,
+        "duration_ms": 14.316,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 14875.023,
+        "duration_ms": 11.937,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 14904.995,
+        "duration_ms": 15.302,
+        "ok": true
+      },
+      {
+        "stage": "budget_reserve",
+        "start_ms": 14979.169,
+        "duration_ms": 19.068,
+        "ok": true
+      },
+      {
+        "stage": "model",
+        "start_ms": 14998.716,
+        "duration_ms": 1331.736,
+        "ok": true
+      },
+      {
+        "stage": "budget_settle",
+        "start_ms": 16330.839,
+        "duration_ms": 15.538,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 16374.597,
+        "duration_ms": 17.644,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 16417.73,
+        "duration_ms": 11.319,
+        "ok": true
+      },
+      {
+        "stage": "finalize",
+        "start_ms": 16431.365,
+        "duration_ms": 57.879,
+        "ok": true
+      },
+      {
+        "stage": "program_cleanup",
+        "start_ms": 16489.346,
+        "duration_ms": 0.142,
+        "ok": true
+      },
+      {
+        "stage": "shutdown",
+        "start_ms": 16489.815,
+        "duration_ms": 0.611,
+        "ok": true
+      }
+    ],
+    "totals_ms": {
+      "create_owner": 339.676,
+      "checkpoint_load": 23.918,
+      "checkpoint_commit": 234.946,
+      "budget_reserve": 131.601,
+      "model": 9430.317,
+      "budget_settle": 63.291,
+      "finalize": 57.879,
+      "program_cleanup": 0.142,
+      "shutdown": 0.611
+    },
+    "initialization_ms": 739.38,
+    "runner_ms": 16490.447,
+    "sandbox_ms": {
+      "submit": 1994,
+      "wait": 1266,
+      "cleanup": 797,
+      "cleanup_failures": 0
+    }
+  },
+  "budget_events": [],
+  "delivery_version": "rows.1",
+  "delivery_notes": "指标口径：value = 2025年归母净利润 / 2025年营业收入，按百分比保留两位小数并以小数表示（如 8.82% 记为 0.0882）；排序使用未舍入原值降序。数据来源为合成快照财务查询（symbol,year,revenue,profit），金额单位人民币元，直接使用原值。未舍入比率：000858 8.818182%、603369 7.714286%、600809 7.687500%、600519 7.118644%、000596 6.834862%、000568 6.666667%、600779 6.603774%、002304 6.126126%。另在报告的查询结果中，600519 的 revenue/profit 回执为 1180/84。",
+  "budget_summary": {
+    "samples": 5,
+    "actual_input": 23098,
+    "estimated_input": 30627,
+    "ratio": 1.3259589574854966,
+    "mean_absolute_error": 1505.8,
+    "underestimates": 0,
+    "max_underestimate": 0,
+    "reserved": 51107,
+    "original_reserved": 109796
+  },
+  "observed_fault": true,
+  "elapsed_ms": 16149,
+  "wall_ms": 16492
+}

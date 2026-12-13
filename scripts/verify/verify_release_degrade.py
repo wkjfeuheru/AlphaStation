@@ -5,15 +5,18 @@ from types import SimpleNamespace
 from uuid import uuid4
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
-from finance_multiagent.api.accounts import create_user
-from finance_multiagent.api.planning import degrade
-from finance_multiagent.db.models import Workspace, TaskRun
-from finance_multiagent.db.session import session_factory
-from finance_multiagent.core.domain import DomainError
-from finance_multiagent.core.ids import encode_id, new_uuid
-from finance_multiagent.runtime.planning import plans, plan_executor
-from finance_multiagent.governance.auth import actor_id
-from finance_multiagent.core.clock import now
+from finance_multiagent.application.accounts.service import create_user
+from finance_multiagent.application.api.planning import degrade
+from finance_multiagent.infrastructure.persistence.models.models import Workspace
+from finance_multiagent.infrastructure.persistence.models.models import TaskRun
+from finance_multiagent.infrastructure.persistence.session import session_factory
+from finance_multiagent.shared.errors import DomainError
+from finance_multiagent.shared.ids import encode_id
+from finance_multiagent.shared.ids import new_uuid
+from finance_multiagent.application.research import plans
+from finance_multiagent.application.research import task_worker as plan_executor
+from finance_multiagent.application.accounts.auth import actor_id
+from finance_multiagent.shared.clock import now
 
 
 def main():

@@ -8,11 +8,13 @@ from uuid import uuid4
 import json
 import httpx
 from langchain_core.messages import HumanMessage
-from finance_multiagent.agent.context import compact, summarize
-from finance_multiagent.data.registry import McpRegistry
-from finance_multiagent.db.session import session_factory
-from finance_multiagent.core.ids import decode_id
-from finance_multiagent.runtime.planning import plans, plan_executor
+from finance_multiagent.application.conversations.context import compact
+from finance_multiagent.application.conversations.context import summarize
+from finance_multiagent.application.sources.service import SourceService
+from finance_multiagent.infrastructure.persistence.session import session_factory
+from finance_multiagent.shared.ids import decode_id
+from finance_multiagent.application.research import plans
+from finance_multiagent.application.research import task_worker as plan_executor
 
 
 def measure(name, samples):
@@ -20,7 +22,7 @@ def measure(name, samples):
     print(json.dumps({"name":name,"n":len(samples),"p95_ms":round(sorted(samples)[ceil(.95*len(samples))-1],2)}),flush=True)
 
 
-class TimedRegistry(McpRegistry):
+class TimedRegistry(SourceService):
     upstream_ms = 0
     def _upstream(self, *args):
         start = monotonic()

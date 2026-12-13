@@ -1,0 +1,331 @@
+{
+  "id": "J01",
+  "synthetic": true,
+  "baseline_eligible": false,
+  "business": [
+    {
+      "id": "execution:01a26aa5-27c1-71d1-9240-fd8ab46a8a89:1:3:call_00_rR1T8SepFD94MVVezaOl8661",
+      "tool": "query_finance_data",
+      "args": {
+        "query": "贵州茅台600519 2025年、2024年、2023年 归母净利润、营业收入、总资产、总负债",
+        "limit": "10"
+      },
+      "status": "error",
+      "attempts": 1,
+      "reused": false,
+      "origin": "direct",
+      "error": "upstream_timeout"
+    },
+    {
+      "id": "execution:01a26aa5-27c1-71d1-9240-fd8ab46a8a89:1:4:call_00_3UGKILikSiNTflk7v4T10618",
+      "tool": "query_finance_data",
+      "args": {
+        "query": "贵州茅台 600519 2025年 归母净利润",
+        "limit": "5"
+      },
+      "status": "success",
+      "attempts": 1,
+      "reused": false,
+      "origin": "direct",
+      "rows": [
+        {
+          "symbol": "600519",
+          "year": 2025,
+          "profit": 84
+        }
+      ]
+    },
+    {
+      "id": "execution:01a26aa5-27c1-71d1-9240-fd8ab46a8a89:1:5:call_00_D0uIqG8hAieLtOUTcDgk6390",
+      "tool": "query_finance_data",
+      "args": {
+        "limit": "10",
+        "query": "贵州茅台600519 2024年 2025年 归母净利润 营业收入"
+      },
+      "status": "success",
+      "attempts": 1,
+      "reused": false,
+      "origin": "direct",
+      "rows": [
+        {
+          "symbol": "600519",
+          "year": 2024,
+          "revenue": 1000,
+          "profit": 83
+        },
+        {
+          "symbol": "600519",
+          "year": 2025,
+          "revenue": 1180,
+          "profit": 84
+        }
+      ]
+    },
+    {
+      "id": "execution:01a26aa5-27c1-71d1-9240-fd8ab46a8a89:1:6:call_00_PBHSgWbYQ8QMQrqBIIsT3114",
+      "tool": "search_announcements",
+      "args": {
+        "query": "贵州茅台 600519 2025年年度报告 归母净利润",
+        "size": "5"
+      },
+      "status": "success",
+      "attempts": 1,
+      "reused": false,
+      "origin": "direct",
+      "rows": [
+        {
+          "symbol": "600519",
+          "year": 2025,
+          "title": "贵州茅台2025年公告",
+          "source": "synthetic",
+          "summary": "P0 离线合成材料"
+        }
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "turn": 1,
+      "user_turn": 1,
+      "id": "call_00_88w1rmbrcsDztu7LCVSw6247",
+      "name": "tool_search",
+      "args": {
+        "query": "财务数据查询 年度 营业收入 归母净利润"
+      }
+    },
+    {
+      "turn": 1,
+      "user_turn": 1,
+      "id": "call_01_hUEJR3hGCzqzvFE9tqo09501",
+      "name": "tool_search",
+      "args": {
+        "query": "内容检索 公告 年报"
+      }
+    },
+    {
+      "turn": 2,
+      "user_turn": 1,
+      "id": "call_00_bm670b6gTTtFmc8IGkXl7284",
+      "name": "tool_load",
+      "args": {
+        "name": "query_finance_data"
+      }
+    },
+    {
+      "turn": 2,
+      "user_turn": 1,
+      "id": "call_01_yzpIMN1O1HtIQLyP56Ja9995",
+      "name": "tool_load",
+      "args": {
+        "name": "search_announcements"
+      }
+    },
+    {
+      "turn": 3,
+      "user_turn": 1,
+      "id": "call_00_rR1T8SepFD94MVVezaOl8661",
+      "name": "query_finance_data",
+      "args": {
+        "query": "贵州茅台600519 2025年、2024年、2023年 归母净利润、营业收入、总资产、总负债",
+        "limit": "10"
+      }
+    },
+    {
+      "turn": 4,
+      "user_turn": 1,
+      "id": "call_00_3UGKILikSiNTflk7v4T10618",
+      "name": "query_finance_data",
+      "args": {
+        "query": "贵州茅台 600519 2025年 归母净利润",
+        "limit": "5"
+      }
+    },
+    {
+      "turn": 5,
+      "user_turn": 1,
+      "id": "call_00_D0uIqG8hAieLtOUTcDgk6390",
+      "name": "query_finance_data",
+      "args": {
+        "limit": "10",
+        "query": "贵州茅台600519 2024年 2025年 归母净利润 营业收入"
+      }
+    },
+    {
+      "turn": 6,
+      "user_turn": 1,
+      "id": "call_00_PBHSgWbYQ8QMQrqBIIsT3114",
+      "name": "search_announcements",
+      "args": {
+        "query": "贵州茅台 600519 2025年年度报告 归母净利润",
+        "size": "5"
+      }
+    }
+  ],
+  "sandbox": [],
+  "usage": [
+    {
+      "attempt_id": "9d12a985-e3a2-41ed-a279-9df5dd7a80d9",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 9790,
+      "estimated_input_tokens": 3434,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 7530,
+      "input_error": 1005,
+      "input_tokens": 2429,
+      "output_tokens": 111,
+      "elapsed_ms": 1052,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "30a1239e-9008-47b4-a784-bf3aced16027",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 11289,
+      "estimated_input_tokens": 3934,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 8030,
+      "input_error": 1178,
+      "input_tokens": 2756,
+      "output_tokens": 161,
+      "elapsed_ms": 1156,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "601d16bb-571c-4f74-8421-626f76466b3e",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 14902,
+      "estimated_input_tokens": 5138,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 9234,
+      "input_error": 1389,
+      "input_tokens": 3749,
+      "output_tokens": 175,
+      "elapsed_ms": 1573,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "f2f218b2-5811-49ce-a17f-76332accda1d",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 15767,
+      "estimated_input_tokens": 5427,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 9523,
+      "input_error": 1465,
+      "input_tokens": 3962,
+      "output_tokens": 106,
+      "elapsed_ms": 1312,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "996b389d-71e8-48d8-a102-9cc7f901c255",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 16404,
+      "estimated_input_tokens": 5639,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 9735,
+      "input_error": 1523,
+      "input_tokens": 4116,
+      "output_tokens": 242,
+      "elapsed_ms": 1918,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "9f03784f-0670-40f3-bae6-4dc715c2d8eb",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 17682,
+      "estimated_input_tokens": 6065,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 10161,
+      "input_error": 1623,
+      "input_tokens": 4442,
+      "output_tokens": 525,
+      "elapsed_ms": 2944,
+      "user_turn": 1
+    }
+  ],
+  "requests": 6,
+  "tokens": 22774,
+  "answer": "",
+  "feedback": [
+    {
+      "id": "call_00_88w1rmbrcsDztu7LCVSw6247",
+      "content": "[{\"name\": \"query_finance_data\", \"qualified_name\": \"query_finance_data\", \"description\": \"查询全市场个股营业收入、净利润、ROE、负债率、现金流等财务指标。输入自然语言问句。 数据来源于同花顺问财。\", \"match_kind\": \"query\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}]"
+    },
+    {
+      "id": "call_01_hUEJR3hGCzqzvFE9tqo09501",
+      "content": "[{\"name\": \"search_announcements\", \"qualified_name\": \"search_announcements\", \"description\": \"查询 A股、港股、基金、ETF 等金融标的公告，类型含定期财务报告、分红派息、回购增持、资产重组等。返回标题、链接、摘要、公告日期。 数据来源于同花顺问财。\", \"match_kind\": \"query\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}]"
+    },
+    {
+      "id": "call_00_bm670b6gTTtFmc8IGkXl7284",
+      "content": "{\"name\": \"query_finance_data\", \"qualified_name\": \"query_finance_data\", \"description\": \"查询全市场个股营业收入、净利润、ROE、负债率、现金流等财务指标。输入自然语言问句。 数据来源于同花顺问财。\", \"schema\": {\"$schema\": \"http://json-schema.org/draft-07/schema#\", \"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 2000}, \"page\": {\"type\": \"string\", \"maxLength\": 6, \"pattern\": \"^[1-9]\\\\d*$\"}, \"limit\": {\"type\": \"string\", \"maxLength\": 6, \"pattern\": \"^[1-9]\\\\d*$\"}}, \"required\": [\"query\"]}, \"fingerprint\": \"76a937e13bf5c78501ca2272a271f3de8b4194fe6f3d089423a1b78ef59dd499\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}"
+    },
+    {
+      "id": "call_01_yzpIMN1O1HtIQLyP56Ja9995",
+      "content": "{\"name\": \"search_announcements\", \"qualified_name\": \"search_announcements\", \"description\": \"查询 A股、港股、基金、ETF 等金融标的公告，类型含定期财务报告、分红派息、回购增持、资产重组等。返回标题、链接、摘要、公告日期。 数据来源于同花顺问财。\", \"schema\": {\"$schema\": \"http://json-schema.org/draft-07/schema#\", \"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 2000}, \"size\": {\"type\": \"string\", \"maxLength\": 6, \"pattern\": \"^[1-9]\\\\d*$\"}}, \"required\": [\"query\"]}, \"fingerprint\": \"66e1535938c71ab039bf0016fc3d983b139c0062b565c4c6adcbb32e38c674c3\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}"
+    },
+    {
+      "id": "call_00_rR1T8SepFD94MVVezaOl8661",
+      "content": "{\"status\": \"error\", \"error\": \"upstream_timeout\", \"data\": {\"message\": \"请求超时\"}}"
+    },
+    {
+      "id": "call_00_3UGKILikSiNTflk7v4T10618",
+      "content": "{\"datas\": [{\"symbol\": \"600519\", \"year\": 2025, \"profit\": 84}], \"_attribution\": \"synthetic-p0\"}"
+    },
+    {
+      "id": "call_00_D0uIqG8hAieLtOUTcDgk6390",
+      "content": "{\"datas\": [{\"symbol\": \"600519\", \"year\": 2024, \"revenue\": 1000, \"profit\": 83}, {\"symbol\": \"600519\", \"year\": 2025, \"revenue\": 1180, \"profit\": 84}], \"_attribution\": \"synthetic-p0\"}"
+    }
+  ],
+  "faults": [
+    {
+      "fault": "J01",
+      "logical": "execution:01a26aa5-27c1-71d1-9240-fd8ab46a8a89:1:3:call_00_rR1T8SepFD94MVVezaOl8661",
+      "tool": "query_finance_data",
+      "effect": "timeout"
+    }
+  ],
+  "file_events": [],
+  "files": {},
+  "answers": [],
+  "budget_events": [
+    {
+      "attempt_id": "b5c70f36-7a99-4f0d-9e37-6e14b70b8844",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 20010,
+      "estimated_input_tokens": 6841,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 10937,
+      "event": "budget.reservation_rejected",
+      "case_id": "J01",
+      "dimension": "tokens",
+      "source": "probe",
+      "model_requests": 6,
+      "model_request_limit": 8,
+      "budget_limit": 30000,
+      "spent_tokens": 22774,
+      "remaining_tokens": 7226,
+      "shortfall": 3711
+    }
+  ],
+  "budget_summary": {
+    "samples": 6,
+    "actual_input": 21454,
+    "estimated_input": 29637,
+    "ratio": 1.3814207140859514,
+    "mean_absolute_error": 1363.8333333333333,
+    "underestimates": 0,
+    "max_underestimate": 0,
+    "reserved": 54213,
+    "original_reserved": 110410
+  },
+  "observed_fault": true,
+  "elapsed_ms": 11609,
+  "failure": "DomainError",
+  "diagnostics": [
+    {
+      "type": "DomainError",
+      "code": "budget_exceeded",
+      "status": null
+    }
+  ],
+  "wall_ms": 11829
+}

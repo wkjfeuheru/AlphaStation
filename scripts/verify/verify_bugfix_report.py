@@ -17,22 +17,32 @@ from zipfile import ZipFile
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from finance_multiagent.api import approvals, planning
-from finance_multiagent.api.accounts import create_user
-from finance_multiagent.data.normalize import normalize_invocation
-from finance_multiagent.data.registry import _insert_provenance, read_provenance_result
-from finance_multiagent.db.approvals import Approval
-from finance_multiagent.db.models import Artifact, ProvenanceRecord, TaskRun
-from finance_multiagent.db.session import session_factory
-from finance_multiagent.core.domain import DomainError
-from finance_multiagent.core.ids import decode_id, encode_id, new_uuid
-from finance_multiagent.runtime.planning import plans
-from finance_multiagent.delivery.reports import report_evidence, report_workflow, report_writer, reports
-from finance_multiagent.workspace import workspaces
-from finance_multiagent.delivery.artifacts.artifact_content import read_artifact
-from finance_multiagent.governance.auth import account_mode, actor_id
-from finance_multiagent.core.clock import now
-from finance_multiagent.runtime.planning.plan_executor import write_artifact
+from finance_multiagent.application.api import approvals
+from finance_multiagent.application.api import planning
+from finance_multiagent.application.accounts.service import create_user
+from finance_multiagent.application.sources.normalize import normalize_invocation
+from finance_multiagent.application.sources.service import _insert_provenance
+from finance_multiagent.application.sources.service import read_provenance_result
+from finance_multiagent.infrastructure.persistence.models.approvals import Approval
+from finance_multiagent.infrastructure.persistence.models.models import Artifact
+from finance_multiagent.infrastructure.persistence.models.models import ProvenanceRecord
+from finance_multiagent.infrastructure.persistence.models.models import TaskRun
+from finance_multiagent.infrastructure.persistence.session import session_factory
+from finance_multiagent.shared.errors import DomainError
+from finance_multiagent.shared.ids import decode_id
+from finance_multiagent.shared.ids import encode_id
+from finance_multiagent.shared.ids import new_uuid
+from finance_multiagent.application.research import plans
+from finance_multiagent.application.delivery.reports import evidence as report_evidence
+from finance_multiagent.application.delivery.reports import workflow as report_workflow
+from finance_multiagent.application.delivery.reports import writer as report_writer
+from finance_multiagent.application.delivery.reports import reports
+from finance_multiagent.application.workspaces import service as workspaces
+from finance_multiagent.infrastructure.storage.artifact_bytes import read_artifact
+from finance_multiagent.application.accounts.auth import account_mode
+from finance_multiagent.application.accounts.auth import actor_id
+from finance_multiagent.shared.clock import now
+from finance_multiagent.application.delivery.artifacts import write_artifact
 
 
 REQUEST = SimpleNamespace(state=SimpleNamespace(request_id="report-bugfix-qa"))
@@ -246,4 +256,6 @@ def main():
 
 
 if __name__ == "__main__":
+    from finance_multiagent.composition.agents import initialize
+    initialize()
     main()

@@ -1,0 +1,2 @@
+# Review workbook import/export only (host side)
+openpyxl>=3.1.5,<4

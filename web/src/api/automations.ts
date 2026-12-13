@@ -1,32 +1,61 @@
 import { api, type Page } from './index'
 
-export const kinds = {
-  daily_news: '每日新闻', close_summary: '收盘总结', price_alert: '盘中异动', important_news: '重要消息',
-} as const
-export type Kind = keyof typeof kinds
-export type Status = 'active' | 'paused' | 'draft'
-export const statuses: Record<Status, string> = { active: '已启用', paused: '已暂停', draft: '草稿' }
-export const runStates: Record<string, string> = {
-  queued: '排队中', running: '运行中', succeeded: '已完成', failed: '失败', cancelled: '已撤销', skipped: '已跳过',
-}
-export type Rule = {
-  tool?: string; params?: Record<string, unknown>; symbol?: string; keywords?: string[]
-  metric?: 'price' | 'change_pct'; operator?: 'gt' | 'lt' | 'gte' | 'lte'; threshold?: number
+export const frequencies = {once:'单次', daily:'每天', weekdays:'工作日', weekly:'每周', monthly:'每月'}
+export type Frequency = keyof typeof frequencies
+export type Status = 'active' | 'paused' | 'draft' | 'completed'
+export const statuses: Record<Status, string> = {active:'已启用', paused:'已暂停', draft:'草稿', completed:'已结束'}
+export const runStates: Record<string,string> = {
+  queued:'排队中', running:'执行中', waiting:'等待处理', succeeded:'已完成', incomplete:'未完成', failed:'执行失败', cancelled:'已取消', skipped:'已跳过',
 }
 export type AutomationConfig = {
-  name: string; kind: Kind; schedule_cron: string; timezone: string; instructions: string; rule: Rule; status: Status
+  name:string; instructions:string; status:Status; timezone:'Asia/Shanghai'
+  schedule_type:Frequency
+  schedule_config:{time:string; date?:string; weekdays?:number[]; day?:number}
+  end_type:'never'|'date'|'count'; end_date:string|null; max_runs:number|null
 }
 export type Automation = AutomationConfig & {
-  id: string; workspace_id: string; version: number; last_run_at: string | null; last_run_id: string | null
-  last_run_status: string | null; next_run_at: string | null; owner_id: string
+  id:string; workspace_id:string; owner_id:string; version:number; run_count:number
+  last_run_at:string|null; last_run_id:string|null; last_run_status:string|null; next_run_at:string|null
 }
 export type Run = {
-  id: string; automation_id: string; name: string; status: string; rule_version: number; scheduled_at: string
-  started_at: string | null; ended_at: string | null; trigger: string; error: string | null
-  result: {title?: string; body?: string; items?: {id:string;title:string;summary?:string;url?:string;published_at:string}[];
-    sources?: {tool: string; title?: string; provenance_id?: string; as_of?: string; url?: string}[]} | null
+  id:string; workspace_id:string; automation_id:string; status:string; trigger:'scheduled'|'manual'
+  thread_id:string|null; turn_id:string|null; scheduled_at:string; started_at:string|null; ended_at:string|null
+  outcome?:{status:string; reason:string; evidence_refs:string[]} | null
+  error_code?:string|null
+  error:string|null; task_snapshot:Omit<AutomationConfig,'status'> & {version:number}
 }
-export type ToolSource = {tool: string; role: 'news' | 'quote'; kinds: Kind[]; label: string; input_schema: Record<string, unknown>}
+export function cadence(item:Pick<AutomationConfig,'schedule_type'|'schedule_config'>) {
+  const c=item.schedule_config
+  const days=c.weekdays?.map(day=>'一二三四五六日'[day-1]).join('、')
+  const frequency=c.date || (days ? '每周'+days : c.day ? '每月'+c.day+'日' : frequencies[item.schedule_type])
+  return frequency+' '+c.time
+}
+
+// Asia/Shanghai civil dates, independent of the browser's time zone.
+export function nextTime(item:AutomationConfig, now=Date.now()) {
+  const c=item.schedule_config
+  if (!c.time || (item.end_type==='date' && !item.end_date)) return ''
+  const local=now+8*3600000
+  const start=new Date(local)
+  const [h,m]=c.time.split(':').map(Number)
+  start.setUTCHours(h,m,0,0)
+  if (item.schedule_type==='once') {
+    if (!c.date || !(Date.parse(c.date+'T'+c.time+':00+08:00') > now)) return ''
+    return c.date+' '+c.time
+  }
+  for(let n=0;n<=62;n++, start.setUTCDate(start.getUTCDate()+1)) {
+    if(start.getTime()<=local) continue
+    const date=start.toISOString().slice(0,10)
+    if(item.end_date && date>item.end_date) return ''
+    const day=start.getUTCDay() || 7
+    if(item.schedule_type==='weekdays' && day>5) continue
+    if(item.schedule_type==='weekly' && !c.weekdays?.includes(day)) continue
+    if(item.schedule_type==='monthly' && c.day!==start.getUTCDate()) continue
+    return date+' '+c.time
+  }
+  return ''
+}
+
 const base = '/api/v1/automations'
 function queryString(filters: Record<string, string | null>) {
   const params = new URLSearchParams()
@@ -37,7 +66,6 @@ export const automations = {
   list: (workspace: string, q: string, status: string, cursor: string | null) =>
     api<Page<Automation>>(base + '?' + queryString({workspace_id: workspace, q, status, cursor})),
   get: (id: string) => api<Automation>(base + '/' + id),
-  sources: (workspace: string) => api<{items: ToolSource[]}>(base + '/sources?' + queryString({workspace_id: workspace})),
   create: (workspace_id: string, config: AutomationConfig, key: string) => api<Automation>(base, {
     method: 'POST', headers:{'Idempotency-Key':key}, body: JSON.stringify({workspace_id, ...config}),
   }),

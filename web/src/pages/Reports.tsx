@@ -85,6 +85,7 @@ export function ReportCenter({approval,id}:{approval:boolean;id:string|null}){
   if(id)return approval?(id.startsWith('pa_')?<main className="page"><a href="#/approvals">返回待我确认</a>
     <DeliveryActions actionId={id}/></main>:<ApprovalDetail key={id} id={id}/>):id.startsWith('rv_')?<ResultDetail id={id}/>:<DraftDetail key={id} id={id}/>
   const page=list.data
+  const showHistory=approval&&new URLSearchParams(location.hash.split('?')[1]).get('history')==='pending'
   return <main className="page">
     <header className="page-head"><div><div className="eyebrow"><Icon name={approval?'checkCircle':'doc'}/>{approval?'审批流转':'研报交付'}</div>
       <h1>{approval?'待我确认':'研究成果'}</h1>
@@ -92,7 +93,7 @@ export function ReportCenter({approval,id}:{approval:boolean;id:string|null}){
       <div className="page-actions"><a className="btn" href={approval?'#/drafts':'#/approvals'}>
         <Icon name={approval?'doc':'checkCircle'}/>{approval?'研究成果':'待我确认'}</a></div></header>
     {approval?<DeliveryActions/>:<ResultLinks/>}
-    <details><summary>{approval?'历史审批':'历史草稿'}</summary>
+    <details open={showHistory}><summary>{approval?'历史审批':'历史草稿'}</summary>
     {approval&&<div className="filterbar"><label className="field-inline"><span>审批状态</span>
       <select value={status} onChange={e=>{setStatus(e.target.value);setBack([]);setCursor('')}}>
         {Object.entries({...states,all:'全部'}).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>

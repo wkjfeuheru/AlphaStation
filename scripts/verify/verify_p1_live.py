@@ -50,18 +50,9 @@ def main(port):
         drafts = request("GET", "/automations", params={"workspace_id": ws})["items"]
         assert len(drafts) == 1 and drafts[0]["status"] == "draft", drafts
         draft = drafts[0]
-        assert (
-            draft["kind"] == "close_summary" and draft["rule"]["symbol"] == "600519.SH"
-        ), draft
+        assert draft["schedule_type"] == "weekdays" and draft["schedule_config"]["time"] == "15:15"
+        assert "600519" in draft["instructions"] or "贵州茅台" in draft["instructions"]
         path = "/automations/" + draft["id"]
-        market_tool = "fuyao::get_a_share_prices_historical"
-        if draft["rule"].get("tool") != market_tool:
-            draft = request(
-                "PATCH",
-                path,
-                headers={"If-Match": str(draft["version"])},
-                json={"rule": {**draft["rule"], "tool": market_tool}},
-            )
         enabled = request(
             "POST", path + "/resume", headers={"If-Match": str(draft["version"])}
         )
@@ -70,13 +61,10 @@ def main(port):
                 "POST", path + "/run", headers={"Idempotency-Key": str(uuid4())}
             )
             run = settled(lambda: request("GET", path + "/runs/" + job["id"]))
-            result = run["result"]
-            assert (
-                result["body"]
-                and result["sources"]
-                and result["sources"][0]["tool"] == market_tool
-            ), result
-            href = f"#/automations/{draft['id']}?run={job['id']}"
+            assert run["thread_id"] != thread and run["turn_id"]
+            messages = request("GET", f"/threads/{run['thread_id']}/messages")["items"]
+            assert any(m.get("content") == draft["instructions"] for m in messages)
+            href = f"#/workspace/{ws}?thread={run['thread_id']}"
             for _ in range(15):
                 notices = request("GET", "/notifications")["items"]
                 if sum(n["href"] == href for n in notices) == 1:
@@ -84,7 +72,7 @@ def main(port):
                 sleep(1)
             else:
                 raise AssertionError("收盘总结通知未送达")
-            print(ws, thread, sent["turn_id"], href, result, flush=True)
+            print(ws, thread, sent["turn_id"], href, run["status"], flush=True)
         finally:
             request(
                 "POST", path + "/pause", headers={"If-Match": str(enabled["version"])}
@@ -92,6 +80,8 @@ def main(port):
 
 
 if __name__ == "__main__":
+    from finance_multiagent.composition.agents import initialize
+    initialize()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", required=True, type=int)
     main(parser.parse_args().port)

@@ -1,0 +1,27 @@
+name: Frontend integration
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: python -m pip install uv==0.13.8
+      - run: uv run --locked pytest -q tests/unit tests/architecture tests/contracts
+      - run: npm ci && npm test
+        working-directory: web
+      - name: Build stack and check the workbench through nginx
+        run: python scripts/ops/deploy_ui.py
+      - name: Show container status on failure
+        if: failure() && hashFiles('.env') != ''
+        run: docker compose -p fma-ui-test ps -a

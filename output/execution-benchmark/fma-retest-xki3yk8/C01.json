@@ -1,0 +1,377 @@
+{
+  "id": "C01",
+  "synthetic": true,
+  "baseline_eligible": false,
+  "business": [
+    {
+      "id": "execution:01a26aa4-69c2-7ab4-8d9e-a77182a66090:1:3:call_00_ET_uFMPKGThAxIVkVBCxiuC1373",
+      "tool": "query_finance_data",
+      "args": {
+        "query": "泸州老窖 2023年 2024年 2025年 营业收入（元）",
+        "limit": "10"
+      },
+      "status": "success",
+      "attempts": 1,
+      "reused": false,
+      "origin": "direct",
+      "rows": [
+        {
+          "symbol": "000568",
+          "year": 2023,
+          "revenue": 1150
+        },
+        {
+          "symbol": "000568",
+          "year": 2024,
+          "revenue": 1400
+        },
+        {
+          "symbol": "000568",
+          "year": 2025,
+          "revenue": 1650
+        }
+      ]
+    },
+    {
+      "id": "execution:01a26aa4-69c2-7ab4-8d9e-a77182a66090:1:4:call_00_keHfdYv2W8dYbqmg2enc5290",
+      "tool": "query_finance_data",
+      "args": {
+        "query": "泸州老窖 2023年 2024年 2025年 营业收入 单位：亿元 总资产 归母净利润",
+        "limit": "10"
+      },
+      "status": "error",
+      "attempts": 1,
+      "reused": false,
+      "origin": "direct",
+      "error": "snapshot_gap"
+    },
+    {
+      "id": "execution:01a26aa4-69c2-7ab4-8d9e-a77182a66090:1:5:call_00_pvRo9JaoKW42Mi4joyUD8417",
+      "tool": "query_finance_data",
+      "args": {
+        "query": "泸州老窖 2023年 2024年 2025年 营业收入",
+        "limit": "10"
+      },
+      "status": "success",
+      "attempts": 1,
+      "reused": false,
+      "origin": "direct",
+      "rows": [
+        {
+          "symbol": "000568",
+          "year": 2023,
+          "revenue": 1150
+        },
+        {
+          "symbol": "000568",
+          "year": 2024,
+          "revenue": 1400
+        },
+        {
+          "symbol": "000568",
+          "year": 2025,
+          "revenue": 1650
+        }
+      ]
+    },
+    {
+      "id": "execution:01a26aa4-69c2-7ab4-8d9e-a77182a66090:1:5:call_01_5cu4VMnozkeJBlo0icnN7040",
+      "tool": "query_finance_data",
+      "args": {
+        "query": "泸州老窖 2023年 2024年 2025年 归母净利润",
+        "limit": "10"
+      },
+      "status": "success",
+      "attempts": 1,
+      "reused": false,
+      "origin": "direct",
+      "rows": [
+        {
+          "symbol": "000568",
+          "year": 2023,
+          "profit": 108
+        },
+        {
+          "symbol": "000568",
+          "year": 2024,
+          "profit": 109
+        },
+        {
+          "symbol": "000568",
+          "year": 2025,
+          "profit": 110
+        }
+      ]
+    },
+    {
+      "id": "execution:01a26aa4-69c2-7ab4-8d9e-a77182a66090:1:6:call_00_FqTso2jpk0bAUeKBt1JB6578",
+      "tool": "query_finance_data",
+      "args": {
+        "query": "泸州老窖 2024年 总资产",
+        "limit": "10"
+      },
+      "status": "success",
+      "attempts": 1,
+      "reused": false,
+      "origin": "direct",
+      "rows": [
+        {
+          "symbol": "000568",
+          "year": 2024,
+          "assets": 3600
+        }
+      ]
+    },
+    {
+      "id": "execution:01a26aa4-69c2-7ab4-8d9e-a77182a66090:1:6:call_01_CyVf2rCDF8QUUplFKAO25314",
+      "tool": "query_finance_data",
+      "args": {
+        "query": "泸州老窖 2024年 营业收入 单位：元",
+        "limit": "10"
+      },
+      "status": "success",
+      "attempts": 1,
+      "reused": false,
+      "origin": "direct",
+      "rows": [
+        {
+          "symbol": "000568",
+          "year": 2024,
+          "revenue": 1400
+        }
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "turn": 1,
+      "user_turn": 1,
+      "id": "call_00_p6NVSBuSfPHvfMorIeGx0787",
+      "name": "tool_search",
+      "args": {
+        "query": "财务数据查询 营业收入 年度"
+      }
+    },
+    {
+      "turn": 2,
+      "user_turn": 1,
+      "id": "call_00_ET_Es8Kui3dxTqVxk3LDRxI4375",
+      "name": "tool_load",
+      "args": {
+        "name": "query_finance_data"
+      }
+    },
+    {
+      "turn": 3,
+      "user_turn": 1,
+      "id": "call_00_ET_uFMPKGThAxIVkVBCxiuC1373",
+      "name": "query_finance_data",
+      "args": {
+        "query": "泸州老窖 2023年 2024年 2025年 营业收入（元）",
+        "limit": "10"
+      }
+    },
+    {
+      "turn": 4,
+      "user_turn": 1,
+      "id": "call_00_keHfdYv2W8dYbqmg2enc5290",
+      "name": "query_finance_data",
+      "args": {
+        "query": "泸州老窖 2023年 2024年 2025年 营业收入 单位：亿元 总资产 归母净利润",
+        "limit": "10"
+      }
+    },
+    {
+      "turn": 5,
+      "user_turn": 1,
+      "id": "call_00_pvRo9JaoKW42Mi4joyUD8417",
+      "name": "query_finance_data",
+      "args": {
+        "query": "泸州老窖 2023年 2024年 2025年 营业收入",
+        "limit": "10"
+      }
+    },
+    {
+      "turn": 5,
+      "user_turn": 1,
+      "id": "call_01_5cu4VMnozkeJBlo0icnN7040",
+      "name": "query_finance_data",
+      "args": {
+        "query": "泸州老窖 2023年 2024年 2025年 归母净利润",
+        "limit": "10"
+      }
+    },
+    {
+      "turn": 6,
+      "user_turn": 1,
+      "id": "call_00_FqTso2jpk0bAUeKBt1JB6578",
+      "name": "query_finance_data",
+      "args": {
+        "query": "泸州老窖 2024年 总资产",
+        "limit": "10"
+      }
+    },
+    {
+      "turn": 6,
+      "user_turn": 1,
+      "id": "call_01_CyVf2rCDF8QUUplFKAO25314",
+      "name": "query_finance_data",
+      "args": {
+        "query": "泸州老窖 2024年 营业收入 单位：元",
+        "limit": "10"
+      }
+    }
+  ],
+  "sandbox": [],
+  "usage": [
+    {
+      "attempt_id": "d713e749-9d21-4cc2-9568-9e2a5c83f8b0",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 9821,
+      "estimated_input_tokens": 3445,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 7541,
+      "input_error": 1002,
+      "input_tokens": 2443,
+      "output_tokens": 70,
+      "elapsed_ms": 757,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "6d2487e4-d1c2-448f-97ea-176afd27753b",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 10608,
+      "estimated_input_tokens": 3707,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 7803,
+      "input_error": 1093,
+      "input_tokens": 2614,
+      "output_tokens": 42,
+      "elapsed_ms": 584,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "aa65f767-86f0-40eb-a7dc-a3a8ccf0d8b2",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 12289,
+      "estimated_input_tokens": 4267,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 8363,
+      "input_error": 1181,
+      "input_tokens": 3086,
+      "output_tokens": 77,
+      "elapsed_ms": 613,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "9f459b4d-d223-4a40-bb4b-f5b20065973b",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 12910,
+      "estimated_input_tokens": 4474,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 8570,
+      "input_error": 1217,
+      "input_tokens": 3257,
+      "output_tokens": 365,
+      "elapsed_ms": 2237,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "29f9201b-d1df-4e78-b2e1-cf06c43b654f",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 14594,
+      "estimated_input_tokens": 5036,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 9132,
+      "input_error": 1367,
+      "input_tokens": 3669,
+      "output_tokens": 616,
+      "elapsed_ms": 3340,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "7189b3cf-8e8f-4fc9-b44b-82fdedc22c48",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 17684,
+      "estimated_input_tokens": 6066,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 10162,
+      "input_error": 1603,
+      "input_tokens": 4463,
+      "output_tokens": 450,
+      "elapsed_ms": 3321,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "8693997b-d20c-4536-b4fe-0f0b27b7ac3a",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 19708,
+      "estimated_input_tokens": 6740,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 10836,
+      "input_error": 1732,
+      "input_tokens": 5008,
+      "output_tokens": 1147,
+      "elapsed_ms": 6214,
+      "user_turn": 1
+    }
+  ],
+  "requests": 7,
+  "tokens": 27307,
+  "answer": "```json\n{\"rows\":[{\"symbol\":\"000568\",\"year\":2023,\"revenue\":115000000000},{\"symbol\":\"000568\",\"year\":2024,\"revenue\":140000000000},{\"symbol\":\"000568\",\"year\":2025,\"revenue\":165000000000}]}\n```\n\n口径说明（限制）：以上数值来自本轮快照财务工具返回的 1150/1400/1650，我按其为单位“亿元”的同一比例口径折算为元（×10^8）。依据是：同快照中 2024 年总资产为 3600，与营业收入 1400 的比值（约 2.57）与公开口径下的资产和收入比例大致相符，说明这两项采用同一币种比例；但工具本身未返回单位字段，因此上述折算属于假设。还需提示：该快照标注为合成数据，收入绝对水平（1150–1650 亿）明显高于公开披露的泸州老窖约 300 亿量级，并且与同快照内净利润（108/109/110）隐含的净利率（约 6.7%–9.4%）也偏离真实水平，这些数据不宜与公开财报数值直接混用。若只需工具原始数值而不做单位折算，可去掉 ×10^8。",
+  "feedback": [
+    {
+      "id": "call_00_p6NVSBuSfPHvfMorIeGx0787",
+      "content": "[{\"name\": \"query_finance_data\", \"qualified_name\": \"query_finance_data\", \"description\": \"查询全市场个股营业收入、净利润、ROE、负债率、现金流等财务指标。输入自然语言问句。 数据来源于同花顺问财。\", \"match_kind\": \"query\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}]"
+    },
+    {
+      "id": "call_00_ET_Es8Kui3dxTqVxk3LDRxI4375",
+      "content": "{\"name\": \"query_finance_data\", \"qualified_name\": \"query_finance_data\", \"description\": \"查询全市场个股营业收入、净利润、ROE、负债率、现金流等财务指标。输入自然语言问句。 数据来源于同花顺问财。\", \"schema\": {\"$schema\": \"http://json-schema.org/draft-07/schema#\", \"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 2000}, \"page\": {\"type\": \"string\", \"maxLength\": 6, \"pattern\": \"^[1-9]\\\\d*$\"}, \"limit\": {\"type\": \"string\", \"maxLength\": 6, \"pattern\": \"^[1-9]\\\\d*$\"}}, \"required\": [\"query\"]}, \"fingerprint\": \"76a937e13bf5c78501ca2272a271f3de8b4194fe6f3d089423a1b78ef59dd499\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}"
+    },
+    {
+      "id": "call_00_ET_uFMPKGThAxIVkVBCxiuC1373",
+      "content": "{\"datas\": [{\"symbol\": \"000568\", \"year\": 2023, \"revenue\": 1150}, {\"symbol\": \"000568\", \"year\": 2024, \"revenue\": 1400}, {\"symbol\": \"000568\", \"year\": 2025, \"revenue\": 1650}], \"_attribution\": \"synthetic-p0\"}"
+    },
+    {
+      "id": "call_00_keHfdYv2W8dYbqmg2enc5290",
+      "content": "{\"status\": \"error\", \"error\": \"invalid_argument\", \"data\": {\"message\": \"快照未覆盖本次查询，请检查标的、年度和指标。\"}}"
+    },
+    {
+      "id": "call_00_pvRo9JaoKW42Mi4joyUD8417",
+      "content": "{\"datas\": [{\"symbol\": \"000568\", \"year\": 2023, \"revenue\": 1150}, {\"symbol\": \"000568\", \"year\": 2024, \"revenue\": 1400}, {\"symbol\": \"000568\", \"year\": 2025, \"revenue\": 1650}], \"_attribution\": \"synthetic-p0\"}"
+    },
+    {
+      "id": "call_01_5cu4VMnozkeJBlo0icnN7040",
+      "content": "{\"datas\": [{\"symbol\": \"000568\", \"year\": 2023, \"profit\": 108}, {\"symbol\": \"000568\", \"year\": 2024, \"profit\": 109}, {\"symbol\": \"000568\", \"year\": 2025, \"profit\": 110}], \"_attribution\": \"synthetic-p0\"}"
+    },
+    {
+      "id": "call_00_FqTso2jpk0bAUeKBt1JB6578",
+      "content": "{\"datas\": [{\"symbol\": \"000568\", \"year\": 2024, \"assets\": 3600}], \"_attribution\": \"synthetic-p0\"}"
+    },
+    {
+      "id": "call_01_CyVf2rCDF8QUUplFKAO25314",
+      "content": "{\"datas\": [{\"symbol\": \"000568\", \"year\": 2024, \"revenue\": 1400}], \"_attribution\": \"synthetic-p0\"}"
+    }
+  ],
+  "faults": [],
+  "file_events": [],
+  "files": {},
+  "answers": [
+    "```json\n{\"rows\":[{\"symbol\":\"000568\",\"year\":2023,\"revenue\":115000000000},{\"symbol\":\"000568\",\"year\":2024,\"revenue\":140000000000},{\"symbol\":\"000568\",\"year\":2025,\"revenue\":165000000000}]}\n```\n\n口径说明（限制）：以上数值来自本轮快照财务工具返回的 1150/1400/1650，我按其为单位“亿元”的同一比例口径折算为元（×10^8）。依据是：同快照中 2024 年总资产为 3600，与营业收入 1400 的比值（约 2.57）与公开口径下的资产和收入比例大致相符，说明这两项采用同一币种比例；但工具本身未返回单位字段，因此上述折算属于假设。还需提示：该快照标注为合成数据，收入绝对水平（1150–1650 亿）明显高于公开披露的泸州老窖约 300 亿量级，并且与同快照内净利润（108/109/110）隐含的净利率（约 6.7%–9.4%）也偏离真实水平，这些数据不宜与公开财报数值直接混用。若只需工具原始数值而不做单位折算，可去掉 ×10^8。"
+  ],
+  "budget_events": [],
+  "budget_summary": {
+    "samples": 7,
+    "actual_input": 24540,
+    "estimated_input": 33735,
+    "ratio": 1.3746943765281174,
+    "mean_absolute_error": 1313.5714285714287,
+    "underestimates": 0,
+    "max_underestimate": 0,
+    "reserved": 62407,
+    "original_reserved": 126286
+  },
+  "observed_fault": false,
+  "elapsed_ms": 18365,
+  "wall_ms": 18533
+}

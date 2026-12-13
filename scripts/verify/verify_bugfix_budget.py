@@ -10,13 +10,14 @@ from langchain_core.messages import AIMessage
 from langgraph.checkpoint.memory import InMemorySaver
 from sqlalchemy import select, text
 
-from finance_multiagent.agent.runtime import run_agent
-from finance_multiagent.db.models import CostLedger, Workspace
-from finance_multiagent.db.session import session_factory
-from finance_multiagent.core.domain import DomainError
-from finance_multiagent.core.ids import LOCAL_USER_ID
-from finance_multiagent.governance import budget as budget_service
-from finance_multiagent.core.clock import now
+from finance_multiagent.application.runtime import run_agent
+from finance_multiagent.infrastructure.persistence.models.models import CostLedger
+from finance_multiagent.infrastructure.persistence.models.models import Workspace
+from finance_multiagent.infrastructure.persistence.session import session_factory
+from finance_multiagent.shared.errors import DomainError
+from finance_multiagent.shared.ids import LOCAL_USER_ID
+from finance_multiagent.application.operations import model_budget as budget_service
+from finance_multiagent.shared.clock import now
 
 
 def main():
@@ -68,4 +69,6 @@ def main():
 
 
 if __name__ == "__main__":
+    from finance_multiagent.composition.agents import initialize
+    initialize()
     main()

@@ -7,7 +7,7 @@ from alembic import command, op
 from alembic.config import Config
 from sqlalchemy import create_engine, text
 
-from finance_multiagent.core.infra import database_url
+from finance_multiagent.infrastructure.persistence.session import database_url
 from verify_s1_migration import snapshot
 
 

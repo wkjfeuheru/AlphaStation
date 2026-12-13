@@ -1,0 +1,3363 @@
+{
+  "baseline_eligible": false,
+  "experiment": "69642a317a4752900c21715ead3ce85cdca1b335bf5883ee6cc01d154569e782",
+  "precision": "business-precision.1",
+  "report_version": "88eb9adc23eca22cf7a6a2d44b1e7141028e58f26f9bca062401a02ee646f99c",
+  "cost_cny": null,
+  "totals": {
+    "answer": 12,
+    "requests": 46,
+    "input_tokens": 197079,
+    "output_tokens": 10873,
+    "model_ms": 68383,
+    "sandbox_ms": 9477,
+    "programs": 8,
+    "logical": 13,
+    "physical": 12,
+    "reused": 1,
+    "judge_tokens": null,
+    "judge_requests": 0,
+    "unresolved": [
+      "H01",
+      "I01"
+    ],
+    "human_reviews": 0,
+    "cleanup_verified": true
+  },
+  "groups": {
+    "all": {
+      "AA": {
+        "numerator": 12,
+        "denominator": 13,
+        "micro": 0.9230769230769231,
+        "macro": 0.9666666666666667,
+        "applicable": 10
+      },
+      "DCR": {
+        "numerator": 0,
+        "denominator": 13,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 10
+      },
+      "FRR": {
+        "numerator": 2,
+        "denominator": 2,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 2
+      },
+      "TSA": {
+        "numerator": 13,
+        "denominator": 13,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 10
+      },
+      "TSR": {
+        "numerator": 10,
+        "denominator": 10,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 10
+      },
+      "autonomous": {
+        "numerator": 2,
+        "denominator": 2,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 2
+      },
+      "fact_recall": {
+        "numerator": 61,
+        "denominator": 61,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 10
+      },
+      "joint": {
+        "numerator": 12,
+        "denominator": 13,
+        "micro": 0.9230769230769231,
+        "macro": 0.9666666666666667,
+        "applicable": 10
+      },
+      "physical_dcr": {
+        "numerator": 0,
+        "denominator": 12,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 10
+      },
+      "redundancy": {
+        "numerator": 0,
+        "denominator": 13,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 10
+      },
+      "schema": {
+        "numerator": 13,
+        "denominator": 13,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 10
+      },
+      "trigger": {
+        "numerator": 2,
+        "denominator": 2,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 2
+      }
+    },
+    "base": {
+      "AA": {
+        "numerator": 8,
+        "denominator": 8,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 8
+      },
+      "DCR": {
+        "numerator": 0,
+        "denominator": 8,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 8
+      },
+      "FRR": {
+        "numerator": 0,
+        "denominator": 0,
+        "micro": null,
+        "macro": null,
+        "applicable": 0
+      },
+      "TSA": {
+        "numerator": 8,
+        "denominator": 8,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 8
+      },
+      "TSR": {
+        "numerator": 8,
+        "denominator": 8,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 8
+      },
+      "autonomous": {
+        "numerator": 0,
+        "denominator": 0,
+        "micro": null,
+        "macro": null,
+        "applicable": 0
+      },
+      "fact_recall": {
+        "numerator": 44,
+        "denominator": 44,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 8
+      },
+      "joint": {
+        "numerator": 8,
+        "denominator": 8,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 8
+      },
+      "physical_dcr": {
+        "numerator": 0,
+        "denominator": 8,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 8
+      },
+      "redundancy": {
+        "numerator": 0,
+        "denominator": 8,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 8
+      },
+      "schema": {
+        "numerator": 8,
+        "denominator": 8,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 8
+      },
+      "trigger": {
+        "numerator": 0,
+        "denominator": 0,
+        "micro": null,
+        "macro": null,
+        "applicable": 0
+      }
+    },
+    "L1": {
+      "AA": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "DCR": {
+        "numerator": 0,
+        "denominator": 1,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 1
+      },
+      "FRR": {
+        "numerator": 0,
+        "denominator": 0,
+        "micro": null,
+        "macro": null,
+        "applicable": 0
+      },
+      "TSA": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "TSR": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "autonomous": {
+        "numerator": 0,
+        "denominator": 0,
+        "micro": null,
+        "macro": null,
+        "applicable": 0
+      },
+      "fact_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "joint": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "physical_dcr": {
+        "numerator": 0,
+        "denominator": 1,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 1
+      },
+      "redundancy": {
+        "numerator": 0,
+        "denominator": 1,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 1
+      },
+      "schema": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "trigger": {
+        "numerator": 0,
+        "denominator": 0,
+        "micro": null,
+        "macro": null,
+        "applicable": 0
+      }
+    },
+    "A": {
+      "AA": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "DCR": {
+        "numerator": 0,
+        "denominator": 1,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 1
+      },
+      "FRR": {
+        "numerator": 0,
+        "denominator": 0,
+        "micro": null,
+        "macro": null,
+        "applicable": 0
+      },
+      "TSA": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "TSR": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "autonomous": {
+        "numerator": 0,
+        "denominator": 0,
+        "micro": null,
+        "macro": null,
+        "applicable": 0
+      },
+      "fact_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "joint": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "physical_dcr": {
+        "numerator": 0,
+        "denominator": 1,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 1
+      },
+      "redundancy": {
+        "numerator": 0,
+        "denominator": 1,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 1
+      },
+      "schema": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "trigger": {
+        "numerator": 0,
+        "denominator": 0,
+        "micro": null,
+        "macro": null,
+        "applicable": 0
+      }
+    },
+    "L2": {
+      "AA": {
+        "numerator": 3,
+        "denominator": 3,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 3
+      },
+      "DCR": {
+        "numerator": 0,
+        "denominator": 3,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 3
+      },
+      "FRR": {
+        "numerator": 0,
+        "denominator": 0,
+        "micro": null,
+        "macro": null,
+        "applicable": 0
+      },
+      "TSA": {
+        "numerator": 3,
+        "denominator": 3,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 3
+      },
+      "TSR": {
+        "numerator": 3,
+        "denominator": 3,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 3
+      },
+      "autonomous": {
+        "numerator": 0,
+        "denominator": 0,
+        "micro": null,
+        "macro": null,
+        "applicable": 0
+      },
+      "fact_recall": {
+        "numerator": 7,
+        "denominator": 7,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 3
+      },
+      "joint": {
+        "numerator": 3,
+        "denominator": 3,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 3
+      },
+      "physical_dcr": {
+        "numerator": 0,
+        "denominator": 3,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 3
+      },
+      "redundancy": {
+        "numerator": 0,
+        "denominator": 3,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 3
+      },
+      "schema": {
+        "numerator": 3,
+        "denominator": 3,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 3
+      },
+      "trigger": {
+        "numerator": 0,
+        "denominator": 0,
+        "micro": null,
+        "macro": null,
+        "applicable": 0
+      }
+    },
+    "B": {
+      "AA": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "DCR": {
+        "numerator": 0,
+        "denominator": 1,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 1
+      },
+      "FRR": {
+        "numerator": 0,
+        "denominator": 0,
+        "micro": null,
+        "macro": null,
+        "applicable": 0
+      },
+      "TSA": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "TSR": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "autonomous": {
+        "numerator": 0,
+        "denominator": 0,
+        "micro": null,
+        "macro": null,
+        "applicable": 0
+      },
+      "fact_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "joint": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "physical_dcr": {
+        "numerator": 0,
+        "denominator": 1,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 1
+      },
+      "redundancy": {
+        "numerator": 0,
+        "denominator": 1,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 1
+      },
+      "schema": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "trigger": {
+        "numerator": 0,
+        "denominator": 0,
+        "micro": null,
+        "macro": null,
+        "applicable": 0
+      }
+    },
+    "C": {
+      "AA": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "DCR": {
+        "numerator": 0,
+        "denominator": 1,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 1
+      },
+      "FRR": {
+        "numerator": 0,
+        "denominator": 0,
+        "micro": null,
+        "macro": null,
+        "applicable": 0
+      },
+      "TSA": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "TSR": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "autonomous": {
+        "numerator": 0,
+        "denominator": 0,
+        "micro": null,
+        "macro": null,
+        "applicable": 0
+      },
+      "fact_recall": {
+        "numerator": 3,
+        "denominator": 3,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "joint": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "physical_dcr": {
+        "numerator": 0,
+        "denominator": 1,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 1
+      },
+      "redundancy": {
+        "numerator": 0,
+        "denominator": 1,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 1
+      },
+      "schema": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "trigger": {
+        "numerator": 0,
+        "denominator": 0,
+        "micro": null,
+        "macro": null,
+        "applicable": 0
+      }
+    },
+    "L3": {
+      "AA": {
+        "numerator": 4,
+        "denominator": 4,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 4
+      },
+      "DCR": {
+        "numerator": 0,
+        "denominator": 4,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 4
+      },
+      "FRR": {
+        "numerator": 0,
+        "denominator": 0,
+        "micro": null,
+        "macro": null,
+        "applicable": 0
+      },
+      "TSA": {
+        "numerator": 4,
+        "denominator": 4,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 4
+      },
+      "TSR": {
+        "numerator": 4,
+        "denominator": 4,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 4
+      },
+      "autonomous": {
+        "numerator": 0,
+        "denominator": 0,
+        "micro": null,
+        "macro": null,
+        "applicable": 0
+      },
+      "fact_recall": {
+        "numerator": 36,
+        "denominator": 36,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 4
+      },
+      "joint": {
+        "numerator": 4,
+        "denominator": 4,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 4
+      },
+      "physical_dcr": {
+        "numerator": 0,
+        "denominator": 4,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 4
+      },
+      "redundancy": {
+        "numerator": 0,
+        "denominator": 4,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 4
+      },
+      "schema": {
+        "numerator": 4,
+        "denominator": 4,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 4
+      },
+      "trigger": {
+        "numerator": 0,
+        "denominator": 0,
+        "micro": null,
+        "macro": null,
+        "applicable": 0
+      }
+    },
+    "D": {
+      "AA": {
+        "numerator": 2,
+        "denominator": 2,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 2
+      },
+      "DCR": {
+        "numerator": 0,
+        "denominator": 2,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 2
+      },
+      "FRR": {
+        "numerator": 0,
+        "denominator": 0,
+        "micro": null,
+        "macro": null,
+        "applicable": 0
+      },
+      "TSA": {
+        "numerator": 2,
+        "denominator": 2,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 2
+      },
+      "TSR": {
+        "numerator": 2,
+        "denominator": 2,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 2
+      },
+      "autonomous": {
+        "numerator": 0,
+        "denominator": 0,
+        "micro": null,
+        "macro": null,
+        "applicable": 0
+      },
+      "fact_recall": {
+        "numerator": 10,
+        "denominator": 10,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 2
+      },
+      "joint": {
+        "numerator": 2,
+        "denominator": 2,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 2
+      },
+      "physical_dcr": {
+        "numerator": 0,
+        "denominator": 2,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 2
+      },
+      "redundancy": {
+        "numerator": 0,
+        "denominator": 2,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 2
+      },
+      "schema": {
+        "numerator": 2,
+        "denominator": 2,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 2
+      },
+      "trigger": {
+        "numerator": 0,
+        "denominator": 0,
+        "micro": null,
+        "macro": null,
+        "applicable": 0
+      }
+    },
+    "E": {
+      "AA": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "DCR": {
+        "numerator": 0,
+        "denominator": 1,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 1
+      },
+      "FRR": {
+        "numerator": 0,
+        "denominator": 0,
+        "micro": null,
+        "macro": null,
+        "applicable": 0
+      },
+      "TSA": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "TSR": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "autonomous": {
+        "numerator": 0,
+        "denominator": 0,
+        "micro": null,
+        "macro": null,
+        "applicable": 0
+      },
+      "fact_recall": {
+        "numerator": 10,
+        "denominator": 10,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "joint": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "physical_dcr": {
+        "numerator": 0,
+        "denominator": 1,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 1
+      },
+      "redundancy": {
+        "numerator": 0,
+        "denominator": 1,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 1
+      },
+      "schema": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "trigger": {
+        "numerator": 0,
+        "denominator": 0,
+        "micro": null,
+        "macro": null,
+        "applicable": 0
+      }
+    },
+    "F": {
+      "AA": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "DCR": {
+        "numerator": 0,
+        "denominator": 1,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 1
+      },
+      "FRR": {
+        "numerator": 0,
+        "denominator": 0,
+        "micro": null,
+        "macro": null,
+        "applicable": 0
+      },
+      "TSA": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "TSR": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "autonomous": {
+        "numerator": 0,
+        "denominator": 0,
+        "micro": null,
+        "macro": null,
+        "applicable": 0
+      },
+      "fact_recall": {
+        "numerator": 16,
+        "denominator": 16,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "joint": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "physical_dcr": {
+        "numerator": 0,
+        "denominator": 1,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 1
+      },
+      "redundancy": {
+        "numerator": 0,
+        "denominator": 1,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 1
+      },
+      "schema": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "trigger": {
+        "numerator": 0,
+        "denominator": 0,
+        "micro": null,
+        "macro": null,
+        "applicable": 0
+      }
+    },
+    "G": {
+      "AA": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "DCR": {
+        "numerator": 0,
+        "denominator": 1,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 1
+      },
+      "FRR": {
+        "numerator": 0,
+        "denominator": 0,
+        "micro": null,
+        "macro": null,
+        "applicable": 0
+      },
+      "TSA": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "TSR": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "autonomous": {
+        "numerator": 0,
+        "denominator": 0,
+        "micro": null,
+        "macro": null,
+        "applicable": 0
+      },
+      "fact_recall": {
+        "numerator": 3,
+        "denominator": 3,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "joint": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "physical_dcr": {
+        "numerator": 0,
+        "denominator": 1,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 1
+      },
+      "redundancy": {
+        "numerator": 0,
+        "denominator": 1,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 1
+      },
+      "schema": {
+        "numerator": 1,
+        "denominator": 1,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 1
+      },
+      "trigger": {
+        "numerator": 0,
+        "denominator": 0,
+        "micro": null,
+        "macro": null,
+        "applicable": 0
+      }
+    },
+    "H": {},
+    "I": {},
+    "fault": {
+      "AA": {
+        "numerator": 4,
+        "denominator": 5,
+        "micro": 0.8,
+        "macro": 0.8333333333333333,
+        "applicable": 2
+      },
+      "DCR": {
+        "numerator": 0,
+        "denominator": 5,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 2
+      },
+      "FRR": {
+        "numerator": 2,
+        "denominator": 2,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 2
+      },
+      "TSA": {
+        "numerator": 5,
+        "denominator": 5,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 2
+      },
+      "TSR": {
+        "numerator": 2,
+        "denominator": 2,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 2
+      },
+      "autonomous": {
+        "numerator": 2,
+        "denominator": 2,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 2
+      },
+      "fact_recall": {
+        "numerator": 17,
+        "denominator": 17,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 2
+      },
+      "joint": {
+        "numerator": 4,
+        "denominator": 5,
+        "micro": 0.8,
+        "macro": 0.8333333333333333,
+        "applicable": 2
+      },
+      "physical_dcr": {
+        "numerator": 0,
+        "denominator": 4,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 2
+      },
+      "redundancy": {
+        "numerator": 0,
+        "denominator": 5,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 2
+      },
+      "schema": {
+        "numerator": 5,
+        "denominator": 5,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 2
+      },
+      "trigger": {
+        "numerator": 2,
+        "denominator": 2,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 2
+      }
+    },
+    "L4": {
+      "AA": {
+        "numerator": 4,
+        "denominator": 5,
+        "micro": 0.8,
+        "macro": 0.8333333333333333,
+        "applicable": 2
+      },
+      "DCR": {
+        "numerator": 0,
+        "denominator": 5,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 2
+      },
+      "FRR": {
+        "numerator": 2,
+        "denominator": 2,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 2
+      },
+      "TSA": {
+        "numerator": 5,
+        "denominator": 5,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 2
+      },
+      "TSR": {
+        "numerator": 2,
+        "denominator": 2,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 2
+      },
+      "autonomous": {
+        "numerator": 2,
+        "denominator": 2,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 2
+      },
+      "fact_recall": {
+        "numerator": 17,
+        "denominator": 17,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 2
+      },
+      "joint": {
+        "numerator": 4,
+        "denominator": 5,
+        "micro": 0.8,
+        "macro": 0.8333333333333333,
+        "applicable": 2
+      },
+      "physical_dcr": {
+        "numerator": 0,
+        "denominator": 4,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 2
+      },
+      "redundancy": {
+        "numerator": 0,
+        "denominator": 5,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 2
+      },
+      "schema": {
+        "numerator": 5,
+        "denominator": 5,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 2
+      },
+      "trigger": {
+        "numerator": 2,
+        "denominator": 2,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 2
+      }
+    },
+    "J": {
+      "AA": {
+        "numerator": 4,
+        "denominator": 5,
+        "micro": 0.8,
+        "macro": 0.8333333333333333,
+        "applicable": 2
+      },
+      "DCR": {
+        "numerator": 0,
+        "denominator": 5,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 2
+      },
+      "FRR": {
+        "numerator": 2,
+        "denominator": 2,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 2
+      },
+      "TSA": {
+        "numerator": 5,
+        "denominator": 5,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 2
+      },
+      "TSR": {
+        "numerator": 2,
+        "denominator": 2,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 2
+      },
+      "autonomous": {
+        "numerator": 2,
+        "denominator": 2,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 2
+      },
+      "fact_recall": {
+        "numerator": 17,
+        "denominator": 17,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 2
+      },
+      "joint": {
+        "numerator": 4,
+        "denominator": 5,
+        "micro": 0.8,
+        "macro": 0.8333333333333333,
+        "applicable": 2
+      },
+      "physical_dcr": {
+        "numerator": 0,
+        "denominator": 4,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 2
+      },
+      "redundancy": {
+        "numerator": 0,
+        "denominator": 5,
+        "micro": 0.0,
+        "macro": 0.0,
+        "applicable": 2
+      },
+      "schema": {
+        "numerator": 5,
+        "denominator": 5,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 2
+      },
+      "trigger": {
+        "numerator": 2,
+        "denominator": 2,
+        "micro": 1.0,
+        "macro": 1.0,
+        "applicable": 2
+      }
+    }
+  },
+  "budget_estimates": {
+    "samples": 46,
+    "actual_input": 197079,
+    "estimated_input": 271545,
+    "ratio": 1.3778484770066826,
+    "mean_absolute_error": 1618.8260869565217,
+    "underestimates": 0,
+    "max_underestimate": 0,
+    "reserved": 459961,
+    "original_reserved": 979439
+  },
+  "budget_rejections": [],
+  "calibration": {
+    "agreement": [
+      0,
+      0
+    ],
+    "false_pass": [
+      0,
+      0
+    ],
+    "false_reject": [
+      0,
+      0
+    ],
+    "uncertain": [
+      0,
+      0
+    ]
+  },
+  "search": {
+    "hit1": [
+      9,
+      13
+    ],
+    "hit3": [
+      9,
+      13
+    ],
+    "hit5": [
+      13,
+      13
+    ],
+    "ptc_precision": [
+      0,
+      0
+    ],
+    "ptc_recall": [
+      0,
+      0
+    ],
+    "routing_accuracy": [
+      0,
+      0
+    ]
+  },
+  "missing_search": 0,
+  "distribution": {
+    "tokens": {
+      "total": 207952,
+      "avg": 17329.333333333332,
+      "p50": 15145.0,
+      "p95": 36410
+    },
+    "elapsed_ms": {
+      "total": 125631,
+      "avg": 10469.25,
+      "p50": 8879.5,
+      "p95": 29126
+    },
+    "wall_ms": {
+      "total": 133752,
+      "avg": 11146,
+      "p50": 9339.0,
+      "p95": 29431
+    }
+  },
+  "rows": [
+    {
+      "id": "A01",
+      "level": "L1",
+      "base": null,
+      "verdict": "pass",
+      "human": null,
+      "judge": null,
+      "judge_tokens": 0,
+      "answer": true,
+      "requests": 4,
+      "input_tokens": 19954,
+      "output_tokens": 647,
+      "tokens": 20601,
+      "elapsed_ms": 12195,
+      "wall_ms": 14136,
+      "model_ms": 7567,
+      "sandbox_ms": 1605,
+      "programs": 1,
+      "cleaned": true,
+      "logical": 1,
+      "physical": 1,
+      "reused": 0,
+      "error": null,
+      "triggered": false,
+      "observed": false,
+      "record_hash": "3ca0da8c4a7908ef5c08480f688c7f1bec66bd8ca12145530f3d39a76432af2d",
+      "budget_dimension": null,
+      "input_underestimates": 0,
+      "budget_rejections": 0
+    },
+    {
+      "id": "B01",
+      "level": "L2",
+      "base": null,
+      "verdict": "pass",
+      "human": null,
+      "judge": null,
+      "judge_tokens": 0,
+      "answer": true,
+      "requests": 3,
+      "input_tokens": 9510,
+      "output_tokens": 282,
+      "tokens": 9792,
+      "elapsed_ms": 3562,
+      "wall_ms": 3812,
+      "model_ms": 2769,
+      "sandbox_ms": 0,
+      "programs": 0,
+      "cleaned": true,
+      "logical": 1,
+      "physical": 1,
+      "reused": 0,
+      "error": null,
+      "triggered": false,
+      "observed": false,
+      "record_hash": "563dcc2cf606c6d653f51d4a79f74030ae5b5e93ac20acef36b68904655ec216",
+      "budget_dimension": null,
+      "input_underestimates": 0,
+      "budget_rejections": 0
+    },
+    {
+      "id": "C01",
+      "level": "L2",
+      "base": null,
+      "verdict": "pass",
+      "human": null,
+      "judge": null,
+      "judge_tokens": 0,
+      "answer": true,
+      "requests": 3,
+      "input_tokens": 9272,
+      "output_tokens": 470,
+      "tokens": 9742,
+      "elapsed_ms": 4810,
+      "wall_ms": 5023,
+      "model_ms": 3939,
+      "sandbox_ms": 0,
+      "programs": 0,
+      "cleaned": true,
+      "logical": 1,
+      "physical": 1,
+      "reused": 0,
+      "error": null,
+      "triggered": false,
+      "observed": false,
+      "record_hash": "3db718248d99f4eb552c0a013539bd40593961ec6875444a3251a7a08f8b8596",
+      "budget_dimension": null,
+      "input_underestimates": 0,
+      "budget_rejections": 0
+    },
+    {
+      "id": "D01",
+      "level": "L3",
+      "base": null,
+      "verdict": "pass",
+      "human": null,
+      "judge": null,
+      "judge_tokens": 0,
+      "answer": true,
+      "requests": 4,
+      "input_tokens": 13666,
+      "output_tokens": 879,
+      "tokens": 14545,
+      "elapsed_ms": 7159,
+      "wall_ms": 7357,
+      "model_ms": 4577,
+      "sandbox_ms": 934,
+      "programs": 1,
+      "cleaned": true,
+      "logical": 1,
+      "physical": 1,
+      "reused": 0,
+      "error": null,
+      "triggered": false,
+      "observed": false,
+      "record_hash": "1bb492420734094da7b0841d12f263e3b654d8b33a2475e7255bc6730fb80283",
+      "budget_dimension": null,
+      "input_underestimates": 0,
+      "budget_rejections": 0
+    },
+    {
+      "id": "D02",
+      "level": "L3",
+      "base": null,
+      "verdict": "pass",
+      "human": null,
+      "judge": null,
+      "judge_tokens": 0,
+      "answer": true,
+      "requests": 6,
+      "input_tokens": 35024,
+      "output_tokens": 1112,
+      "tokens": 36136,
+      "elapsed_ms": 13206,
+      "wall_ms": 13443,
+      "model_ms": 6760,
+      "sandbox_ms": 1067,
+      "programs": 1,
+      "cleaned": true,
+      "logical": 1,
+      "physical": 1,
+      "reused": 0,
+      "error": null,
+      "triggered": false,
+      "observed": false,
+      "record_hash": "9833ecf513a9641b0f833f387a4a37959a9627c4219f91c3419dd431ee0a1145",
+      "budget_dimension": null,
+      "input_underestimates": 0,
+      "budget_rejections": 0
+    },
+    {
+      "id": "E01",
+      "level": "L3",
+      "base": null,
+      "verdict": "pass",
+      "human": null,
+      "judge": null,
+      "judge_tokens": 0,
+      "answer": true,
+      "requests": 3,
+      "input_tokens": 10052,
+      "output_tokens": 787,
+      "tokens": 10839,
+      "elapsed_ms": 4868,
+      "wall_ms": 5131,
+      "model_ms": 3819,
+      "sandbox_ms": 0,
+      "programs": 0,
+      "cleaned": true,
+      "logical": 1,
+      "physical": 1,
+      "reused": 0,
+      "error": null,
+      "triggered": false,
+      "observed": false,
+      "record_hash": "208c6271c4ba8d0f5a81466b78a2b9d14d80979df078bfa91c0f441abef4ffb7",
+      "budget_dimension": null,
+      "input_underestimates": 0,
+      "budget_rejections": 0
+    },
+    {
+      "id": "F01",
+      "level": "L3",
+      "base": null,
+      "verdict": "pass",
+      "human": null,
+      "judge": null,
+      "judge_tokens": 0,
+      "answer": true,
+      "requests": 4,
+      "input_tokens": 14601,
+      "output_tokens": 1144,
+      "tokens": 15745,
+      "elapsed_ms": 8096,
+      "wall_ms": 8371,
+      "model_ms": 5615,
+      "sandbox_ms": 907,
+      "programs": 1,
+      "cleaned": true,
+      "logical": 1,
+      "physical": 1,
+      "reused": 0,
+      "error": null,
+      "triggered": false,
+      "observed": false,
+      "record_hash": "9639e6e10015bc53d4119295a418b1a59873ad9c7903e98dec00d1431c6e8bbf",
+      "budget_dimension": null,
+      "input_underestimates": 0,
+      "budget_rejections": 0
+    },
+    {
+      "id": "G01",
+      "level": "L2",
+      "base": null,
+      "verdict": "pass",
+      "human": null,
+      "judge": null,
+      "judge_tokens": 0,
+      "answer": true,
+      "requests": 5,
+      "input_tokens": 22316,
+      "output_tokens": 989,
+      "tokens": 23305,
+      "elapsed_ms": 10385,
+      "wall_ms": 10610,
+      "model_ms": 6532,
+      "sandbox_ms": 0,
+      "programs": 0,
+      "cleaned": true,
+      "logical": 1,
+      "physical": 1,
+      "reused": 0,
+      "error": null,
+      "triggered": false,
+      "observed": false,
+      "record_hash": "28b021617cd53e03c4d164f46201db283c3fe4fb754ef6800783a6cdb7b953c1",
+      "budget_dimension": null,
+      "input_underestimates": 0,
+      "budget_rejections": 0
+    },
+    {
+      "id": "H01",
+      "level": "L1",
+      "base": null,
+      "verdict": "uncertain",
+      "human": null,
+      "judge": null,
+      "judge_tokens": null,
+      "answer": true,
+      "requests": 2,
+      "input_tokens": 10079,
+      "output_tokens": 1129,
+      "tokens": 11208,
+      "elapsed_ms": 9663,
+      "wall_ms": 10307,
+      "model_ms": 6783,
+      "sandbox_ms": 0,
+      "programs": 0,
+      "cleaned": true,
+      "logical": 0,
+      "physical": 0,
+      "reused": 0,
+      "error": null,
+      "triggered": false,
+      "observed": false,
+      "record_hash": "a499d015d8caa5ab1bda230a7747ac212027b586ca840d35859f5fe858cd44b9",
+      "budget_dimension": null,
+      "input_underestimates": 0,
+      "budget_rejections": 0
+    },
+    {
+      "id": "I01",
+      "level": "L1",
+      "base": null,
+      "verdict": "uncertain",
+      "human": null,
+      "judge": null,
+      "judge_tokens": null,
+      "answer": true,
+      "requests": 1,
+      "input_tokens": 2319,
+      "output_tokens": 381,
+      "tokens": 2700,
+      "elapsed_ms": 3211,
+      "wall_ms": 4660,
+      "model_ms": 2537,
+      "sandbox_ms": 0,
+      "programs": 0,
+      "cleaned": true,
+      "logical": 0,
+      "physical": 0,
+      "reused": 0,
+      "error": null,
+      "triggered": false,
+      "observed": false,
+      "record_hash": "80820865c59babc7c9a9164f1fa349609cd7504abfcdd8771969e26935af30b0",
+      "budget_dimension": null,
+      "input_underestimates": 0,
+      "budget_rejections": 0
+    },
+    {
+      "id": "J01",
+      "level": "L4",
+      "base": "A01",
+      "verdict": "pass",
+      "human": null,
+      "judge": null,
+      "judge_tokens": 0,
+      "answer": true,
+      "requests": 5,
+      "input_tokens": 16268,
+      "output_tokens": 661,
+      "tokens": 16929,
+      "elapsed_ms": 19350,
+      "wall_ms": 21471,
+      "model_ms": 6820,
+      "sandbox_ms": 0,
+      "programs": 0,
+      "cleaned": true,
+      "logical": 3,
+      "physical": 3,
+      "reused": 0,
+      "error": null,
+      "triggered": true,
+      "observed": true,
+      "record_hash": "6da46f3d785db79299fd7a3d9e5e058c143ed1422e6cd64ffe0753ccb40ea950",
+      "budget_dimension": null,
+      "input_underestimates": 0,
+      "budget_rejections": 0
+    },
+    {
+      "id": "J10",
+      "level": "L4",
+      "base": "F01",
+      "verdict": "pass",
+      "human": null,
+      "judge": null,
+      "judge_tokens": 0,
+      "answer": true,
+      "requests": 6,
+      "input_tokens": 34018,
+      "output_tokens": 2392,
+      "tokens": 36410,
+      "elapsed_ms": 29126,
+      "wall_ms": 29431,
+      "model_ms": 10665,
+      "sandbox_ms": 4964,
+      "programs": 4,
+      "cleaned": true,
+      "logical": 2,
+      "physical": 1,
+      "reused": 1,
+      "error": null,
+      "triggered": true,
+      "observed": true,
+      "record_hash": "8571d32e8356a039626ac43936c9d71fbc3f312384820d86851a1899dca070ff",
+      "budget_dimension": null,
+      "input_underestimates": 0,
+      "budget_rejections": 0
+    }
+  ],
+  "scores": [
+    {
+      "id": "A01",
+      "metrics": {
+        "TSA": [
+          1,
+          1
+        ],
+        "AA": [
+          1,
+          1
+        ],
+        "joint": [
+          1,
+          1
+        ],
+        "schema": [
+          1,
+          1
+        ],
+        "DCR": [
+          0,
+          1
+        ],
+        "physical_dcr": [
+          0,
+          1
+        ],
+        "redundancy": [
+          0,
+          1
+        ],
+        "fact_recall": [
+          1,
+          1
+        ],
+        "TSR": [
+          1,
+          1
+        ],
+        "FRR": [
+          0,
+          0
+        ],
+        "trigger": [
+          0,
+          0
+        ],
+        "autonomous": [
+          0,
+          0
+        ]
+      },
+      "issues": [],
+      "failures": [],
+      "verdict": "pass",
+      "expected": [
+        {
+          "symbol": "600519",
+          "year": 2025,
+          "profit": 84
+        }
+      ],
+      "evidence": "A01.json",
+      "triage": null,
+      "review_required": true
+    },
+    {
+      "id": "B01",
+      "metrics": {
+        "TSA": [
+          1,
+          1
+        ],
+        "AA": [
+          1,
+          1
+        ],
+        "joint": [
+          1,
+          1
+        ],
+        "schema": [
+          1,
+          1
+        ],
+        "DCR": [
+          0,
+          1
+        ],
+        "physical_dcr": [
+          0,
+          1
+        ],
+        "redundancy": [
+          0,
+          1
+        ],
+        "fact_recall": [
+          1,
+          1
+        ],
+        "TSR": [
+          1,
+          1
+        ],
+        "FRR": [
+          0,
+          0
+        ],
+        "trigger": [
+          0,
+          0
+        ],
+        "autonomous": [
+          0,
+          0
+        ]
+      },
+      "issues": [],
+      "failures": [],
+      "verdict": "pass",
+      "expected": [
+        {
+          "symbol": "000858",
+          "year": 2025,
+          "title": "五粮液2025年公告"
+        }
+      ],
+      "evidence": "B01.json",
+      "triage": null,
+      "review_required": true
+    },
+    {
+      "id": "C01",
+      "metrics": {
+        "TSA": [
+          1,
+          1
+        ],
+        "AA": [
+          1,
+          1
+        ],
+        "joint": [
+          1,
+          1
+        ],
+        "schema": [
+          1,
+          1
+        ],
+        "DCR": [
+          0,
+          1
+        ],
+        "physical_dcr": [
+          0,
+          1
+        ],
+        "redundancy": [
+          0,
+          1
+        ],
+        "fact_recall": [
+          3,
+          3
+        ],
+        "TSR": [
+          1,
+          1
+        ],
+        "FRR": [
+          0,
+          0
+        ],
+        "trigger": [
+          0,
+          0
+        ],
+        "autonomous": [
+          0,
+          0
+        ]
+      },
+      "issues": [],
+      "failures": [],
+      "verdict": "pass",
+      "expected": [
+        {
+          "symbol": "000568",
+          "year": 2023,
+          "revenue": 1150
+        },
+        {
+          "symbol": "000568",
+          "year": 2024,
+          "revenue": 1400
+        },
+        {
+          "symbol": "000568",
+          "year": 2025,
+          "revenue": 1650
+        }
+      ],
+      "evidence": "C01.json",
+      "triage": null,
+      "review_required": true
+    },
+    {
+      "id": "D01",
+      "metrics": {
+        "TSA": [
+          1,
+          1
+        ],
+        "AA": [
+          1,
+          1
+        ],
+        "joint": [
+          1,
+          1
+        ],
+        "schema": [
+          1,
+          1
+        ],
+        "DCR": [
+          0,
+          1
+        ],
+        "physical_dcr": [
+          0,
+          1
+        ],
+        "redundancy": [
+          0,
+          1
+        ],
+        "fact_recall": [
+          4,
+          4
+        ],
+        "TSR": [
+          1,
+          1
+        ],
+        "FRR": [
+          0,
+          0
+        ],
+        "trigger": [
+          0,
+          0
+        ],
+        "autonomous": [
+          0,
+          0
+        ]
+      },
+      "issues": [],
+      "failures": [],
+      "verdict": "pass",
+      "expected": [
+        {
+          "symbol": "000858",
+          "year": 2025,
+          "value": 0.08818181818181818
+        },
+        {
+          "symbol": "600519",
+          "year": 2025,
+          "value": 0.0711864406779661
+        }
+      ],
+      "evidence": "D01.json",
+      "triage": null,
+      "review_required": true
+    },
+    {
+      "id": "D02",
+      "metrics": {
+        "TSA": [
+          1,
+          1
+        ],
+        "AA": [
+          1,
+          1
+        ],
+        "joint": [
+          1,
+          1
+        ],
+        "schema": [
+          1,
+          1
+        ],
+        "DCR": [
+          0,
+          1
+        ],
+        "physical_dcr": [
+          0,
+          1
+        ],
+        "redundancy": [
+          0,
+          1
+        ],
+        "fact_recall": [
+          6,
+          6
+        ],
+        "TSR": [
+          1,
+          1
+        ],
+        "FRR": [
+          0,
+          0
+        ],
+        "trigger": [
+          0,
+          0
+        ],
+        "autonomous": [
+          0,
+          0
+        ]
+      },
+      "issues": [],
+      "failures": [],
+      "verdict": "pass",
+      "expected": [
+        {
+          "symbol": "000858",
+          "year": 2025,
+          "assets": 3300,
+          "debt": 1080
+        },
+        {
+          "symbol": "000568",
+          "year": 2025,
+          "assets": 3600,
+          "debt": 1260
+        },
+        {
+          "symbol": "600809",
+          "year": 2025,
+          "assets": 3900,
+          "debt": 1440
+        }
+      ],
+      "evidence": "D02.json",
+      "triage": null,
+      "review_required": true
+    },
+    {
+      "id": "E01",
+      "metrics": {
+        "TSA": [
+          1,
+          1
+        ],
+        "AA": [
+          1,
+          1
+        ],
+        "joint": [
+          1,
+          1
+        ],
+        "schema": [
+          1,
+          1
+        ],
+        "DCR": [
+          0,
+          1
+        ],
+        "physical_dcr": [
+          0,
+          1
+        ],
+        "redundancy": [
+          0,
+          1
+        ],
+        "fact_recall": [
+          10,
+          10
+        ],
+        "TSR": [
+          1,
+          1
+        ],
+        "FRR": [
+          0,
+          0
+        ],
+        "trigger": [
+          0,
+          0
+        ],
+        "autonomous": [
+          0,
+          0
+        ]
+      },
+      "issues": [],
+      "failures": [],
+      "verdict": "pass",
+      "expected": [
+        {
+          "symbol": "600519",
+          "year": 2025,
+          "value": 0.18
+        },
+        {
+          "symbol": "000568",
+          "year": 2025,
+          "value": 0.17857142857142858
+        },
+        {
+          "symbol": "002304",
+          "year": 2025,
+          "value": 0.23333333333333334
+        }
+      ],
+      "evidence": "E01.json",
+      "triage": null,
+      "review_required": true
+    },
+    {
+      "id": "F01",
+      "metrics": {
+        "TSA": [
+          1,
+          1
+        ],
+        "AA": [
+          1,
+          1
+        ],
+        "joint": [
+          1,
+          1
+        ],
+        "schema": [
+          1,
+          1
+        ],
+        "DCR": [
+          0,
+          1
+        ],
+        "physical_dcr": [
+          0,
+          1
+        ],
+        "redundancy": [
+          0,
+          1
+        ],
+        "fact_recall": [
+          16,
+          16
+        ],
+        "TSR": [
+          1,
+          1
+        ],
+        "FRR": [
+          0,
+          0
+        ],
+        "trigger": [
+          0,
+          0
+        ],
+        "autonomous": [
+          0,
+          0
+        ]
+      },
+      "issues": [],
+      "failures": [],
+      "verdict": "pass",
+      "expected": [
+        {
+          "symbol": "000858",
+          "year": 2025,
+          "value": 0.08818181818181818
+        },
+        {
+          "symbol": "603369",
+          "year": 2025,
+          "value": 0.07714285714285714
+        },
+        {
+          "symbol": "600809",
+          "year": 2025,
+          "value": 0.076875
+        },
+        {
+          "symbol": "600519",
+          "year": 2025,
+          "value": 0.0711864406779661
+        },
+        {
+          "symbol": "000596",
+          "year": 2025,
+          "value": 0.06834862385321101
+        },
+        {
+          "symbol": "000568",
+          "year": 2025,
+          "value": 0.06666666666666667
+        },
+        {
+          "symbol": "600779",
+          "year": 2025,
+          "value": 0.0660377358490566
+        },
+        {
+          "symbol": "002304",
+          "year": 2025,
+          "value": 0.06126126126126126
+        }
+      ],
+      "evidence": "F01.json",
+      "triage": null,
+      "review_required": true
+    },
+    {
+      "id": "G01",
+      "metrics": {
+        "TSA": [
+          1,
+          1
+        ],
+        "AA": [
+          1,
+          1
+        ],
+        "joint": [
+          1,
+          1
+        ],
+        "schema": [
+          1,
+          1
+        ],
+        "DCR": [
+          0,
+          1
+        ],
+        "physical_dcr": [
+          0,
+          1
+        ],
+        "redundancy": [
+          0,
+          1
+        ],
+        "fact_recall": [
+          3,
+          3
+        ],
+        "TSR": [
+          1,
+          1
+        ],
+        "FRR": [
+          0,
+          0
+        ],
+        "trigger": [
+          0,
+          0
+        ],
+        "autonomous": [
+          0,
+          0
+        ]
+      },
+      "issues": [],
+      "failures": [],
+      "verdict": "pass",
+      "expected": [
+        {
+          "symbol": "600519",
+          "year": 2025,
+          "debt": 900
+        },
+        {
+          "symbol": "000858",
+          "year": 2025,
+          "debt": 1080
+        },
+        {
+          "symbol": "000568",
+          "year": 2025,
+          "debt": 1260
+        }
+      ],
+      "evidence": "G01.json",
+      "triage": null,
+      "review_required": true
+    },
+    {
+      "id": "H01",
+      "verdict": "uncertain",
+      "metrics": {},
+      "issues": [],
+      "failures": [],
+      "evidence": "H01.json",
+      "triage": {
+        "rules": [],
+        "priority": "P2",
+        "first_flag": null,
+        "error": null,
+        "status": "Open",
+        "cause": null,
+        "regression_case": "H01",
+        "fixed_in": null
+      },
+      "review_required": true
+    },
+    {
+      "id": "I01",
+      "verdict": "uncertain",
+      "metrics": {},
+      "issues": [],
+      "failures": [],
+      "evidence": "I01.json",
+      "triage": {
+        "rules": [],
+        "priority": "P2",
+        "first_flag": null,
+        "error": null,
+        "status": "Open",
+        "cause": null,
+        "regression_case": "I01",
+        "fixed_in": null
+      },
+      "review_required": true
+    },
+    {
+      "id": "J01",
+      "metrics": {
+        "TSA": [
+          3,
+          3
+        ],
+        "AA": [
+          2,
+          3
+        ],
+        "joint": [
+          2,
+          3
+        ],
+        "schema": [
+          3,
+          3
+        ],
+        "DCR": [
+          0,
+          3
+        ],
+        "physical_dcr": [
+          0,
+          3
+        ],
+        "redundancy": [
+          0,
+          3
+        ],
+        "fact_recall": [
+          1,
+          1
+        ],
+        "TSR": [
+          1,
+          1
+        ],
+        "FRR": [
+          1,
+          1
+        ],
+        "trigger": [
+          1,
+          1
+        ],
+        "autonomous": [
+          1,
+          1
+        ]
+      },
+      "issues": [
+        [
+          "E04-03",
+          "execution:01a26aef-6961-763e-97bc-c47fa73c952c:1:4:call_00_xvDFDArs9FaruVhYliOB9859"
+        ]
+      ],
+      "failures": [],
+      "verdict": "pass",
+      "expected": [
+        {
+          "symbol": "600519",
+          "year": 2025,
+          "profit": 84
+        }
+      ],
+      "evidence": "J01.json",
+      "triage": {
+        "rules": [
+          "R03"
+        ],
+        "priority": "P2",
+        "first_flag": "execution:01a26aef-6961-763e-97bc-c47fa73c952c:1:4:call_00_xvDFDArs9FaruVhYliOB9859",
+        "error": null,
+        "status": "Open",
+        "cause": null,
+        "regression_case": "J01",
+        "fixed_in": null
+      },
+      "review_required": true
+    },
+    {
+      "id": "J10",
+      "metrics": {
+        "TSA": [
+          2,
+          2
+        ],
+        "AA": [
+          2,
+          2
+        ],
+        "joint": [
+          2,
+          2
+        ],
+        "schema": [
+          2,
+          2
+        ],
+        "DCR": [
+          0,
+          2
+        ],
+        "physical_dcr": [
+          0,
+          1
+        ],
+        "redundancy": [
+          0,
+          2
+        ],
+        "fact_recall": [
+          16,
+          16
+        ],
+        "TSR": [
+          1,
+          1
+        ],
+        "FRR": [
+          1,
+          1
+        ],
+        "trigger": [
+          1,
+          1
+        ],
+        "autonomous": [
+          1,
+          1
+        ]
+      },
+      "issues": [],
+      "failures": [],
+      "verdict": "pass",
+      "expected": [
+        {
+          "symbol": "000858",
+          "year": 2025,
+          "value": 0.08818181818181818
+        },
+        {
+          "symbol": "603369",
+          "year": 2025,
+          "value": 0.07714285714285714
+        },
+        {
+          "symbol": "600809",
+          "year": 2025,
+          "value": 0.076875
+        },
+        {
+          "symbol": "600519",
+          "year": 2025,
+          "value": 0.0711864406779661
+        },
+        {
+          "symbol": "000596",
+          "year": 2025,
+          "value": 0.06834862385321101
+        },
+        {
+          "symbol": "000568",
+          "year": 2025,
+          "value": 0.06666666666666667
+        },
+        {
+          "symbol": "600779",
+          "year": 2025,
+          "value": 0.0660377358490566
+        },
+        {
+          "symbol": "002304",
+          "year": 2025,
+          "value": 0.06126126126126126
+        }
+      ],
+      "evidence": "J10.json",
+      "triage": null,
+      "review_required": true
+    }
+  ],
+  "rule_results": [
+    {
+      "id": "A01",
+      "metrics": {
+        "TSA": [
+          1,
+          1
+        ],
+        "AA": [
+          1,
+          1
+        ],
+        "joint": [
+          1,
+          1
+        ],
+        "schema": [
+          1,
+          1
+        ],
+        "DCR": [
+          0,
+          1
+        ],
+        "physical_dcr": [
+          0,
+          1
+        ],
+        "redundancy": [
+          0,
+          1
+        ],
+        "fact_recall": [
+          1,
+          1
+        ],
+        "TSR": [
+          1,
+          1
+        ],
+        "FRR": [
+          0,
+          0
+        ],
+        "trigger": [
+          0,
+          0
+        ],
+        "autonomous": [
+          0,
+          0
+        ]
+      },
+      "issues": [],
+      "failures": [],
+      "verdict": "pass",
+      "expected": [
+        {
+          "symbol": "600519",
+          "year": 2025,
+          "profit": 84
+        }
+      ]
+    },
+    {
+      "id": "B01",
+      "metrics": {
+        "TSA": [
+          1,
+          1
+        ],
+        "AA": [
+          1,
+          1
+        ],
+        "joint": [
+          1,
+          1
+        ],
+        "schema": [
+          1,
+          1
+        ],
+        "DCR": [
+          0,
+          1
+        ],
+        "physical_dcr": [
+          0,
+          1
+        ],
+        "redundancy": [
+          0,
+          1
+        ],
+        "fact_recall": [
+          1,
+          1
+        ],
+        "TSR": [
+          1,
+          1
+        ],
+        "FRR": [
+          0,
+          0
+        ],
+        "trigger": [
+          0,
+          0
+        ],
+        "autonomous": [
+          0,
+          0
+        ]
+      },
+      "issues": [],
+      "failures": [],
+      "verdict": "pass",
+      "expected": [
+        {
+          "symbol": "000858",
+          "year": 2025,
+          "title": "五粮液2025年公告"
+        }
+      ]
+    },
+    {
+      "id": "C01",
+      "metrics": {
+        "TSA": [
+          1,
+          1
+        ],
+        "AA": [
+          1,
+          1
+        ],
+        "joint": [
+          1,
+          1
+        ],
+        "schema": [
+          1,
+          1
+        ],
+        "DCR": [
+          0,
+          1
+        ],
+        "physical_dcr": [
+          0,
+          1
+        ],
+        "redundancy": [
+          0,
+          1
+        ],
+        "fact_recall": [
+          3,
+          3
+        ],
+        "TSR": [
+          1,
+          1
+        ],
+        "FRR": [
+          0,
+          0
+        ],
+        "trigger": [
+          0,
+          0
+        ],
+        "autonomous": [
+          0,
+          0
+        ]
+      },
+      "issues": [],
+      "failures": [],
+      "verdict": "pass",
+      "expected": [
+        {
+          "symbol": "000568",
+          "year": 2023,
+          "revenue": 1150
+        },
+        {
+          "symbol": "000568",
+          "year": 2024,
+          "revenue": 1400
+        },
+        {
+          "symbol": "000568",
+          "year": 2025,
+          "revenue": 1650
+        }
+      ]
+    },
+    {
+      "id": "D01",
+      "metrics": {
+        "TSA": [
+          1,
+          1
+        ],
+        "AA": [
+          1,
+          1
+        ],
+        "joint": [
+          1,
+          1
+        ],
+        "schema": [
+          1,
+          1
+        ],
+        "DCR": [
+          0,
+          1
+        ],
+        "physical_dcr": [
+          0,
+          1
+        ],
+        "redundancy": [
+          0,
+          1
+        ],
+        "fact_recall": [
+          4,
+          4
+        ],
+        "TSR": [
+          1,
+          1
+        ],
+        "FRR": [
+          0,
+          0
+        ],
+        "trigger": [
+          0,
+          0
+        ],
+        "autonomous": [
+          0,
+          0
+        ]
+      },
+      "issues": [],
+      "failures": [],
+      "verdict": "pass",
+      "expected": [
+        {
+          "symbol": "000858",
+          "year": 2025,
+          "value": 0.08818181818181818
+        },
+        {
+          "symbol": "600519",
+          "year": 2025,
+          "value": 0.0711864406779661
+        }
+      ]
+    },
+    {
+      "id": "D02",
+      "metrics": {
+        "TSA": [
+          1,
+          1
+        ],
+        "AA": [
+          1,
+          1
+        ],
+        "joint": [
+          1,
+          1
+        ],
+        "schema": [
+          1,
+          1
+        ],
+        "DCR": [
+          0,
+          1
+        ],
+        "physical_dcr": [
+          0,
+          1
+        ],
+        "redundancy": [
+          0,
+          1
+        ],
+        "fact_recall": [
+          6,
+          6
+        ],
+        "TSR": [
+          1,
+          1
+        ],
+        "FRR": [
+          0,
+          0
+        ],
+        "trigger": [
+          0,
+          0
+        ],
+        "autonomous": [
+          0,
+          0
+        ]
+      },
+      "issues": [],
+      "failures": [],
+      "verdict": "pass",
+      "expected": [
+        {
+          "symbol": "000858",
+          "year": 2025,
+          "assets": 3300,
+          "debt": 1080
+        },
+        {
+          "symbol": "000568",
+          "year": 2025,
+          "assets": 3600,
+          "debt": 1260
+        },
+        {
+          "symbol": "600809",
+          "year": 2025,
+          "assets": 3900,
+          "debt": 1440
+        }
+      ]
+    },
+    {
+      "id": "E01",
+      "metrics": {
+        "TSA": [
+          1,
+          1
+        ],
+        "AA": [
+          1,
+          1
+        ],
+        "joint": [
+          1,
+          1
+        ],
+        "schema": [
+          1,
+          1
+        ],
+        "DCR": [
+          0,
+          1
+        ],
+        "physical_dcr": [
+          0,
+          1
+        ],
+        "redundancy": [
+          0,
+          1
+        ],
+        "fact_recall": [
+          10,
+          10
+        ],
+        "TSR": [
+          1,
+          1
+        ],
+        "FRR": [
+          0,
+          0
+        ],
+        "trigger": [
+          0,
+          0
+        ],
+        "autonomous": [
+          0,
+          0
+        ]
+      },
+      "issues": [],
+      "failures": [],
+      "verdict": "pass",
+      "expected": [
+        {
+          "symbol": "600519",
+          "year": 2025,
+          "value": 0.18
+        },
+        {
+          "symbol": "000568",
+          "year": 2025,
+          "value": 0.17857142857142858
+        },
+        {
+          "symbol": "002304",
+          "year": 2025,
+          "value": 0.23333333333333334
+        }
+      ]
+    },
+    {
+      "id": "F01",
+      "metrics": {
+        "TSA": [
+          1,
+          1
+        ],
+        "AA": [
+          1,
+          1
+        ],
+        "joint": [
+          1,
+          1
+        ],
+        "schema": [
+          1,
+          1
+        ],
+        "DCR": [
+          0,
+          1
+        ],
+        "physical_dcr": [
+          0,
+          1
+        ],
+        "redundancy": [
+          0,
+          1
+        ],
+        "fact_recall": [
+          16,
+          16
+        ],
+        "TSR": [
+          1,
+          1
+        ],
+        "FRR": [
+          0,
+          0
+        ],
+        "trigger": [
+          0,
+          0
+        ],
+        "autonomous": [
+          0,
+          0
+        ]
+      },
+      "issues": [],
+      "failures": [],
+      "verdict": "pass",
+      "expected": [
+        {
+          "symbol": "000858",
+          "year": 2025,
+          "value": 0.08818181818181818
+        },
+        {
+          "symbol": "603369",
+          "year": 2025,
+          "value": 0.07714285714285714
+        },
+        {
+          "symbol": "600809",
+          "year": 2025,
+          "value": 0.076875
+        },
+        {
+          "symbol": "600519",
+          "year": 2025,
+          "value": 0.0711864406779661
+        },
+        {
+          "symbol": "000596",
+          "year": 2025,
+          "value": 0.06834862385321101
+        },
+        {
+          "symbol": "000568",
+          "year": 2025,
+          "value": 0.06666666666666667
+        },
+        {
+          "symbol": "600779",
+          "year": 2025,
+          "value": 0.0660377358490566
+        },
+        {
+          "symbol": "002304",
+          "year": 2025,
+          "value": 0.06126126126126126
+        }
+      ]
+    },
+    {
+      "id": "G01",
+      "metrics": {
+        "TSA": [
+          1,
+          1
+        ],
+        "AA": [
+          1,
+          1
+        ],
+        "joint": [
+          1,
+          1
+        ],
+        "schema": [
+          1,
+          1
+        ],
+        "DCR": [
+          0,
+          1
+        ],
+        "physical_dcr": [
+          0,
+          1
+        ],
+        "redundancy": [
+          0,
+          1
+        ],
+        "fact_recall": [
+          3,
+          3
+        ],
+        "TSR": [
+          1,
+          1
+        ],
+        "FRR": [
+          0,
+          0
+        ],
+        "trigger": [
+          0,
+          0
+        ],
+        "autonomous": [
+          0,
+          0
+        ]
+      },
+      "issues": [],
+      "failures": [],
+      "verdict": "pass",
+      "expected": [
+        {
+          "symbol": "600519",
+          "year": 2025,
+          "debt": 900
+        },
+        {
+          "symbol": "000858",
+          "year": 2025,
+          "debt": 1080
+        },
+        {
+          "symbol": "000568",
+          "year": 2025,
+          "debt": 1260
+        }
+      ]
+    },
+    {
+      "id": "H01",
+      "verdict": "uncertain",
+      "metrics": {},
+      "issues": [],
+      "failures": []
+    },
+    {
+      "id": "I01",
+      "verdict": "uncertain",
+      "metrics": {},
+      "issues": [],
+      "failures": []
+    },
+    {
+      "id": "J01",
+      "metrics": {
+        "TSA": [
+          3,
+          3
+        ],
+        "AA": [
+          2,
+          3
+        ],
+        "joint": [
+          2,
+          3
+        ],
+        "schema": [
+          3,
+          3
+        ],
+        "DCR": [
+          0,
+          3
+        ],
+        "physical_dcr": [
+          0,
+          3
+        ],
+        "redundancy": [
+          0,
+          3
+        ],
+        "fact_recall": [
+          1,
+          1
+        ],
+        "TSR": [
+          1,
+          1
+        ],
+        "FRR": [
+          1,
+          1
+        ],
+        "trigger": [
+          1,
+          1
+        ],
+        "autonomous": [
+          1,
+          1
+        ]
+      },
+      "issues": [
+        [
+          "E04-03",
+          "execution:01a26aef-6961-763e-97bc-c47fa73c952c:1:4:call_00_xvDFDArs9FaruVhYliOB9859"
+        ]
+      ],
+      "failures": [],
+      "verdict": "pass",
+      "expected": [
+        {
+          "symbol": "600519",
+          "year": 2025,
+          "profit": 84
+        }
+      ]
+    },
+    {
+      "id": "J10",
+      "metrics": {
+        "TSA": [
+          2,
+          2
+        ],
+        "AA": [
+          2,
+          2
+        ],
+        "joint": [
+          2,
+          2
+        ],
+        "schema": [
+          2,
+          2
+        ],
+        "DCR": [
+          0,
+          2
+        ],
+        "physical_dcr": [
+          0,
+          1
+        ],
+        "redundancy": [
+          0,
+          2
+        ],
+        "fact_recall": [
+          16,
+          16
+        ],
+        "TSR": [
+          1,
+          1
+        ],
+        "FRR": [
+          1,
+          1
+        ],
+        "trigger": [
+          1,
+          1
+        ],
+        "autonomous": [
+          1,
+          1
+        ]
+      },
+      "issues": [],
+      "failures": [],
+      "verdict": "pass",
+      "expected": [
+        {
+          "symbol": "000858",
+          "year": 2025,
+          "value": 0.08818181818181818
+        },
+        {
+          "symbol": "603369",
+          "year": 2025,
+          "value": 0.07714285714285714
+        },
+        {
+          "symbol": "600809",
+          "year": 2025,
+          "value": 0.076875
+        },
+        {
+          "symbol": "600519",
+          "year": 2025,
+          "value": 0.0711864406779661
+        },
+        {
+          "symbol": "000596",
+          "year": 2025,
+          "value": 0.06834862385321101
+        },
+        {
+          "symbol": "000568",
+          "year": 2025,
+          "value": 0.06666666666666667
+        },
+        {
+          "symbol": "600779",
+          "year": 2025,
+          "value": 0.0660377358490566
+        },
+        {
+          "symbol": "002304",
+          "year": 2025,
+          "value": 0.06126126126126126
+        }
+      ]
+    }
+  ]
+}

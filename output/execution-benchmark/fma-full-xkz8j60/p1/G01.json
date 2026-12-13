@@ -1,0 +1,322 @@
+{
+  "id": "G01",
+  "synthetic": true,
+  "baseline_eligible": false,
+  "business": [
+    {
+      "id": "execution:01a26c57-6d71-7f69-b4d5-57fc6973daef:2:1:call_00_ne4iVwWF63J9Cbd5UiHz9606",
+      "tool": "query_finance_data",
+      "args": {
+        "query": "查询贵州茅台(600519)、五粮液(000858)、泸州老窖(000568)在2025年的总负债",
+        "limit": "20"
+      },
+      "status": "success",
+      "attempts": 1,
+      "reused": false,
+      "origin": "direct",
+      "rows": [
+        {
+          "symbol": "600519",
+          "year": 2025,
+          "debt": 900
+        },
+        {
+          "symbol": "000858",
+          "year": 2025,
+          "debt": 1080
+        },
+        {
+          "symbol": "000568",
+          "year": 2025,
+          "debt": 1260
+        }
+      ],
+      "units": {
+        "debt": {
+          "currency": "CNY",
+          "unit": "元",
+          "scale": 1
+        }
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "turn": 2,
+      "user_turn": 2,
+      "id": "call_00_ne4iVwWF63J9Cbd5UiHz9606",
+      "name": "query_finance_data",
+      "args": {
+        "query": "查询贵州茅台(600519)、五粮液(000858)、泸州老窖(000568)在2025年的总负债",
+        "limit": "20"
+      }
+    }
+  ],
+  "sandbox": [],
+  "usage": [
+    {
+      "attempt_id": "e9e1252f-6835-49bf-84b5-2ba8efa0d3e1",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 10385,
+      "estimated_input_tokens": 3633,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 7729,
+      "input_error": 1091,
+      "input_tokens": 2542,
+      "output_tokens": 109,
+      "elapsed_ms": 868,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "86569619-6709-4682-9d85-df95c10d8bc8",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 12532,
+      "estimated_input_tokens": 4348,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 8444,
+      "input_error": 1273,
+      "input_tokens": 3075,
+      "output_tokens": 147,
+      "elapsed_ms": 652,
+      "user_turn": 2
+    },
+    {
+      "attempt_id": "9dc7699a-7d41-4592-b206-c1a10689942e",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 13494,
+      "estimated_input_tokens": 4669,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 8765,
+      "input_error": 1322,
+      "input_tokens": 3347,
+      "output_tokens": 156,
+      "elapsed_ms": 801,
+      "user_turn": 2
+    }
+  ],
+  "requests": 3,
+  "tokens": 9376,
+  "answer": "{\"rows\": [{\"symbol\": \"600519\", \"year\": 2025, \"debt\": 900}, {\"symbol\": \"000858\", \"year\": 2025, \"debt\": 1080}, {\"symbol\": \"000568\", \"year\": 2025, \"debt\": 1260}]}",
+  "feedback": [
+    {
+      "id": "call_00_ne4iVwWF63J9Cbd5UiHz9606",
+      "content": "{\"datas\": [{\"symbol\": \"600519\", \"year\": 2025, \"debt\": 900}, {\"symbol\": \"000858\", \"year\": 2025, \"debt\": 1080}, {\"symbol\": \"000568\", \"year\": 2025, \"debt\": 1260}], \"_attribution\": \"synthetic-p0\", \"synthetic\": true, \"units\": {\"debt\": {\"currency\": \"CNY\", \"unit\": \"元\", \"scale\": 1}}}"
+    }
+  ],
+  "faults": [],
+  "file_events": [],
+  "files": {},
+  "answers": [
+    "已记录。\n\n- **本轮研究对象**：贵州茅台、五粮液、泸州老窖\n- **本轮状态**：暂不查询数据，不调用任何数据工具\n\n后续如需开始取数或分析，请明确给出年份范围与所需指标（如营业收入、归母净利润、总资产、总负债等），我再据此执行。",
+    "{\"rows\": [{\"symbol\": \"600519\", \"year\": 2025, \"debt\": 900}, {\"symbol\": \"000858\", \"year\": 2025, \"debt\": 1080}, {\"symbol\": \"000568\", \"year\": 2025, \"debt\": 1260}]}"
+  ],
+  "timing": {
+    "version": 1,
+    "spans": [
+      {
+        "stage": "create_owner",
+        "start_ms": 0.193,
+        "duration_ms": 246.289,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_load",
+        "start_ms": 262.612,
+        "duration_ms": 9.439,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_load",
+        "start_ms": 272.085,
+        "duration_ms": 7.932,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 280.122,
+        "duration_ms": 8.966,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 368.701,
+        "duration_ms": 70.935,
+        "ok": true
+      },
+      {
+        "stage": "budget_reserve",
+        "start_ms": 623.543,
+        "duration_ms": 15.965,
+        "ok": true
+      },
+      {
+        "stage": "model",
+        "start_ms": 639.828,
+        "duration_ms": 867.719,
+        "ok": true
+      },
+      {
+        "stage": "budget_settle",
+        "start_ms": 1507.95,
+        "duration_ms": 8.177,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 1534.255,
+        "duration_ms": 11.331,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 1560.69,
+        "duration_ms": 7.883,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_load",
+        "start_ms": 1578.404,
+        "duration_ms": 6.622,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_load",
+        "start_ms": 1585.058,
+        "duration_ms": 5.746,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 1590.919,
+        "duration_ms": 6.549,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 1619.725,
+        "duration_ms": 6.705,
+        "ok": true
+      },
+      {
+        "stage": "budget_reserve",
+        "start_ms": 1658.515,
+        "duration_ms": 11.807,
+        "ok": true
+      },
+      {
+        "stage": "model",
+        "start_ms": 1670.614,
+        "duration_ms": 651.824,
+        "ok": true
+      },
+      {
+        "stage": "budget_settle",
+        "start_ms": 2323.245,
+        "duration_ms": 8.77,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 2352.171,
+        "duration_ms": 9.751,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 2467.395,
+        "duration_ms": 8.441,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 2484.76,
+        "duration_ms": 8.683,
+        "ok": true
+      },
+      {
+        "stage": "budget_reserve",
+        "start_ms": 2533.896,
+        "duration_ms": 16.755,
+        "ok": true
+      },
+      {
+        "stage": "model",
+        "start_ms": 2550.973,
+        "duration_ms": 801.434,
+        "ok": true
+      },
+      {
+        "stage": "budget_settle",
+        "start_ms": 3352.887,
+        "duration_ms": 12.675,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 3388.532,
+        "duration_ms": 10.54,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 3422.956,
+        "duration_ms": 11.212,
+        "ok": true
+      },
+      {
+        "stage": "finalize",
+        "start_ms": 3436.32,
+        "duration_ms": 39.209,
+        "ok": true
+      },
+      {
+        "stage": "program_cleanup",
+        "start_ms": 3475.576,
+        "duration_ms": 0.009,
+        "ok": true
+      },
+      {
+        "stage": "shutdown",
+        "start_ms": 3475.731,
+        "duration_ms": 0.227,
+        "ok": true
+      }
+    ],
+    "totals_ms": {
+      "create_owner": 246.289,
+      "checkpoint_load": 29.739,
+      "checkpoint_commit": 160.996,
+      "budget_reserve": 44.527,
+      "model": 2320.977,
+      "budget_settle": 29.622,
+      "finalize": 39.209,
+      "program_cleanup": 0.009,
+      "shutdown": 0.227
+    },
+    "initialization_ms": 250.35,
+    "runner_ms": 3475.974,
+    "sandbox_ms": {
+      "submit": 0,
+      "wait": 0,
+      "cleanup": 0,
+      "cleanup_failures": 0
+    }
+  },
+  "budget_events": [],
+  "delivery_version": "rows.1",
+  "delivery_notes": "合成快照数据；总负债为2025年原始金额，单位人民币元，scale=1，未做单位换算。",
+  "budget_summary": {
+    "samples": 3,
+    "actual_input": 8964,
+    "estimated_input": 12650,
+    "ratio": 1.4112003569834894,
+    "mean_absolute_error": 1228.6666666666667,
+    "underestimates": 0,
+    "max_underestimate": 0,
+    "reserved": 24938,
+    "original_reserved": 48699
+  },
+  "observed_fault": false,
+  "elapsed_ms": 3229,
+  "wall_ms": 3477
+}

@@ -1,0 +1,1 @@
+"""Tool and resource authorization."""

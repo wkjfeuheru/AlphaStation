@@ -1,0 +1,198 @@
+[
+  {
+    "ts": "2026-12-12T22:24:36.785828+08:00",
+    "id": "01a26aa4-37b1-721d-b0a6-adab878b7533",
+    "cap": 30000,
+    "tokens": 16670,
+    "pending": 0,
+    "requests": [
+      {
+        "attempt_id": "510db353-4cf2-42b2-b5ae-05f9f11ff62a",
+        "reserved": 7530,
+        "settled": 2510,
+        "status": "settled"
+      },
+      {
+        "attempt_id": "d6adf1d1-8b84-44ca-8700-6ae7123e0a10",
+        "reserved": 7813,
+        "settled": 2653,
+        "status": "settled"
+      },
+      {
+        "attempt_id": "5cb5b779-f774-439a-8d34-8cbe0644d837",
+        "reserved": 8374,
+        "settled": 3158,
+        "status": "settled"
+      },
+      {
+        "attempt_id": "2298e597-ec56-492b-b6b8-459b925239c6",
+        "reserved": 8554,
+        "settled": 3737,
+        "status": "settled"
+      },
+      {
+        "attempt_id": "f52be507-312d-4b9e-81e0-8c32454dac69",
+        "reserved": 9361,
+        "settled": 4612,
+        "status": "settled"
+      }
+    ],
+    "case_id": "A01"
+  },
+  {
+    "ts": "2026-12-12T22:24:49.602481+08:00",
+    "id": "01a26aa4-69c2-7ab4-8d9e-a77182a66090",
+    "cap": 50000,
+    "tokens": 27307,
+    "pending": 0,
+    "requests": [
+      {
+        "attempt_id": "d713e749-9d21-4cc2-9568-9e2a5c83f8b0",
+        "reserved": 7541,
+        "settled": 2513,
+        "status": "settled"
+      },
+      {
+        "attempt_id": "6d2487e4-d1c2-448f-97ea-176afd27753b",
+        "reserved": 7803,
+        "settled": 2656,
+        "status": "settled"
+      },
+      {
+        "attempt_id": "aa65f767-86f0-40eb-a7dc-a3a8ccf0d8b2",
+        "reserved": 8363,
+        "settled": 3163,
+        "status": "settled"
+      },
+      {
+        "attempt_id": "9f459b4d-d223-4a40-bb4b-f5b20065973b",
+        "reserved": 8570,
+        "settled": 3622,
+        "status": "settled"
+      },
+      {
+        "attempt_id": "29f9201b-d1df-4e78-b2e1-cf06c43b654f",
+        "reserved": 9132,
+        "settled": 4285,
+        "status": "settled"
+      },
+      {
+        "attempt_id": "7189b3cf-8e8f-4fc9-b44b-82fdedc22c48",
+        "reserved": 10162,
+        "settled": 4913,
+        "status": "settled"
+      },
+      {
+        "attempt_id": "8693997b-d20c-4536-b4fe-0f0b27b7ac3a",
+        "reserved": 10836,
+        "settled": 6155,
+        "status": "settled"
+      }
+    ],
+    "case_id": "C01"
+  },
+  {
+    "ts": "2026-12-12T22:25:08.145227+08:00",
+    "id": "01a26aa4-b231-78e2-8ba9-cc1b5bd06767",
+    "cap": 80000,
+    "tokens": 72136,
+    "pending": 0,
+    "requests": [
+      {
+        "attempt_id": "46fedb84-0b33-4cfb-90da-45765d87ae43",
+        "reserved": 7619,
+        "settled": 2632,
+        "status": "settled"
+      },
+      {
+        "attempt_id": "3fd5bdbe-dcb8-4600-b437-c631736fb7eb",
+        "reserved": 14410,
+        "settled": 7787,
+        "status": "settled"
+      },
+      {
+        "attempt_id": "50554228-4b9c-4f17-8852-1025c1aed3d2",
+        "reserved": 15135,
+        "settled": 8337,
+        "status": "settled"
+      },
+      {
+        "attempt_id": "07447746-4378-415d-82b0-8189d48c4e9d",
+        "reserved": 15452,
+        "settled": 9116,
+        "status": "settled"
+      },
+      {
+        "attempt_id": "bd7df307-ab54-4977-8996-8ab09f1d4ec2",
+        "reserved": 16511,
+        "settled": 9831,
+        "status": "settled"
+      },
+      {
+        "attempt_id": "574ab016-4908-475a-95f1-7acb26999643",
+        "reserved": 17567,
+        "settled": 11137,
+        "status": "settled"
+      },
+      {
+        "attempt_id": "86667ac2-e0b9-4dd8-bae4-8472414fccfa",
+        "reserved": 19123,
+        "settled": 11271,
+        "status": "settled"
+      },
+      {
+        "attempt_id": "d9e63171-5cef-4ee6-8e50-2fcbff934092",
+        "reserved": 19301,
+        "settled": 12025,
+        "status": "settled"
+      }
+    ],
+    "case_id": "D02"
+  },
+  {
+    "ts": "2026-12-12T22:25:38.241912+08:00",
+    "id": "01a26aa5-27c1-71d1-9240-fd8ab46a8a89",
+    "cap": 30000,
+    "tokens": 22774,
+    "pending": 0,
+    "requests": [
+      {
+        "attempt_id": "9d12a985-e3a2-41ed-a279-9df5dd7a80d9",
+        "reserved": 7530,
+        "settled": 2540,
+        "status": "settled"
+      },
+      {
+        "attempt_id": "30a1239e-9008-47b4-a784-bf3aced16027",
+        "reserved": 8030,
+        "settled": 2917,
+        "status": "settled"
+      },
+      {
+        "attempt_id": "601d16bb-571c-4f74-8421-626f76466b3e",
+        "reserved": 9234,
+        "settled": 3924,
+        "status": "settled"
+      },
+      {
+        "attempt_id": "f2f218b2-5811-49ce-a17f-76332accda1d",
+        "reserved": 9523,
+        "settled": 4068,
+        "status": "settled"
+      },
+      {
+        "attempt_id": "996b389d-71e8-48d8-a102-9cc7f901c255",
+        "reserved": 9735,
+        "settled": 4358,
+        "status": "settled"
+      },
+      {
+        "attempt_id": "9f03784f-0670-40f3-bae6-4dc715c2d8eb",
+        "reserved": 10161,
+        "settled": 4967,
+        "status": "settled"
+      }
+    ],
+    "case_id": "J01"
+  }
+]

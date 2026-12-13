@@ -2,6 +2,7 @@
 
 Run on stdin in the project's job-worker. Uses a new workspace and test records.
 """
+import asyncio
 import json
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -12,16 +13,22 @@ from uuid import uuid4
 import httpx
 from sqlalchemy import func, select, text
 
-from finance_multiagent.agent.tool_invocations import bind_tool_call_id
-from finance_multiagent.db.models import Plan, Turn, TurnEvent
-from finance_multiagent.db.session import session_factory
-from finance_multiagent.events.store import append_event, lock_thread, publish_thread
-from finance_multiagent.core.ids import decode_id, encode_id, new_uuid
-from finance_multiagent.knowledge import research
-from finance_multiagent.runtime.planning import plans
-from finance_multiagent.runtime import runner
-from finance_multiagent.core.clock import now
-from finance_multiagent.runtime.planning.plan_executor import claim
+from finance_multiagent.harness.runtime.invocations import InvocationIdentity
+from finance_multiagent.infrastructure.persistence.models.models import Plan
+from finance_multiagent.infrastructure.persistence.models.models import Turn
+from finance_multiagent.infrastructure.persistence.models.models import TurnEvent
+from finance_multiagent.infrastructure.persistence.session import session_factory
+from finance_multiagent.infrastructure.events.streams import append_event
+from finance_multiagent.infrastructure.events.streams import lock_thread
+from finance_multiagent.infrastructure.events.streams import publish_thread
+from finance_multiagent.shared.ids import decode_id
+from finance_multiagent.shared.ids import encode_id
+from finance_multiagent.shared.ids import new_uuid
+from finance_multiagent.application.research import tools as research
+from finance_multiagent.application.research import plans
+from finance_multiagent.application.conversations import runner
+from finance_multiagent.shared.clock import now
+from finance_multiagent.application.research.task_worker import claim
 
 
 API = "http://api:8000/api/v1"
@@ -167,11 +174,13 @@ def verify_receipts(client, workspace):
     args = delegated_plan(workspace)
     args["execution_mode"] = args.pop("source")
     args.pop("workspace_id")
-    request = SimpleNamespace(tool_call={"id": "acceptance-call-id"})
+    request = SimpleNamespace(logical_id="acceptance-call-id")
 
     def invoke(arguments):
         tool = research.make_plan_tool(turn, lambda: False)
-        return json.loads(bind_tool_call_id.wrap_tool_call(request, lambda _: tool.invoke(arguments)))
+        async def handler(_request):
+            return tool.invoke(arguments)
+        return json.loads(asyncio.run(InvocationIdentity().wrap_tool_call(request, handler)))
 
     a, b = invoke(args), invoke(args)
     assert a == b and a["ok"], (a, b)
@@ -194,5 +203,7 @@ def main():
 
 
 if __name__ == "__main__":
+    from finance_multiagent.composition.agents import initialize
+    initialize()
     main()
 

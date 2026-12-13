@@ -14,18 +14,20 @@ from uuid import uuid4
 import httpx
 from sqlalchemy import select
 
-from finance_multiagent.api.planning import owned_artifact
-from finance_multiagent.api.provenance import provenance_body
-from finance_multiagent.data import registry
-from finance_multiagent.data.secrets import read_secret
-from finance_multiagent.db.models import Connector, ProvenanceRecord
-from finance_multiagent.db.session import session_factory
-from finance_multiagent.core.domain import DomainError
-from finance_multiagent.core.ids import LOCAL_USER_ID, decode_id
-from finance_multiagent.execution import connectors
-from finance_multiagent.delivery.artifacts.artifact_content import read_artifact
-from finance_multiagent.governance.auth import actor_id
-from finance_multiagent.workspace.workspaces import create_workspace
+from finance_multiagent.application.delivery.artifact_views import owned_artifact
+from finance_multiagent.application.provenance.queries import provenance_body
+from finance_multiagent.application.sources import service as registry
+from finance_multiagent.infrastructure.storage.secrets import read_secret
+from finance_multiagent.infrastructure.persistence.models.models import Connector
+from finance_multiagent.infrastructure.persistence.models.models import ProvenanceRecord
+from finance_multiagent.infrastructure.persistence.session import session_factory
+from finance_multiagent.shared.errors import DomainError
+from finance_multiagent.shared.ids import LOCAL_USER_ID
+from finance_multiagent.shared.ids import decode_id
+from finance_multiagent.application.sources import connectors
+from finance_multiagent.infrastructure.storage.artifact_bytes import read_artifact
+from finance_multiagent.application.accounts.auth import actor_id
+from finance_multiagent.application.workspaces.service import create_workspace
 
 
 class FixtureEvents(httpx.SyncByteStream):
@@ -168,4 +170,6 @@ def main():
 
 
 if __name__ == "__main__":
+    from finance_multiagent.composition.agents import initialize
+    initialize()
     main()

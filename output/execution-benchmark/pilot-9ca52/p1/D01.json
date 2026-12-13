@@ -1,0 +1,239 @@
+{
+  "id": "D01",
+  "synthetic": true,
+  "baseline_eligible": false,
+  "business": [
+    {
+      "id": "execution:01a26a69-a066-7725-b672-ee5a2866514d:1:3:call_00_ET_8BpVEYPV0W5JMwHd2Rqy6779",
+      "tool": "query_finance_data",
+      "args": {
+        "query": "贵州茅台(600519)、五粮液(000858) 2025年 营业收入 归母净利润",
+        "limit": "20"
+      },
+      "status": "success",
+      "attempts": 1,
+      "reused": false,
+      "origin": "direct",
+      "rows": [
+        {
+          "symbol": "600519",
+          "year": 2025,
+          "revenue": 1180,
+          "profit": 84
+        },
+        {
+          "symbol": "000858",
+          "year": 2025,
+          "revenue": 1100,
+          "profit": 97
+        }
+      ]
+    },
+    {
+      "id": "execution:01a26a69-a066-7725-b672-ee5a2866514d:1:4:call_00_DTNqWUc9OT9q237WXba51335",
+      "tool": "query_finance_data",
+      "args": {
+        "limit": "20",
+        "query": "贵州茅台 五粮液 2025年年报 营业收入 归母净利润 总资产 总负债"
+      },
+      "status": "success",
+      "attempts": 1,
+      "reused": false,
+      "origin": "direct",
+      "rows": [
+        {
+          "symbol": "600519",
+          "year": 2025,
+          "revenue": 1180,
+          "profit": 84,
+          "assets": 3000,
+          "debt": 900
+        },
+        {
+          "symbol": "000858",
+          "year": 2025,
+          "revenue": 1100,
+          "profit": 97,
+          "assets": 3300,
+          "debt": 1080
+        }
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "turn": 1,
+      "user_turn": 1,
+      "id": "call_00_2cYHMPcodU3yHjR0VbOC8410",
+      "name": "tool_search",
+      "args": {
+        "query": "财务数据查询 营业收入 归母净利润 年度"
+      }
+    },
+    {
+      "turn": 2,
+      "user_turn": 1,
+      "id": "call_00_ET_izZsiEjdcyWeqSGxUL505604",
+      "name": "tool_load",
+      "args": {
+        "name": "query_finance_data"
+      }
+    },
+    {
+      "turn": 3,
+      "user_turn": 1,
+      "id": "call_00_ET_8BpVEYPV0W5JMwHd2Rqy6779",
+      "name": "query_finance_data",
+      "args": {
+        "query": "贵州茅台(600519)、五粮液(000858) 2025年 营业收入 归母净利润",
+        "limit": "20"
+      }
+    },
+    {
+      "turn": 4,
+      "user_turn": 1,
+      "id": "call_00_DTNqWUc9OT9q237WXba51335",
+      "name": "query_finance_data",
+      "args": {
+        "limit": "20",
+        "query": "贵州茅台 五粮液 2025年年报 营业收入 归母净利润 总资产 总负债"
+      }
+    },
+    {
+      "turn": 5,
+      "user_turn": 1,
+      "id": "call_00_91TnWA9jFCylLyXqq1n47418",
+      "name": "execute_code",
+      "args": {
+        "code": "const r = [\n  {symbol:\"600519\", year:2025, revenue:1180, profit:84},\n  {symbol:\"000858\", year:2025, revenue:1100, profit:97},\n].map(x=>({symbol:x.symbol, year:x.year, value:x.profit/x.revenue}));\nr.sort((a,b)=>b.value-a.value);\nreturn {summary: JSON.stringify({rows:r}), missing: []};",
+        "tools": []
+      }
+    }
+  ],
+  "sandbox": [
+    {
+      "type": "sandbox.started",
+      "sandbox_id": "ef0d42e7-40d8-4c13-b192-067e527149c7",
+      "code": "export default async function({tools,input,materials,output,research}) {\nconst r = [\n  {symbol:\"600519\", year:2025, revenue:1180, profit:84},\n  {symbol:\"000858\", year:2025, revenue:1100, profit:97},\n].map(x=>({symbol:x.symbol, year:x.year, value:x.profit/x.revenue}));\nr.sort((a,b)=>b.value-a.value);\nreturn {summary: JSON.stringify({rows:r}), missing: []};\n}",
+      "contracts": {
+        "query_market_data": "bf6422c1da741cb9d2c955eb162366b1f25c5117110266db0106264b4e293342",
+        "query_industry_data": "f9e498522bdb8777b89da6ec2d6aa6825697822dfcb71ad92b38c202f48b36a0",
+        "query_finance_data": "76a937e13bf5c78501ca2272a271f3de8b4194fe6f3d089423a1b78ef59dd499",
+        "query_macro_data": "27b21e4b8125f03c515cb7008fd3a1f0a14e778aa54e9a16c6e459d6f9123492",
+        "query_index_data": "c62336392e800971d55f19ea2dec5d437da78d5001a3353ace3911941014a6d1",
+        "query_fund_data": "f2fc1cb995ad92b0ff75fa81a3bc32012464a168b546d0ecb50ddca593f2a0b1",
+        "query_futures_data": "8d8f53050dbf7335b63a59c892f2a6b9157ae7788ec54300a783ca232e6b5f2f",
+        "query_insresearch_data": "0a479b34cd08a48bc6badcbb0cfcb6a65c251fd96f8192f2fbf79db7e5a2dcc5",
+        "query_event_data": "d0f7edb091041d4ec850fb3a6ba5c570c9f0425e89abc4875a52f09fd97ff321",
+        "query_business_data": "d3e9da668dc415de2bfe05fe5bc095beb6eba0611477d1480756860d08fcfe68",
+        "query_management_data": "6dea68134bcf6e3f2fd6a00ff653ccb3ce2cd6eb4242852ae34ffbcb1dbb4638",
+        "query_basicinfo_data": "14a35392db17a13fa3ef3827542054b150e59094a4829792d289a686e67e0026",
+        "select_astock": "e740e13dc05d19ae50d3288ce20b42949926a31d5349358f70ad35f87e492ea4",
+        "select_etf": "ad817e7624ed7deae49c54b9939183373a9828286dc12715951f81aa91d6e700",
+        "select_cb": "62f7c441d2a8d8cda719f86da647e8aa9642fad42b51faca1f6dca7e6d0e244e",
+        "select_fund": "2a21f7f3026ede590ca453b6f96e7b0fe80b0db54c2e6b2a703dce66e2e174e7",
+        "select_fundcompany": "ba6094dd54067bef1724398c84c70affa181770eaa0ace8c990a20a2fafe1296",
+        "select_fundmanager": "020dd6e5d4178cfb08ab22c4122a8160dd551ecd664f2b253f00cbebd2cbf0ec",
+        "select_futures": "7c64a22b91012bcfdd3cf51d4e7454bb080bb214285399fe0183af16fc901fdb",
+        "select_sector": "6c77732dda197c51e4608b7570760365aa30d797d4e338e20c2f82a469ad58d6",
+        "select_hkstock": "14a544e7a2bf7fc49e62feab97032f7fcea71743caca23d55af8b41127adc54c",
+        "select_usstock": "355d1212b822fb71f21257c58450a9b257ca2e99af82c3671797e7592d7ee52f",
+        "search_news": "ad56ce5ae91ec6e59d698e3abc788a9fe0550706c52b97991360b3ec19b9ffb3",
+        "search_announcements": "66e1535938c71ab039bf0016fc3d983b139c0062b565c4c6adcbb32e38c674c3",
+        "search_reports": "2468de84175491d048e8ad8c2af0c4058bfbe43c77e9582d34c3ed26603a3b44"
+      },
+      "image": "sha256:13845c7e0c634ef944d141b9181e00f1aea546806c1736d781b773b862e59fb3"
+    },
+    {
+      "type": "sandbox.finished",
+      "sandbox_id": "ef0d42e7-40d8-4c13-b192-067e527149c7",
+      "envelope_recovery": null,
+      "elapsed_ms": 885,
+      "result": {
+        "summary": "{\"rows\":[{\"symbol\":\"000858\",\"year\":2025,\"value\":0.08818181818181818},{\"symbol\":\"600519\",\"year\":2025,\"value\":0.0711864406779661}]}",
+        "missing": [],
+        "needs_planning": null
+      },
+      "submit_ms": 567,
+      "wait_ms": 318,
+      "business_timings": []
+    },
+    {
+      "type": "sandbox.cleaned",
+      "sandbox_id": "ef0d42e7-40d8-4c13-b192-067e527149c7",
+      "elapsed_ms": 205
+    }
+  ],
+  "usage": [
+    {
+      "input_tokens": 2459,
+      "output_tokens": 83,
+      "elapsed_ms": 747,
+      "user_turn": 1
+    },
+    {
+      "input_tokens": 2643,
+      "output_tokens": 42,
+      "elapsed_ms": 996,
+      "user_turn": 1
+    },
+    {
+      "input_tokens": 3115,
+      "output_tokens": 79,
+      "elapsed_ms": 637,
+      "user_turn": 1
+    },
+    {
+      "input_tokens": 3278,
+      "output_tokens": 1287,
+      "elapsed_ms": 5458,
+      "user_turn": 1
+    },
+    {
+      "input_tokens": 4678,
+      "output_tokens": 368,
+      "elapsed_ms": 2022,
+      "user_turn": 1
+    },
+    {
+      "input_tokens": 5132,
+      "output_tokens": 438,
+      "elapsed_ms": 2161,
+      "user_turn": 1
+    }
+  ],
+  "requests": 6,
+  "tokens": 23602,
+  "answer": "```json\n{\"rows\":[{\"symbol\":\"000858\",\"year\":2025,\"value\":0.0881818181818182},{\"symbol\":\"600519\",\"year\":2025,\"value\":0.0711864406779661}]}\n```\n\n说明与限制（不改变上述交付内容）：\n- 数据来源：同花顺问财接口（隔离合成快照 `_attribution: synthetic-p0`），两次独立查询（仅收入/净利；含总资产/总负债）返回一致：600519 收入 1180、净利 84；000858 收入 1100、净利 97。\n- 数值口径存疑：该快照中金额量级更接近“亿元”而非“元”，与真实年报体量不符；比值对单位不敏感，故 `value` 不受此影响，但若需要以元计的原始财务数值则不能直接引用上述数字。\n- 结论方向与行业常识相反（茅台归母净利率通常高于五粮液），提示该合成快照可能与真实披露数据存在冲突；如需用于投资判断，应以正式年报数据复核。",
+  "feedback": [
+    {
+      "id": "call_00_2cYHMPcodU3yHjR0VbOC8410",
+      "content": "[{\"name\": \"query_finance_data\", \"qualified_name\": \"query_finance_data\", \"description\": \"查询全市场个股营业收入、净利润、ROE、负债率、现金流等财务指标。输入自然语言问句。 数据来源于同花顺问财。\", \"match_kind\": \"query\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}]"
+    },
+    {
+      "id": "call_00_ET_izZsiEjdcyWeqSGxUL505604",
+      "content": "{\"name\": \"query_finance_data\", \"qualified_name\": \"query_finance_data\", \"description\": \"查询全市场个股营业收入、净利润、ROE、负债率、现金流等财务指标。输入自然语言问句。 数据来源于同花顺问财。\", \"schema\": {\"$schema\": \"http://json-schema.org/draft-07/schema#\", \"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 2000}, \"page\": {\"type\": \"string\", \"maxLength\": 6, \"pattern\": \"^[1-9]\\\\d*$\"}, \"limit\": {\"type\": \"string\", \"maxLength\": 6, \"pattern\": \"^[1-9]\\\\d*$\"}}, \"required\": [\"query\"]}, \"fingerprint\": \"76a937e13bf5c78501ca2272a271f3de8b4194fe6f3d089423a1b78ef59dd499\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}"
+    },
+    {
+      "id": "call_00_ET_8BpVEYPV0W5JMwHd2Rqy6779",
+      "content": "{\"datas\": [{\"symbol\": \"600519\", \"year\": 2025, \"revenue\": 1180, \"profit\": 84}, {\"symbol\": \"000858\", \"year\": 2025, \"revenue\": 1100, \"profit\": 97}], \"_attribution\": \"synthetic-p0\"}"
+    },
+    {
+      "id": "call_00_DTNqWUc9OT9q237WXba51335",
+      "content": "{\"datas\": [{\"symbol\": \"600519\", \"year\": 2025, \"revenue\": 1180, \"profit\": 84, \"assets\": 3000, \"debt\": 900}, {\"symbol\": \"000858\", \"year\": 2025, \"revenue\": 1100, \"profit\": 97, \"assets\": 3300, \"debt\": 1080}], \"_attribution\": \"synthetic-p0\"}"
+    },
+    {
+      "id": "call_00_91TnWA9jFCylLyXqq1n47418",
+      "content": "{\"summary\": \"{\\\"rows\\\":[{\\\"symbol\\\":\\\"000858\\\",\\\"year\\\":2025,\\\"value\\\":0.08818181818181818},{\\\"symbol\\\":\\\"600519\\\",\\\"year\\\":2025,\\\"value\\\":0.0711864406779661}]}\", \"missing\": [], \"needs_planning\": null}"
+    }
+  ],
+  "faults": [],
+  "file_events": [],
+  "files": {},
+  "answers": [
+    "```json\n{\"rows\":[{\"symbol\":\"000858\",\"year\":2025,\"value\":0.0881818181818182},{\"symbol\":\"600519\",\"year\":2025,\"value\":0.0711864406779661}]}\n```\n\n说明与限制（不改变上述交付内容）：\n- 数据来源：同花顺问财接口（隔离合成快照 `_attribution: synthetic-p0`），两次独立查询（仅收入/净利；含总资产/总负债）返回一致：600519 收入 1180、净利 84；000858 收入 1100、净利 97。\n- 数值口径存疑：该快照中金额量级更接近“亿元”而非“元”，与真实年报体量不符；比值对单位不敏感，故 `value` 不受此影响，但若需要以元计的原始财务数值则不能直接引用上述数字。\n- 结论方向与行业常识相反（茅台归母净利率通常高于五粮液），提示该合成快照可能与真实披露数据存在冲突；如需用于投资判断，应以正式年报数据复核。"
+  ],
+  "observed_fault": false,
+  "elapsed_ms": 14776,
+  "wall_ms": 14958
+}

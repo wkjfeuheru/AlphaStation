@@ -1,0 +1,505 @@
+{
+  "id": "J01",
+  "synthetic": true,
+  "baseline_eligible": false,
+  "business": [
+    {
+      "id": "execution:01a26c57-8d19-7f3d-ab15-a7172d2e3f4c:1:1:call_00_3wO8eppz4ns2AYQS2Lir8305",
+      "tool": "query_finance_data",
+      "args": {
+        "query": "查询贵州茅台（600519）2025年年度归母净利润、营业收入",
+        "limit": "5"
+      },
+      "status": "error",
+      "attempts": 1,
+      "reused": false,
+      "origin": "direct",
+      "error": "upstream_timeout"
+    },
+    {
+      "id": "0c0301fc01a94c15ab5b55aad610dcdb",
+      "tool": "query_finance_data",
+      "args": {
+        "query": "查询贵州茅台600519 2025年年度归母净利润",
+        "limit": "5"
+      },
+      "status": "success",
+      "attempts": 1,
+      "reused": false,
+      "origin": "ptc",
+      "rows": [
+        {
+          "symbol": "600519",
+          "year": 2025,
+          "profit": 84
+        }
+      ],
+      "units": {
+        "profit": {
+          "currency": "CNY",
+          "unit": "元",
+          "scale": 1
+        }
+      }
+    },
+    {
+      "id": "34027da727844cb9975667bcf28d20c0",
+      "tool": "query_finance_data",
+      "args": {
+        "query": "查询贵州茅台600519 2025年营业收入、归母净利润、总资产",
+        "limit": "5"
+      },
+      "status": "success",
+      "attempts": 1,
+      "reused": false,
+      "origin": "ptc",
+      "rows": [
+        {
+          "symbol": "600519",
+          "year": 2025,
+          "revenue": 1180,
+          "profit": 84,
+          "assets": 3000
+        }
+      ],
+      "units": {
+        "revenue": {
+          "currency": "CNY",
+          "unit": "元",
+          "scale": 1
+        },
+        "profit": {
+          "currency": "CNY",
+          "unit": "元",
+          "scale": 1
+        },
+        "assets": {
+          "currency": "CNY",
+          "unit": "元",
+          "scale": 1
+        }
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "turn": 1,
+      "user_turn": 1,
+      "id": "call_00_3wO8eppz4ns2AYQS2Lir8305",
+      "name": "query_finance_data",
+      "args": {
+        "query": "查询贵州茅台（600519）2025年年度归母净利润、营业收入",
+        "limit": "5"
+      }
+    },
+    {
+      "turn": 2,
+      "user_turn": 1,
+      "id": "call_00_0KR1RHyrVXeU7LprBFuc2090",
+      "name": "execute_code",
+      "args": {
+        "code": "const r = await tools.call(\"query_finance_data\", {query: \"查询贵州茅台600519 2025年年度归母净利润\", limit: \"5\"}, \"q1\");\nreturn {summary: JSON.stringify(r), missing: []};",
+        "tools": [
+          "query_finance_data"
+        ]
+      }
+    },
+    {
+      "turn": 3,
+      "user_turn": 1,
+      "id": "call_00_qRZdocBMufK33o8DwiGj6838",
+      "name": "execute_code",
+      "args": {
+        "code": "const r = await tools.call(\"query_finance_data\", {query: \"查询贵州茅台600519 2025年营业收入、归母净利润、总资产\", limit: \"5\"}, \"q2\");\nreturn {summary: JSON.stringify(r), missing: []};",
+        "tools": [
+          "query_finance_data"
+        ]
+      }
+    }
+  ],
+  "sandbox": [
+    {
+      "type": "sandbox.started",
+      "sandbox_id": "dabdc49d-c5d3-4301-8ac8-284bc6613846",
+      "code": "export default async function({tools,input,materials,output,research}) {\nconst r = await tools.call(\"query_finance_data\", {query: \"查询贵州茅台600519 2025年年度归母净利润\", limit: \"5\"}, \"q1\");\nreturn {summary: JSON.stringify(r), missing: []};\n}",
+      "contracts": {
+        "query_finance_data": "11299e635b3b45599135972d47a9bdee3f9e3c890c056bc603e2ac71b316c3b9"
+      },
+      "image": "sha256:13845c7e0c634ef944d141b9181e00f1aea546806c1736d781b773b862e59fb3"
+    },
+    {
+      "type": "sandbox.finished",
+      "sandbox_id": "dabdc49d-c5d3-4301-8ac8-284bc6613846",
+      "envelope_recovery": null,
+      "elapsed_ms": 753,
+      "result": {
+        "summary": "{\"datas\":[{\"symbol\":\"600519\",\"year\":2025,\"profit\":84}],\"_attribution\":\"synthetic-p0\",\"synthetic\":true,\"units\":{\"profit\":{\"currency\":\"CNY\",\"unit\":\"元\",\"scale\":1}}}",
+        "missing": [],
+        "needs_planning": null
+      },
+      "submit_ms": 414,
+      "wait_ms": 339,
+      "business_timings": [
+        {
+          "tool": "query_finance_data",
+          "request_id": "q1",
+          "status": "ok",
+          "start_ms": 492,
+          "elapsed_ms": 93
+        }
+      ]
+    },
+    {
+      "type": "sandbox.cleaned",
+      "sandbox_id": "dabdc49d-c5d3-4301-8ac8-284bc6613846",
+      "elapsed_ms": 133
+    },
+    {
+      "type": "sandbox.started",
+      "sandbox_id": "e14457b3-3c4e-4ed0-948d-f26976a7896c",
+      "code": "export default async function({tools,input,materials,output,research}) {\nconst r = await tools.call(\"query_finance_data\", {query: \"查询贵州茅台600519 2025年营业收入、归母净利润、总资产\", limit: \"5\"}, \"q2\");\nreturn {summary: JSON.stringify(r), missing: []};\n}",
+      "contracts": {
+        "query_finance_data": "11299e635b3b45599135972d47a9bdee3f9e3c890c056bc603e2ac71b316c3b9"
+      },
+      "image": "sha256:13845c7e0c634ef944d141b9181e00f1aea546806c1736d781b773b862e59fb3"
+    },
+    {
+      "type": "sandbox.finished",
+      "sandbox_id": "e14457b3-3c4e-4ed0-948d-f26976a7896c",
+      "envelope_recovery": null,
+      "elapsed_ms": 652,
+      "result": {
+        "summary": "{\"datas\":[{\"symbol\":\"600519\",\"year\":2025,\"revenue\":1180,\"profit\":84,\"assets\":3000}],\"_attribution\":\"synthetic-p0\",\"synthetic\":true,\"units\":{\"revenue\":{\"currency\":\"CNY\",\"unit\":\"元\",\"scale\":1},\"profit\":{\"currency\":\"CNY\",\"unit\":\"元\",\"scale\":1},\"assets\":{\"currency\":\"CNY\",\"unit\":\"元\",\"scale\":1}}}",
+        "missing": [],
+        "needs_planning": null
+      },
+      "submit_ms": 403,
+      "wait_ms": 248,
+      "business_timings": [
+        {
+          "tool": "query_finance_data",
+          "request_id": "q2",
+          "status": "ok",
+          "start_ms": 405,
+          "elapsed_ms": 84
+        }
+      ]
+    },
+    {
+      "type": "sandbox.cleaned",
+      "sandbox_id": "e14457b3-3c4e-4ed0-948d-f26976a7896c",
+      "elapsed_ms": 129
+    }
+  ],
+  "usage": [
+    {
+      "attempt_id": "f5d81bfd-98f1-46d9-9ba8-353a23988ef9",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 12035,
+      "estimated_input_tokens": 4183,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 8279,
+      "input_error": 1203,
+      "input_tokens": 2980,
+      "output_tokens": 90,
+      "elapsed_ms": 454,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "441a777e-14f1-4cd5-b277-8ce4b97629f9",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 12597,
+      "estimated_input_tokens": 4370,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 8466,
+      "input_error": 1262,
+      "input_tokens": 3108,
+      "output_tokens": 128,
+      "elapsed_ms": 560,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "85fc7c7c-9721-475a-9d24-f0a81f523b3f",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 13524,
+      "estimated_input_tokens": 4679,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 8775,
+      "input_error": 1345,
+      "input_tokens": 3334,
+      "output_tokens": 261,
+      "elapsed_ms": 1261,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "8b968c8d-e55b-41c7-8823-ffaa53a10a14",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 15253,
+      "estimated_input_tokens": 5255,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 9351,
+      "input_error": 1504,
+      "input_tokens": 3751,
+      "output_tokens": 220,
+      "elapsed_ms": 1093,
+      "user_turn": 1
+    }
+  ],
+  "requests": 4,
+  "tokens": 13872,
+  "answer": "{\"rows\": [{\"symbol\": \"600519\", \"year\": 2025, \"profit\": 84}]}",
+  "feedback": [
+    {
+      "id": "call_00_3wO8eppz4ns2AYQS2Lir8305",
+      "content": "{\"status\": \"error\", \"error\": \"upstream_timeout\", \"data\": {\"message\": \"请求超时\"}}"
+    },
+    {
+      "id": "call_00_0KR1RHyrVXeU7LprBFuc2090",
+      "content": "{\"summary\": \"{\\\"datas\\\":[{\\\"symbol\\\":\\\"600519\\\",\\\"year\\\":2025,\\\"profit\\\":84}],\\\"_attribution\\\":\\\"synthetic-p0\\\",\\\"synthetic\\\":true,\\\"units\\\":{\\\"profit\\\":{\\\"currency\\\":\\\"CNY\\\",\\\"unit\\\":\\\"元\\\",\\\"scale\\\":1}}}\", \"missing\": [], \"needs_planning\": null}"
+    },
+    {
+      "id": "call_00_qRZdocBMufK33o8DwiGj6838",
+      "content": "{\"summary\": \"{\\\"datas\\\":[{\\\"symbol\\\":\\\"600519\\\",\\\"year\\\":2025,\\\"revenue\\\":1180,\\\"profit\\\":84,\\\"assets\\\":3000}],\\\"_attribution\\\":\\\"synthetic-p0\\\",\\\"synthetic\\\":true,\\\"units\\\":{\\\"revenue\\\":{\\\"currency\\\":\\\"CNY\\\",\\\"unit\\\":\\\"元\\\",\\\"scale\\\":1},\\\"profit\\\":{\\\"currency\\\":\\\"CNY\\\",\\\"unit\\\":\\\"元\\\",\\\"scale\\\":1},\\\"assets\\\":{\\\"currency\\\":\\\"CNY\\\",\\\"unit\\\":\\\"元\\\",\\\"scale\\\":1}}}\", \"missing\": [], \"needs_planning\": null}"
+    }
+  ],
+  "faults": [
+    {
+      "fault": "J01",
+      "logical": "execution:01a26c57-8d19-7f3d-ab15-a7172d2e3f4c:1:1:call_00_3wO8eppz4ns2AYQS2Lir8305",
+      "tool": "query_finance_data",
+      "effect": "timeout"
+    }
+  ],
+  "file_events": [],
+  "files": {},
+  "answers": [
+    "{\"rows\": [{\"symbol\": \"600519\", \"year\": 2025, \"profit\": 84}]}"
+  ],
+  "timing": {
+    "version": 1,
+    "spans": [
+      {
+        "stage": "create_owner",
+        "start_ms": 0.229,
+        "duration_ms": 261.634,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_load",
+        "start_ms": 277.66,
+        "duration_ms": 390.968,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_load",
+        "start_ms": 668.657,
+        "duration_ms": 6.208,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 674.939,
+        "duration_ms": 7.762,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 709.975,
+        "duration_ms": 7.705,
+        "ok": true
+      },
+      {
+        "stage": "budget_reserve",
+        "start_ms": 753.395,
+        "duration_ms": 13.972,
+        "ok": true
+      },
+      {
+        "stage": "model",
+        "start_ms": 767.712,
+        "duration_ms": 454.302,
+        "ok": true
+      },
+      {
+        "stage": "budget_settle",
+        "start_ms": 1222.641,
+        "duration_ms": 6.867,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 1245.149,
+        "duration_ms": 7.021,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 1336.037,
+        "duration_ms": 7.216,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 1351.99,
+        "duration_ms": 7.785,
+        "ok": true
+      },
+      {
+        "stage": "budget_reserve",
+        "start_ms": 1391.627,
+        "duration_ms": 13.337,
+        "ok": true
+      },
+      {
+        "stage": "model",
+        "start_ms": 1405.239,
+        "duration_ms": 560.316,
+        "ok": true
+      },
+      {
+        "stage": "budget_settle",
+        "start_ms": 1966.113,
+        "duration_ms": 9.974,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 1996.532,
+        "duration_ms": 9.744,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 3102.913,
+        "duration_ms": 10.645,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 3127.571,
+        "duration_ms": 9.57,
+        "ok": true
+      },
+      {
+        "stage": "budget_reserve",
+        "start_ms": 3179.141,
+        "duration_ms": 16.994,
+        "ok": true
+      },
+      {
+        "stage": "model",
+        "start_ms": 3196.611,
+        "duration_ms": 1261.352,
+        "ok": true
+      },
+      {
+        "stage": "budget_settle",
+        "start_ms": 4458.199,
+        "duration_ms": 7.403,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 4476.986,
+        "duration_ms": 5.866,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 5401.388,
+        "duration_ms": 10.383,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 5422.73,
+        "duration_ms": 10.135,
+        "ok": true
+      },
+      {
+        "stage": "budget_reserve",
+        "start_ms": 5475.601,
+        "duration_ms": 17.42,
+        "ok": true
+      },
+      {
+        "stage": "model",
+        "start_ms": 5493.363,
+        "duration_ms": 1092.553,
+        "ok": true
+      },
+      {
+        "stage": "budget_settle",
+        "start_ms": 6586.19,
+        "duration_ms": 10.326,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 6611.055,
+        "duration_ms": 6.667,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 6634.093,
+        "duration_ms": 6.529,
+        "ok": true
+      },
+      {
+        "stage": "finalize",
+        "start_ms": 6641.554,
+        "duration_ms": 27.156,
+        "ok": true
+      },
+      {
+        "stage": "program_cleanup",
+        "start_ms": 6668.744,
+        "duration_ms": 0.005,
+        "ok": true
+      },
+      {
+        "stage": "shutdown",
+        "start_ms": 6668.881,
+        "duration_ms": 0.127,
+        "ok": true
+      }
+    ],
+    "totals_ms": {
+      "create_owner": 261.634,
+      "checkpoint_load": 397.176,
+      "checkpoint_commit": 107.028,
+      "budget_reserve": 61.723,
+      "model": 3368.523,
+      "budget_settle": 34.57,
+      "finalize": 27.156,
+      "program_cleanup": 0.005,
+      "shutdown": 0.127
+    },
+    "initialization_ms": 267.009,
+    "runner_ms": 6669.015,
+    "sandbox_ms": {
+      "submit": 817,
+      "wait": 587,
+      "cleanup": 262,
+      "cleanup_failures": 0
+    }
+  },
+  "budget_events": [],
+  "delivery_version": "rows.1",
+  "delivery_notes": "数据来自合成快照财务接口（query_finance_data，返回 units: CNY, scale=1，即单位为元）：2025年归母净利润 profit=84 元，同批返回营业收入 1180 元、总资产 3000 元，数值口径一致。按题目要求以元为单位保持原始精度、不做万元/亿元换算；合成数据量级不代表真实公司规模。首次直查因上游超时失败，重试后取得上述回执。",
+  "budget_summary": {
+    "samples": 4,
+    "actual_input": 13173,
+    "estimated_input": 18487,
+    "ratio": 1.4034008957716542,
+    "mean_absolute_error": 1328.5,
+    "underestimates": 0,
+    "max_underestimate": 0,
+    "reserved": 34871,
+    "original_reserved": 69793
+  },
+  "observed_fault": true,
+  "elapsed_ms": 6407,
+  "wall_ms": 6670
+}

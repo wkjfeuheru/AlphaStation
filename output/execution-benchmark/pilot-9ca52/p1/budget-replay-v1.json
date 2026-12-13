@@ -1,0 +1,569 @@
+{
+  "offline": true,
+  "model_requests_added": 0,
+  "estimator": "deepseek_flash_high_bytes_div3_v1",
+  "assumption": "legacy reserved = UTF-8 bytes + 256 + 4096; settled attempts only",
+  "summary": {
+    "samples": 55,
+    "actual_input": 236985,
+    "estimated_input": 324376,
+    "ratio": 1.3687617359748507,
+    "mean_absolute_error": 1588.9272727272728,
+    "underestimates": 0,
+    "max_underestimate": 0,
+    "reserved": 549656,
+    "original_reserved": 1170200
+  },
+  "requests": [
+    {
+      "case_id": "A01",
+      "request": 1,
+      "window_input_bound": 9790,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 2429,
+      "output_tokens": 114,
+      "estimated_input_tokens": 3434,
+      "input_error": 1005
+    },
+    {
+      "case_id": "A01",
+      "request": 2,
+      "window_input_bound": 11296,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 2759,
+      "output_tokens": 78,
+      "estimated_input_tokens": 3936,
+      "input_error": 1177
+    },
+    {
+      "case_id": "A01",
+      "request": 3,
+      "window_input_bound": 14567,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 3669,
+      "output_tokens": 159,
+      "estimated_input_tokens": 5027,
+      "input_error": 1358
+    },
+    {
+      "case_id": "A01",
+      "request": 4,
+      "window_input_bound": 15439,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 3898,
+      "output_tokens": 990,
+      "estimated_input_tokens": 5317,
+      "input_error": 1419
+    },
+    {
+      "case_id": "B01",
+      "request": 1,
+      "window_input_bound": 9783,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 2429,
+      "output_tokens": 99,
+      "estimated_input_tokens": 3432,
+      "input_error": 1003
+    },
+    {
+      "case_id": "B01",
+      "request": 2,
+      "window_input_bound": 20681,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 5137,
+      "output_tokens": 42,
+      "estimated_input_tokens": 7065,
+      "input_error": 1928
+    },
+    {
+      "case_id": "B01",
+      "request": 3,
+      "window_input_bound": 22346,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 5585,
+      "output_tokens": 69,
+      "estimated_input_tokens": 7620,
+      "input_error": 2035
+    },
+    {
+      "case_id": "B01",
+      "request": 4,
+      "window_input_bound": 22911,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 5725,
+      "output_tokens": 68,
+      "estimated_input_tokens": 7808,
+      "input_error": 2083
+    },
+    {
+      "case_id": "C01",
+      "request": 1,
+      "window_input_bound": 9821,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 2443,
+      "output_tokens": 79,
+      "estimated_input_tokens": 3445,
+      "input_error": 1002
+    },
+    {
+      "case_id": "C01",
+      "request": 2,
+      "window_input_bound": 10611,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 2623,
+      "output_tokens": 42,
+      "estimated_input_tokens": 3708,
+      "input_error": 1085
+    },
+    {
+      "case_id": "C01",
+      "request": 3,
+      "window_input_bound": 12292,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 3095,
+      "output_tokens": 74,
+      "estimated_input_tokens": 4268,
+      "input_error": 1173
+    },
+    {
+      "case_id": "C01",
+      "request": 4,
+      "window_input_bound": 12904,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 3263,
+      "output_tokens": 311,
+      "estimated_input_tokens": 4472,
+      "input_error": 1209
+    },
+    {
+      "case_id": "C01",
+      "request": 5,
+      "window_input_bound": 14544,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 3689,
+      "output_tokens": 523,
+      "estimated_input_tokens": 5019,
+      "input_error": 1330
+    },
+    {
+      "case_id": "C01",
+      "request": 6,
+      "window_input_bound": 16839,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 4262,
+      "output_tokens": 477,
+      "estimated_input_tokens": 5784,
+      "input_error": 1522
+    },
+    {
+      "case_id": "C01",
+      "request": 7,
+      "window_input_bound": 20389,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 5106,
+      "output_tokens": 452,
+      "estimated_input_tokens": 6967,
+      "input_error": 1861
+    },
+    {
+      "case_id": "D01",
+      "request": 1,
+      "window_input_bound": 9915,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 2459,
+      "output_tokens": 83,
+      "estimated_input_tokens": 3476,
+      "input_error": 1017
+    },
+    {
+      "case_id": "D01",
+      "request": 2,
+      "window_input_bound": 10739,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 2643,
+      "output_tokens": 42,
+      "estimated_input_tokens": 3751,
+      "input_error": 1108
+    },
+    {
+      "case_id": "D01",
+      "request": 3,
+      "window_input_bound": 12420,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 3115,
+      "output_tokens": 79,
+      "estimated_input_tokens": 4311,
+      "input_error": 1196
+    },
+    {
+      "case_id": "D01",
+      "request": 4,
+      "window_input_bound": 13031,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 3278,
+      "output_tokens": 1287,
+      "estimated_input_tokens": 4515,
+      "input_error": 1237
+    },
+    {
+      "case_id": "D01",
+      "request": 5,
+      "window_input_bound": 18769,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 4678,
+      "output_tokens": 368,
+      "estimated_input_tokens": 6427,
+      "input_error": 1749
+    },
+    {
+      "case_id": "D01",
+      "request": 6,
+      "window_input_bound": 20315,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 5132,
+      "output_tokens": 438,
+      "estimated_input_tokens": 6943,
+      "input_error": 1811
+    },
+    {
+      "case_id": "D02",
+      "request": 1,
+      "window_input_bound": 10057,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 2503,
+      "output_tokens": 97,
+      "estimated_input_tokens": 3523,
+      "input_error": 1020
+    },
+    {
+      "case_id": "D02",
+      "request": 2,
+      "window_input_bound": 25023,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 6238,
+      "output_tokens": 134,
+      "estimated_input_tokens": 8512,
+      "input_error": 2274
+    },
+    {
+      "case_id": "D02",
+      "request": 3,
+      "window_input_bound": 27030,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 6802,
+      "output_tokens": 101,
+      "estimated_input_tokens": 9181,
+      "input_error": 2379
+    },
+    {
+      "case_id": "D02",
+      "request": 4,
+      "window_input_bound": 27904,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 7060,
+      "output_tokens": 614,
+      "estimated_input_tokens": 9472,
+      "input_error": 2412
+    },
+    {
+      "case_id": "D02",
+      "request": 5,
+      "window_input_bound": 30743,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 7784,
+      "output_tokens": 921,
+      "estimated_input_tokens": 10419,
+      "input_error": 2635
+    },
+    {
+      "case_id": "D02",
+      "request": 6,
+      "window_input_bound": 35154,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 8820,
+      "output_tokens": 867,
+      "estimated_input_tokens": 11889,
+      "input_error": 3069
+    },
+    {
+      "case_id": "E01",
+      "request": 1,
+      "window_input_bound": 10105,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 2505,
+      "output_tokens": 139,
+      "estimated_input_tokens": 3539,
+      "input_error": 1034
+    },
+    {
+      "case_id": "E01",
+      "request": 2,
+      "window_input_bound": 15726,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 3889,
+      "output_tokens": 49,
+      "estimated_input_tokens": 5413,
+      "input_error": 1524
+    },
+    {
+      "case_id": "E01",
+      "request": 3,
+      "window_input_bound": 17425,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 4368,
+      "output_tokens": 82,
+      "estimated_input_tokens": 5979,
+      "input_error": 1611
+    },
+    {
+      "case_id": "E01",
+      "request": 4,
+      "window_input_bound": 18513,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 4698,
+      "output_tokens": 1992,
+      "estimated_input_tokens": 6342,
+      "input_error": 1644
+    },
+    {
+      "case_id": "E01",
+      "request": 5,
+      "window_input_bound": 27677,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 6938,
+      "output_tokens": 924,
+      "estimated_input_tokens": 9397,
+      "input_error": 2459
+    },
+    {
+      "case_id": "E01",
+      "request": 6,
+      "window_input_bound": 32328,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 8282,
+      "output_tokens": 334,
+      "estimated_input_tokens": 10947,
+      "input_error": 2665
+    },
+    {
+      "case_id": "F01",
+      "request": 1,
+      "window_input_bound": 10083,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 2511,
+      "output_tokens": 51,
+      "estimated_input_tokens": 3532,
+      "input_error": 1021
+    },
+    {
+      "case_id": "F01",
+      "request": 2,
+      "window_input_bound": 10818,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 2663,
+      "output_tokens": 42,
+      "estimated_input_tokens": 3777,
+      "input_error": 1114
+    },
+    {
+      "case_id": "F01",
+      "request": 3,
+      "window_input_bound": 12499,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 3135,
+      "output_tokens": 279,
+      "estimated_input_tokens": 4337,
+      "input_error": 1202
+    },
+    {
+      "case_id": "F01",
+      "request": 4,
+      "window_input_bound": 14347,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 3666,
+      "output_tokens": 917,
+      "estimated_input_tokens": 4953,
+      "input_error": 1287
+    },
+    {
+      "case_id": "F01",
+      "request": 5,
+      "window_input_bound": 19483,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 5145,
+      "output_tokens": 410,
+      "estimated_input_tokens": 6665,
+      "input_error": 1520
+    },
+    {
+      "case_id": "G01",
+      "request": 1,
+      "window_input_bound": 9385,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 2331,
+      "output_tokens": 402,
+      "estimated_input_tokens": 3299,
+      "input_error": 968
+    },
+    {
+      "case_id": "G01",
+      "request": 2,
+      "window_input_bound": 11476,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 2807,
+      "output_tokens": 76,
+      "estimated_input_tokens": 3996,
+      "input_error": 1189
+    },
+    {
+      "case_id": "G01",
+      "request": 3,
+      "window_input_bound": 21767,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 5377,
+      "output_tokens": 97,
+      "estimated_input_tokens": 7427,
+      "input_error": 2050
+    },
+    {
+      "case_id": "G01",
+      "request": 4,
+      "window_input_bound": 23654,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 5904,
+      "output_tokens": 110,
+      "estimated_input_tokens": 8056,
+      "input_error": 2152
+    },
+    {
+      "case_id": "G01",
+      "request": 5,
+      "window_input_bound": 24400,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 6107,
+      "output_tokens": 887,
+      "estimated_input_tokens": 8304,
+      "input_error": 2197
+    },
+    {
+      "case_id": "H01",
+      "request": 1,
+      "window_input_bound": 9270,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 2299,
+      "output_tokens": 613,
+      "estimated_input_tokens": 3261,
+      "input_error": 962
+    },
+    {
+      "case_id": "I01",
+      "request": 1,
+      "window_input_bound": 9306,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 2307,
+      "output_tokens": 673,
+      "estimated_input_tokens": 3273,
+      "input_error": 966
+    },
+    {
+      "case_id": "J01",
+      "request": 1,
+      "window_input_bound": 9790,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 2429,
+      "output_tokens": 56,
+      "estimated_input_tokens": 3434,
+      "input_error": 1005
+    },
+    {
+      "case_id": "J01",
+      "request": 2,
+      "window_input_bound": 15381,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 3800,
+      "output_tokens": 49,
+      "estimated_input_tokens": 5298,
+      "input_error": 1498
+    },
+    {
+      "case_id": "J01",
+      "request": 3,
+      "window_input_bound": 17080,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 4279,
+      "output_tokens": 79,
+      "estimated_input_tokens": 5864,
+      "input_error": 1585
+    },
+    {
+      "case_id": "J10",
+      "request": 1,
+      "window_input_bound": 10220,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 2538,
+      "output_tokens": 137,
+      "estimated_input_tokens": 3578,
+      "input_error": 1040
+    },
+    {
+      "case_id": "J10",
+      "request": 2,
+      "window_input_bound": 15929,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 3920,
+      "output_tokens": 161,
+      "estimated_input_tokens": 5481,
+      "input_error": 1561
+    },
+    {
+      "case_id": "J10",
+      "request": 3,
+      "window_input_bound": 18002,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 4511,
+      "output_tokens": 171,
+      "estimated_input_tokens": 6172,
+      "input_error": 1661
+    },
+    {
+      "case_id": "J10",
+      "request": 4,
+      "window_input_bound": 18922,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 4734,
+      "output_tokens": 384,
+      "estimated_input_tokens": 6478,
+      "input_error": 1744
+    },
+    {
+      "case_id": "J10",
+      "request": 5,
+      "window_input_bound": 21364,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 5384,
+      "output_tokens": 473,
+      "estimated_input_tokens": 7292,
+      "input_error": 1908
+    },
+    {
+      "case_id": "J10",
+      "request": 6,
+      "window_input_bound": 23775,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 5985,
+      "output_tokens": 1300,
+      "estimated_input_tokens": 8096,
+      "input_error": 2111
+    },
+    {
+      "case_id": "J10",
+      "request": 7,
+      "window_input_bound": 30882,
+      "reserved_output_tokens": 4096,
+      "input_tokens": 7849,
+      "output_tokens": 234,
+      "estimated_input_tokens": 10465,
+      "input_error": 2616
+    }
+  ]
+}

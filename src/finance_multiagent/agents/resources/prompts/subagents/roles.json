@@ -1,0 +1,202 @@
+[
+  {
+    "id": "data_researcher",
+    "name": "数据研究员",
+    "description": "核查资料来源、时点、口径与缺口；可在工作副本上整理、校验和批处理，保留原始材料及来源。",
+    "instructions_ref": "data_researcher.md",
+    "version": "2.1.0",
+    "enabled": true,
+    "tools": [
+      "read",
+      "write",
+      "edit",
+      "bash",
+      "iwencai::query_market_data",
+      "iwencai::query_industry_data",
+      "iwencai::query_finance_data",
+      "iwencai::query_macro_data",
+      "iwencai::query_index_data",
+      "iwencai::query_fund_data",
+      "iwencai::query_futures_data",
+      "iwencai::query_insresearch_data",
+      "iwencai::query_event_data",
+      "iwencai::query_business_data",
+      "iwencai::query_management_data",
+      "iwencai::query_basicinfo_data",
+      "iwencai::select_astock",
+      "iwencai::select_etf",
+      "iwencai::select_cb",
+      "iwencai::select_fund",
+      "iwencai::select_fundcompany",
+      "iwencai::select_fundmanager",
+      "iwencai::select_futures",
+      "iwencai::select_sector",
+      "iwencai::select_hkstock",
+      "iwencai::select_usstock",
+      "iwencai::search_news",
+      "iwencai::search_announcements",
+      "iwencai::search_reports"
+    ],
+    "skills": [
+      "evidence_research"
+    ]
+  },
+  {
+    "id": "financial_analyst",
+    "name": "财务分析师",
+    "description": "研究公司业务结构、商业模式与治理，解读财报、公告和计算产物；结合行业对照区分经营事实、管理层表述和分析判断。",
+    "instructions_ref": "financial_analyst.md",
+    "version": "1.2.0",
+    "enabled": true,
+    "tools": [
+      "read",
+      "write",
+      "edit",
+      "bash",
+      "iwencai::query_finance_data",
+      "iwencai::query_industry_data",
+      "iwencai::query_insresearch_data",
+      "iwencai::query_event_data",
+      "iwencai::query_business_data",
+      "iwencai::query_management_data",
+      "iwencai::query_basicinfo_data",
+      "iwencai::search_announcements",
+      "iwencai::search_reports",
+      "execute_code"
+    ],
+    "skills": [
+      "financial_analysis",
+      "company_research"
+    ]
+  },
+  {
+    "id": "industry_analyst",
+    "name": "行业分析师",
+    "description": "研究宏观指标、产业结构、竞争、供需和政策，核验宏观到行业及公司的传导路径；记录事实来源、计算与推断条件。",
+    "instructions_ref": "industry_analyst.md",
+    "version": "2.2.0",
+    "enabled": true,
+    "tools": [
+      "read",
+      "write",
+      "edit",
+      "bash",
+      "iwencai::query_industry_data",
+      "iwencai::query_macro_data",
+      "iwencai::query_futures_data",
+      "iwencai::query_event_data",
+      "iwencai::query_business_data",
+      "iwencai::query_basicinfo_data",
+      "iwencai::select_sector",
+      "iwencai::search_news",
+      "iwencai::search_announcements",
+      "iwencai::search_reports"
+    ],
+    "skills": [
+      "industry_research",
+      "macro_research"
+    ]
+  },
+  {
+    "id": "valuation_analyst",
+    "name": "估值分析师",
+    "description": "解释估值指标与模型结果，明确资本成本及假设；可使用 Bash 建模、重算和敏感性分析。",
+    "instructions_ref": "valuation_analyst.md",
+    "version": "1.1.0",
+    "enabled": true,
+    "tools": [
+      "read",
+      "write",
+      "edit",
+      "bash",
+      "iwencai::query_market_data",
+      "iwencai::query_industry_data",
+      "iwencai::query_finance_data",
+      "iwencai::query_insresearch_data",
+      "iwencai::query_business_data",
+      "iwencai::query_basicinfo_data",
+      "iwencai::select_astock",
+      "iwencai::select_hkstock",
+      "iwencai::select_usstock",
+      "iwencai::search_announcements",
+      "iwencai::search_reports",
+      "execute_code"
+    ],
+    "skills": [
+      "financial_modeling"
+    ]
+  },
+  {
+    "id": "quantitative_analyst",
+    "name": "定量分析员",
+    "description": "核对标的、单位和期间，通过离线 Bash 执行 Python 或其他预装工具进行定量分析，保留输入输出与计算记录。",
+    "instructions_ref": "quantitative_analyst.md",
+    "version": "1.1.0",
+    "enabled": true,
+    "tools": [
+      "read",
+      "write",
+      "edit",
+      "bash",
+      "iwencai::query_market_data",
+      "iwencai::query_industry_data",
+      "iwencai::query_finance_data",
+      "iwencai::query_macro_data",
+      "iwencai::query_index_data",
+      "iwencai::query_fund_data",
+      "iwencai::query_futures_data",
+      "iwencai::query_insresearch_data",
+      "iwencai::query_event_data",
+      "iwencai::query_basicinfo_data",
+      "iwencai::select_astock",
+      "iwencai::select_etf",
+      "iwencai::select_cb",
+      "iwencai::select_fund",
+      "iwencai::select_fundcompany",
+      "iwencai::select_fundmanager",
+      "iwencai::select_futures",
+      "iwencai::select_sector",
+      "iwencai::select_hkstock",
+      "iwencai::select_usstock",
+      "execute_code"
+    ],
+    "skills": [
+      "financial_modeling"
+    ]
+  },
+  {
+    "id": "reviewer",
+    "name": "质量审核员",
+    "description": "核验冻结材料的数字、引用和溯源；可在工作副本上复核，使用 review.check 记录确定性检查，不改写送审原文。",
+    "instructions_ref": "reviewer.md",
+    "version": "2.1.0",
+    "enabled": true,
+    "tools": [
+      "read",
+      "write",
+      "edit",
+      "bash",
+      "review.check"
+    ],
+    "skills": [
+      "research_review"
+    ]
+  },
+  {
+    "id": "risk",
+    "name": "风险审查员",
+    "description": "独立审查冻结材料的逻辑、证据和表达边界；可在工作副本上计算复核，提交可定位意见，不改写送审原文。",
+    "instructions_ref": "risk.md",
+    "version": "2.1.0",
+    "enabled": true,
+    "tools": [
+      "read",
+      "write",
+      "edit",
+      "bash"
+    ],
+    "skills": [
+      "research_review"
+    ]
+  }
+]

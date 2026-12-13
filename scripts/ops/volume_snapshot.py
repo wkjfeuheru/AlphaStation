@@ -237,4 +237,6 @@ def main(action):
 
 
 if __name__ == "__main__":
+    from finance_multiagent.composition.agents import initialize
+    initialize()
     print(json.dumps(main(sys.argv[1])), flush=True)

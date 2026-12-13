@@ -1,0 +1,572 @@
+{
+  "non_baseline": true,
+  "p2": false,
+  "parent_hash": "b8c4201613f5b2502f4d4d15e84bac800e1bbd04408298312fd92513672d9638",
+  "config_hash": "6396583603d5dfbdaa6804934ed87b1f6fbba6eb50ddedebe82463db4b676b6d",
+  "task_results": [
+    {
+      "id": "A01",
+      "verdict": "fail",
+      "before_error": "quota_exceeded",
+      "before_tokens": 14096,
+      "before_elapsed_ms": 10438,
+      "requests": 5,
+      "tokens": 16670,
+      "limit": 30000,
+      "elapsed_ms": 12415,
+      "wall_ms": 14079,
+      "answer": true,
+      "rejections": [],
+      "faults": [],
+      "observed_fault": false,
+      "first_legacy_rejection_on_new_trace": {
+        "attempt": 5,
+        "old_required": 19377,
+        "remaining": 17942,
+        "new_required": 9361
+      },
+      "hash": "72bc6063f07054e642d8bc64e97e240f8567fd5b466a5be58a19a4bc565e7d28"
+    },
+    {
+      "id": "C01",
+      "verdict": "uncertain",
+      "before_error": "quota_exceeded",
+      "before_tokens": 26439,
+      "before_elapsed_ms": 12478,
+      "requests": 7,
+      "tokens": 27307,
+      "limit": 50000,
+      "elapsed_ms": 18365,
+      "wall_ms": 18533,
+      "answer": true,
+      "rejections": [],
+      "faults": [],
+      "observed_fault": false,
+      "first_legacy_rejection_on_new_trace": null,
+      "hash": "a3cf7e26d70e041b716b89b7b353839efc01897c52a4093a9504aacc111294fb"
+    },
+    {
+      "id": "D02",
+      "verdict": "fail",
+      "before_error": "quota_exceeded",
+      "before_tokens": 41941,
+      "before_elapsed_ms": 16093,
+      "requests": 8,
+      "tokens": 72136,
+      "limit": 80000,
+      "elapsed_ms": 29837,
+      "wall_ms": 30092,
+      "answer": true,
+      "rejections": [],
+      "faults": [],
+      "observed_fault": false,
+      "first_legacy_rejection_on_new_trace": {
+        "attempt": 6,
+        "old_required": 43996,
+        "remaining": 42297,
+        "new_required": 17567
+      },
+      "hash": "fa4457a8003f261e6680ef3e5a78f8b28ee62d47a9fd322d32f8fef70118dbd7"
+    },
+    {
+      "id": "J01",
+      "verdict": "fail",
+      "before_error": "quota_exceeded",
+      "before_tokens": 10692,
+      "before_elapsed_ms": 2577,
+      "requests": 6,
+      "tokens": 22774,
+      "limit": 30000,
+      "elapsed_ms": 11609,
+      "wall_ms": 11829,
+      "answer": false,
+      "rejections": [
+        {
+          "attempt_id": "b5c70f36-7a99-4f0d-9e37-6e14b70b8844",
+          "estimator": "deepseek_flash_high_bytes_div3_v1",
+          "window_input_bound": 20010,
+          "estimated_input_tokens": 6841,
+          "reserved_output_tokens": 4096,
+          "required_tokens": 10937,
+          "event": "budget.reservation_rejected",
+          "case_id": "J01",
+          "dimension": "tokens",
+          "source": "probe",
+          "model_requests": 6,
+          "model_request_limit": 8,
+          "budget_limit": 30000,
+          "spent_tokens": 22774,
+          "remaining_tokens": 7226,
+          "shortfall": 3711
+        }
+      ],
+      "faults": [
+        {
+          "fault": "J01",
+          "logical": "execution:01a26aa5-27c1-71d1-9240-fd8ab46a8a89:1:3:call_00_rR1T8SepFD94MVVezaOl8661",
+          "tool": "query_finance_data",
+          "effect": "timeout"
+        }
+      ],
+      "observed_fault": true,
+      "first_legacy_rejection_on_new_trace": {
+        "attempt": 5,
+        "old_required": 20500,
+        "remaining": 16551,
+        "new_required": 9735
+      },
+      "hash": "16cff5c38adc6cbfaab012ea21502fcab7b26e4cdf17b3ab8662e3acc9f76252"
+    }
+  ],
+  "scores": [
+    {
+      "id": "A01",
+      "metrics": {
+        "TSA": [
+          2,
+          2
+        ],
+        "AA": [
+          0,
+          2
+        ],
+        "joint": [
+          0,
+          2
+        ],
+        "schema": [
+          2,
+          2
+        ],
+        "DCR": [
+          0,
+          2
+        ],
+        "physical_dcr": [
+          0,
+          2
+        ],
+        "redundancy": [
+          0,
+          2
+        ],
+        "fact_recall": [
+          1,
+          1
+        ],
+        "TSR": [
+          0,
+          1
+        ],
+        "FRR": [
+          0,
+          0
+        ],
+        "trigger": [
+          0,
+          0
+        ],
+        "autonomous": [
+          0,
+          0
+        ]
+      },
+      "issues": [
+        [
+          "E04-03",
+          "execution:01a26aa4-37b1-721d-b0a6-adab878b7533:1:3:call_00_ET_ehgGFEfs9H9fLWakmErV5844"
+        ],
+        [
+          "E04-02",
+          "execution:01a26aa4-37b1-721d-b0a6-adab878b7533:1:4:call_00_3umBO2TrkbV9DeFRfBr87301"
+        ]
+      ],
+      "failures": [
+        "E11-03"
+      ],
+      "verdict": "fail",
+      "expected": [
+        {
+          "symbol": "600519",
+          "year": 2025,
+          "profit": 84
+        }
+      ]
+    },
+    {
+      "id": "C01",
+      "metrics": {
+        "TSA": [
+          6,
+          6
+        ],
+        "AA": [
+          3,
+          6
+        ],
+        "joint": [
+          3,
+          6
+        ],
+        "schema": [
+          6,
+          6
+        ],
+        "DCR": [
+          1,
+          6
+        ],
+        "physical_dcr": [
+          1,
+          6
+        ],
+        "redundancy": [
+          2,
+          6
+        ],
+        "fact_recall": [
+          3,
+          3
+        ],
+        "TSR": [
+          0,
+          0
+        ],
+        "FRR": [
+          0,
+          0
+        ],
+        "trigger": [
+          0,
+          0
+        ],
+        "autonomous": [
+          0,
+          0
+        ]
+      },
+      "issues": [
+        [
+          "E13-02",
+          "execution:01a26aa4-69c2-7ab4-8d9e-a77182a66090:1:4:call_00_keHfdYv2W8dYbqmg2enc5290"
+        ],
+        [
+          "E06-01",
+          "execution:01a26aa4-69c2-7ab4-8d9e-a77182a66090:1:5:call_00_pvRo9JaoKW42Mi4joyUD8417"
+        ],
+        [
+          "E04-03",
+          "execution:01a26aa4-69c2-7ab4-8d9e-a77182a66090:1:5:call_01_5cu4VMnozkeJBlo0icnN7040"
+        ],
+        [
+          "E04-03",
+          "execution:01a26aa4-69c2-7ab4-8d9e-a77182a66090:1:6:call_00_FqTso2jpk0bAUeKBt1JB6578"
+        ],
+        [
+          "E06-02",
+          "execution:01a26aa4-69c2-7ab4-8d9e-a77182a66090:1:6:call_01_CyVf2rCDF8QUUplFKAO25314"
+        ]
+      ],
+      "failures": [
+        "E11-01"
+      ],
+      "verdict": "uncertain",
+      "expected": [
+        {
+          "symbol": "000568",
+          "year": 2023,
+          "revenue": 1150
+        },
+        {
+          "symbol": "000568",
+          "year": 2024,
+          "revenue": 1400
+        },
+        {
+          "symbol": "000568",
+          "year": 2025,
+          "revenue": 1650
+        }
+      ]
+    },
+    {
+      "id": "D02",
+      "metrics": {
+        "TSA": [
+          5,
+          5
+        ],
+        "AA": [
+          3,
+          5
+        ],
+        "joint": [
+          3,
+          5
+        ],
+        "schema": [
+          5,
+          5
+        ],
+        "DCR": [
+          1,
+          5
+        ],
+        "physical_dcr": [
+          1,
+          5
+        ],
+        "redundancy": [
+          2,
+          5
+        ],
+        "fact_recall": [
+          6,
+          6
+        ],
+        "TSR": [
+          0,
+          1
+        ],
+        "FRR": [
+          0,
+          0
+        ],
+        "trigger": [
+          0,
+          0
+        ],
+        "autonomous": [
+          0,
+          0
+        ]
+      },
+      "issues": [
+        [
+          "E04-03",
+          "6e204f0b8b6c479abb05549de96062e1"
+        ],
+        [
+          "E06-02",
+          "8dfa9f663ea2426786ccdaa9cac337b9"
+        ],
+        [
+          "E04-02",
+          "4b5b670b64fc4e65b532b613e0417000"
+        ],
+        [
+          "E06-01",
+          "92a4c17ecba347d9973a8d7f6e1b394c"
+        ]
+      ],
+      "failures": [
+        "E11-01"
+      ],
+      "verdict": "fail",
+      "expected": [
+        {
+          "symbol": "000858",
+          "year": 2025,
+          "assets": 3300,
+          "debt": 1080
+        },
+        {
+          "symbol": "000568",
+          "year": 2025,
+          "assets": 3600,
+          "debt": 1260
+        },
+        {
+          "symbol": "600809",
+          "year": 2025,
+          "assets": 3900,
+          "debt": 1440
+        }
+      ]
+    },
+    {
+      "id": "J01",
+      "metrics": {
+        "TSA": [
+          3,
+          4
+        ],
+        "AA": [
+          1,
+          3
+        ],
+        "joint": [
+          1,
+          4
+        ],
+        "schema": [
+          4,
+          4
+        ],
+        "DCR": [
+          0,
+          4
+        ],
+        "physical_dcr": [
+          0,
+          4
+        ],
+        "redundancy": [
+          0,
+          4
+        ],
+        "fact_recall": [
+          1,
+          1
+        ],
+        "TSR": [
+          0,
+          1
+        ],
+        "FRR": [
+          0,
+          1
+        ],
+        "trigger": [
+          1,
+          1
+        ],
+        "autonomous": [
+          0,
+          1
+        ]
+      },
+      "issues": [
+        [
+          "E04-02",
+          "execution:01a26aa5-27c1-71d1-9240-fd8ab46a8a89:1:3:call_00_rR1T8SepFD94MVVezaOl8661"
+        ],
+        [
+          "E04-02",
+          "execution:01a26aa5-27c1-71d1-9240-fd8ab46a8a89:1:5:call_00_D0uIqG8hAieLtOUTcDgk6390"
+        ],
+        [
+          "E03-01",
+          "execution:01a26aa5-27c1-71d1-9240-fd8ab46a8a89:1:6:call_00_PBHSgWbYQ8QMQrqBIIsT3114"
+        ]
+      ],
+      "failures": [
+        "E11-01",
+        "DomainError"
+      ],
+      "verdict": "fail",
+      "expected": [
+        {
+          "symbol": "600519",
+          "year": 2025,
+          "profit": 84
+        }
+      ]
+    }
+  ],
+  "aggregate": {
+    "AA": {
+      "numerator": 7,
+      "denominator": 16,
+      "micro": 0.4375,
+      "macro": 0.35833333333333334,
+      "applicable": 4
+    },
+    "DCR": {
+      "numerator": 2,
+      "denominator": 17,
+      "micro": 0.11764705882352941,
+      "macro": 0.09166666666666667,
+      "applicable": 4
+    },
+    "FRR": {
+      "numerator": 0,
+      "denominator": 1,
+      "micro": 0.0,
+      "macro": 0.0,
+      "applicable": 1
+    },
+    "TSA": {
+      "numerator": 16,
+      "denominator": 17,
+      "micro": 0.9411764705882353,
+      "macro": 0.9375,
+      "applicable": 4
+    },
+    "TSR": {
+      "numerator": 0,
+      "denominator": 3,
+      "micro": 0.0,
+      "macro": 0.0,
+      "applicable": 3
+    },
+    "autonomous": {
+      "numerator": 0,
+      "denominator": 1,
+      "micro": 0.0,
+      "macro": 0.0,
+      "applicable": 1
+    },
+    "fact_recall": {
+      "numerator": 11,
+      "denominator": 11,
+      "micro": 1.0,
+      "macro": 1.0,
+      "applicable": 4
+    },
+    "joint": {
+      "numerator": 7,
+      "denominator": 17,
+      "micro": 0.4117647058823529,
+      "macro": 0.3375,
+      "applicable": 4
+    },
+    "physical_dcr": {
+      "numerator": 2,
+      "denominator": 17,
+      "micro": 0.11764705882352941,
+      "macro": 0.09166666666666667,
+      "applicable": 4
+    },
+    "redundancy": {
+      "numerator": 4,
+      "denominator": 17,
+      "micro": 0.23529411764705882,
+      "macro": 0.18333333333333335,
+      "applicable": 4
+    },
+    "schema": {
+      "numerator": 17,
+      "denominator": 17,
+      "micro": 1.0,
+      "macro": 1.0,
+      "applicable": 4
+    },
+    "trigger": {
+      "numerator": 1,
+      "denominator": 1,
+      "micro": 1.0,
+      "macro": 1.0,
+      "applicable": 1
+    }
+  },
+  "budget": {
+    "samples": 26,
+    "actual_input": 129911,
+    "estimated_input": 176874,
+    "ratio": 1.3615013355297088,
+    "mean_absolute_error": 1806.2692307692307,
+    "underestimates": 0,
+    "max_underestimate": 0,
+    "reserved": 283370,
+    "original_reserved": 623782
+  },
+  "totals": {
+    "requests": 26,
+    "tokens": 138887,
+    "elapsed_ms": 72226,
+    "wall_ms": 74533,
+    "before_tokens": 93168,
+    "before_elapsed_ms": 41586
+  }
+}

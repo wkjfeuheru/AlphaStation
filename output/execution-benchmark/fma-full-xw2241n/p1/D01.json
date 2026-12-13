@@ -1,0 +1,256 @@
+{
+  "id": "D01",
+  "synthetic": true,
+  "baseline_eligible": false,
+  "business": [
+    {
+      "id": "execution:01a26d7e-d13b-78fa-be4e-a9169b83baff:1:1:call_00_2eYBgQTMTGbZHobWEgiC1285",
+      "tool": "query_finance_data",
+      "args": {
+        "query": "查询贵州茅台(600519)、五粮液(000858)2025年的营业收入、归母净利润",
+        "limit": "10"
+      },
+      "status": "success",
+      "attempts": 1,
+      "reused": false,
+      "origin": "direct",
+      "rows": [
+        {
+          "symbol": "600519",
+          "year": 2025,
+          "revenue": 1180,
+          "profit": 84
+        },
+        {
+          "symbol": "000858",
+          "year": 2025,
+          "revenue": 1100,
+          "profit": 97
+        }
+      ],
+      "units": {
+        "revenue": {
+          "currency": "CNY",
+          "unit": "元",
+          "scale": 1
+        },
+        "profit": {
+          "currency": "CNY",
+          "unit": "元",
+          "scale": 1
+        }
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "turn": 1,
+      "user_turn": 1,
+      "id": "call_00_2eYBgQTMTGbZHobWEgiC1285",
+      "name": "query_finance_data",
+      "args": {
+        "query": "查询贵州茅台(600519)、五粮液(000858)2025年的营业收入、归母净利润",
+        "limit": "10"
+      }
+    }
+  ],
+  "sandbox": [],
+  "usage": [
+    {
+      "attempt_id": "2b6ede25-cfa9-487f-996c-6db2ba20b954",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 12994,
+      "estimated_input_tokens": 4502,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 8598,
+      "input_error": 1285,
+      "input_tokens": 3217,
+      "output_tokens": 141,
+      "elapsed_ms": 867,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "d1903751-29f2-410e-af2a-0f5c1a5fc584",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 14007,
+      "estimated_input_tokens": 4840,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 8936,
+      "input_error": 1344,
+      "input_tokens": 3496,
+      "output_tokens": 406,
+      "elapsed_ms": 1890,
+      "user_turn": 1
+    }
+  ],
+  "requests": 2,
+  "tokens": 7260,
+  "answer": "{\"rows\": [{\"symbol\": \"000858\", \"year\": 2025, \"value\": 0.0882}, {\"symbol\": \"600519\", \"year\": 2025, \"value\": 0.0712}]}",
+  "feedback": [
+    {
+      "id": "call_00_2eYBgQTMTGbZHobWEgiC1285",
+      "content": "{\"datas\": [{\"symbol\": \"600519\", \"year\": 2025, \"revenue\": 1180, \"profit\": 84}, {\"symbol\": \"000858\", \"year\": 2025, \"revenue\": 1100, \"profit\": 97}], \"_attribution\": \"synthetic-p0\", \"synthetic\": true, \"units\": {\"revenue\": {\"currency\": \"CNY\", \"unit\": \"元\", \"scale\": 1}, \"profit\": {\"currency\": \"CNY\", \"unit\": \"元\", \"scale\": 1}}}"
+    }
+  ],
+  "faults": [],
+  "file_events": [],
+  "files": {},
+  "answers": [
+    "{\"rows\": [{\"symbol\": \"000858\", \"year\": 2025, \"value\": 0.0882}, {\"symbol\": \"600519\", \"year\": 2025, \"value\": 0.0712}]}"
+  ],
+  "timing": {
+    "version": 1,
+    "spans": [
+      {
+        "stage": "create_owner",
+        "start_ms": 0.253,
+        "duration_ms": 324.034,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_load",
+        "start_ms": 349.881,
+        "duration_ms": 8.791,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_load",
+        "start_ms": 358.71,
+        "duration_ms": 9.426,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 368.235,
+        "duration_ms": 10.79,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 415.028,
+        "duration_ms": 12.341,
+        "ok": true
+      },
+      {
+        "stage": "budget_reserve",
+        "start_ms": 468.321,
+        "duration_ms": 20.028,
+        "ok": true
+      },
+      {
+        "stage": "model",
+        "start_ms": 488.699,
+        "duration_ms": 866.813,
+        "ok": true
+      },
+      {
+        "stage": "budget_settle",
+        "start_ms": 1356.15,
+        "duration_ms": 13.913,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 1394.141,
+        "duration_ms": 10.709,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 1554.893,
+        "duration_ms": 13.827,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 1584.249,
+        "duration_ms": 11.601,
+        "ok": true
+      },
+      {
+        "stage": "budget_reserve",
+        "start_ms": 1653.696,
+        "duration_ms": 25.095,
+        "ok": true
+      },
+      {
+        "stage": "model",
+        "start_ms": 1679.226,
+        "duration_ms": 1890.043,
+        "ok": true
+      },
+      {
+        "stage": "budget_settle",
+        "start_ms": 3570.209,
+        "duration_ms": 11.211,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 3609.082,
+        "duration_ms": 10.703,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 3645.578,
+        "duration_ms": 11.643,
+        "ok": true
+      },
+      {
+        "stage": "finalize",
+        "start_ms": 3659.205,
+        "duration_ms": 42.912,
+        "ok": true
+      },
+      {
+        "stage": "program_cleanup",
+        "start_ms": 3702.164,
+        "duration_ms": 0.007,
+        "ok": true
+      },
+      {
+        "stage": "shutdown",
+        "start_ms": 3702.397,
+        "duration_ms": 0.266,
+        "ok": true
+      }
+    ],
+    "totals_ms": {
+      "create_owner": 324.034,
+      "checkpoint_load": 18.217,
+      "checkpoint_commit": 81.614,
+      "budget_reserve": 45.123,
+      "model": 2756.856,
+      "budget_settle": 25.124,
+      "finalize": 42.912,
+      "program_cleanup": 0.007,
+      "shutdown": 0.266
+    },
+    "initialization_ms": 334.814,
+    "runner_ms": 3702.677,
+    "sandbox_ms": {
+      "submit": 0,
+      "wait": 0,
+      "cleanup": 0,
+      "cleanup_failures": 0
+    }
+  },
+  "budget_events": [],
+  "delivery_version": "rows.1",
+  "delivery_notes": "指标口径：value = 归母净利润 / 营业收入（净利率），以小数表示。原始值（人民币元）：600519 营业收入1180、归母净利润84，比值 84/1180=0.07118644...；000858 营业收入1100、归母净利润97，比值 97/1100=0.08818181...。按未舍入原值计算与降序排序后，仅在交付时按百分比保留两位小数四舍五入。数据来源为隔离合成快照（synthetic-p0），不代表真实公司规模。",
+  "budget_summary": {
+    "samples": 2,
+    "actual_input": 6713,
+    "estimated_input": 9342,
+    "ratio": 1.3916281841203635,
+    "mean_absolute_error": 1314.5,
+    "underestimates": 0,
+    "max_underestimate": 0,
+    "reserved": 17534,
+    "original_reserved": 35193
+  },
+  "observed_fault": false,
+  "elapsed_ms": 3378,
+  "wall_ms": 3704
+}

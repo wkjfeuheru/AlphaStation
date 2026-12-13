@@ -1,0 +1,13 @@
+﻿id,level,base,verdict,human,judge,judge_tokens,answer,requests,input_tokens,output_tokens,tokens,elapsed_ms,wall_ms,model_ms,sandbox_ms,programs,cleaned,logical,physical,reused,error,triggered,observed,record_hash,budget_dimension,input_underestimates,budget_rejections
+A01,L1,,pass,,,0,True,2,6390,314,6704,5890,8250,3839,0,0,True,1,1,0,,False,False,7697bf04ca70f010cb2b9e0e5f5c14502d66dc783aeb6eeaf2151e935ff1898b,,0,0
+B01,L2,,pass,,,0,True,2,6318,298,6616,2777,3058,2155,0,0,True,1,1,0,,False,False,b5fb61d1a6878ad093b1c4c11199144ff6007e136e51df9915c428a0c5893fb2,,0,0
+C01,L2,,pass,,,0,True,2,6484,281,6765,2440,2745,1777,0,0,True,1,1,0,,False,False,7e7d1890822aecd6119e2727f2d6f6d7fdf9d529813bd311acc31512099600ce,,0,0
+D01,L3,,pass,,,0,True,2,6713,547,7260,3378,3704,2757,0,0,True,1,1,0,,False,False,0207ce81e9119aa009d6c1f8385b3aaebe830336788a60d79851188d24cc1daa,,0,0
+D02,L3,,pass,,,0,True,3,10539,536,11075,3540,3836,2745,0,0,True,1,1,0,,False,False,47085359c573e958c6105ccd3be1333fdc7f57b08bd307c678fb2a255640960d,,0,0
+E01,L3,,pass,,,0,True,3,12130,1406,13536,7669,7979,5578,840,1,True,1,1,0,,False,False,d979db66a31b0c14814d05152a94c85666e0ebbc6df6c14f5563ebb48dcd8643,,0,0
+F01,L3,,pass,,,0,True,3,11781,1158,12939,8210,8535,5261,1324,1,True,1,1,0,,False,False,8fe87f424baea51420173342abe16f5cd5faf5ecc6a1bdbb7eb1975745205b6d,,0,0
+G01,L2,,pass,,,0,True,3,9319,424,9743,3183,3462,2327,0,0,True,1,1,0,,False,False,b13b53b4d0c2a7108dca32ca77d62a845b4f7a8150c640d40832ec85ec1a9ef1,,0,0
+H01,L1,,uncertain,,,,True,1,2495,409,2904,2718,3048,2395,0,0,True,0,0,0,,False,False,41fe9136d9e63e458fe00bddb10b323cbc7f42e8c8215e432a8b556d8b36e6a2,,0,0
+I01,L1,,uncertain,,,,True,1,2503,317,2820,2274,2587,1945,0,0,True,0,0,0,,False,False,28a84e0baefb0ff6c17c4405b6ee60cecf25b99d7c3cc27a104f6104cece5d7e,,0,0
+J01,L4,A01,pass,,,0,True,3,9707,333,10040,3660,4059,2610,0,0,True,2,2,0,,True,True,0fec4fa1017a4db72666e40b7863c3e6ccd4d03336d8c04665371d530615a104,,0,0
+J10,L4,F01,pass,,,0,True,5,23098,2410,25508,16149,16492,9431,3260,3,True,2,1,1,,True,True,6391fa183bd9519eb3603d48c5d445dc5f997664a353c15e22286b2e2b18ec8b,,0,0

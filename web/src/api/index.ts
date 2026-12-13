@@ -20,6 +20,7 @@ export type Workspace = {
 }
 
 export type Thread = {
+  scheduled_task_id?: string
   id: string; workspace_id: string; title: string | null; status: string
   created_by: string; last_turn_at: string | null; created_at: string; updated_at: string; version: number
 }
@@ -182,13 +183,31 @@ export const approvals = {
     getPage<{ id: string; status: string }>('/api/v1/approvals', cursor, { status }),
 }
 
+export type CostGroup = 'tier' | 'plan' | 'workspace'
+type CostTotals = { cost_cny: string; prompt_tokens: number; completion_tokens: number; model_calls: number }
+type CostReport = {
+  total: CostTotals
+  unknown: { count: number; cost_cny: string; ttl_hours: number }
+  groups: Array<CostTotals & { key: string }>
+  next_cursor: string | null
+}
+type AuditRow = {
+  id: string; action: string; actor_id: string; target_type: string | null
+  target_id: string | null; detail: Record<string, unknown> | null; created_at: string
+}
+
 export const settings = {
   models: () => api<ModelTier[]>('/api/v1/settings/models'),
   connectors: () => api<Page<Connector>>('/api/v1/connectors?limit=200'),
   createConnector: (body: object) => api<Connector>('/api/v1/connectors', { method: 'POST', body: JSON.stringify(body) }),
   patchConnector: (id: string, body: object) => api<Connector>('/api/v1/connectors/' + id, { method: 'PATCH', body: JSON.stringify(body) }),
   testConnector: (id: string) => api<{ status: string; reachable: boolean; data_coverage: string; latency_ms: number; tools_discovered: number; message?: string | null }>('/api/v1/connectors/' + id + '/test', { method: 'POST' }),
-  cost: () => api<{ total: { cost_cny: string; prompt_tokens: number; completion_tokens: number; model_calls: number }; unknown: { count: number; cost_cny: string; ttl_hours: number }; groups: Array<{ key: string; cost_cny: string; prompt_tokens: number; completion_tokens: number }> }>('/api/v1/cost?group_by=tier'),
+  cost: (group: CostGroup, workspace: string, cursor: string | null) => {
+    const query = new URLSearchParams({ group_by: group, limit: '20' })
+    if (workspace) query.set('workspace_id', workspace)
+    if (cursor) query.set('cursor', cursor)
+    return api<CostReport>('/api/v1/cost?' + query)
+  },
 }
 export const files = {
   upload: async (workspace_id: string, file: File, path?: string, planId?: string) => {
@@ -206,7 +225,11 @@ export const files = {
 }
 
 export const auditLogs = {
-  list: (query: string) => api<Page<{ id: string; action: string; target_type: string | null; target_id: string | null; detail: object; created_at: string }>>('/api/v1/audit-logs?' + query),
+  list: (cursor: string | null) => {
+    const query = new URLSearchParams({ limit: '20' })
+    if (cursor) query.set('cursor', cursor)
+    return api<Page<AuditRow>>('/api/v1/audit-logs?' + query)
+  },
 }
 
 export function errorMessage(error: unknown) {

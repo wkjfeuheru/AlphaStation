@@ -9,11 +9,15 @@ from urllib.request import Request, urlopen
 
 from sqlalchemy import select
 
-from finance_multiagent.db.models import File, Workspace
-from finance_multiagent.db.session import session_factory
-from finance_multiagent.core.ids import decode_id, new_uuid
-from finance_multiagent.core.infra import bucket_name, object_store, redis_client
-from finance_multiagent.core.clock import now
+from finance_multiagent.infrastructure.persistence.models.models import File
+from finance_multiagent.infrastructure.persistence.models.models import Workspace
+from finance_multiagent.infrastructure.persistence.session import session_factory
+from finance_multiagent.shared.ids import decode_id
+from finance_multiagent.shared.ids import new_uuid
+from finance_multiagent.infrastructure.storage.objects import bucket_name
+from finance_multiagent.infrastructure.storage.objects import object_store
+from finance_multiagent.infrastructure.cache.redis import redis_client
+from finance_multiagent.shared.clock import now
 
 API = "http://web"
 QDRANT = "http://qdrant:6333/collections/s8_rehearsal"
@@ -130,4 +134,6 @@ def main():
 
 
 if __name__ == "__main__":
+    from finance_multiagent.composition.agents import initialize
+    initialize()
     main()

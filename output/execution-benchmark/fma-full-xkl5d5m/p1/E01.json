@@ -1,0 +1,177 @@
+{
+  "id": "E01",
+  "synthetic": true,
+  "baseline_eligible": false,
+  "business": [
+    {
+      "id": "execution:01a26aee-d04d-7b84-8eb7-3299310def0b:1:2:call_00_aMFNZ5kbhyjRpiPzMXLE5118",
+      "tool": "query_finance_data",
+      "args": {
+        "query": "查询贵州茅台(600519)、五粮液(000858)、泸州老窖(000568)、山西汾酒(600809)、洋河股份(002304)在2024年和2025年的营业收入",
+        "limit": "20"
+      },
+      "status": "success",
+      "attempts": 1,
+      "reused": false,
+      "origin": "direct",
+      "rows": [
+        {
+          "symbol": "600519",
+          "year": 2024,
+          "revenue": 1000
+        },
+        {
+          "symbol": "600519",
+          "year": 2025,
+          "revenue": 1180
+        },
+        {
+          "symbol": "000858",
+          "year": 2024,
+          "revenue": 1200
+        },
+        {
+          "symbol": "000858",
+          "year": 2025,
+          "revenue": 1100
+        },
+        {
+          "symbol": "000568",
+          "year": 2024,
+          "revenue": 1400
+        },
+        {
+          "symbol": "000568",
+          "year": 2025,
+          "revenue": 1650
+        },
+        {
+          "symbol": "600809",
+          "year": 2024,
+          "revenue": 1600
+        },
+        {
+          "symbol": "600809",
+          "year": 2025,
+          "revenue": 1600
+        },
+        {
+          "symbol": "002304",
+          "year": 2024,
+          "revenue": 1800
+        },
+        {
+          "symbol": "002304",
+          "year": 2025,
+          "revenue": 2220
+        }
+      ],
+      "units": {
+        "revenue": {
+          "currency": "CNY",
+          "unit": "元",
+          "scale": 1
+        }
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "turn": 1,
+      "user_turn": 1,
+      "id": "call_00_B1ZZoocAe13ZXlY3hHpA0677",
+      "name": "tool_search",
+      "args": {
+        "query": "财务数据查询 营业收入 年度"
+      }
+    },
+    {
+      "turn": 2,
+      "user_turn": 1,
+      "id": "call_00_aMFNZ5kbhyjRpiPzMXLE5118",
+      "name": "query_finance_data",
+      "args": {
+        "query": "查询贵州茅台(600519)、五粮液(000858)、泸州老窖(000568)、山西汾酒(600809)、洋河股份(002304)在2024年和2025年的营业收入",
+        "limit": "20"
+      }
+    }
+  ],
+  "sandbox": [],
+  "usage": [
+    {
+      "attempt_id": "774f9677-fd96-4ae7-b6c6-15736e4959e2",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 11878,
+      "estimated_input_tokens": 4130,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 8226,
+      "input_error": 1199,
+      "input_tokens": 2931,
+      "output_tokens": 108,
+      "elapsed_ms": 847,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "3747b0c2-1a0e-48fc-9260-4c146b1e4801",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 13579,
+      "estimated_input_tokens": 4697,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 8793,
+      "input_error": 1328,
+      "input_tokens": 3369,
+      "output_tokens": 103,
+      "elapsed_ms": 834,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "5907dea1-553d-45c7-a32c-8bd08a16ebf5",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 14833,
+      "estimated_input_tokens": 5115,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 9211,
+      "input_error": 1363,
+      "input_tokens": 3752,
+      "output_tokens": 576,
+      "elapsed_ms": 2138,
+      "user_turn": 1
+    }
+  ],
+  "requests": 3,
+  "tokens": 10839,
+  "answer": "{\"rows\": [{\"symbol\": \"002304\", \"year\": 2025, \"value\": 0.2333}, {\"symbol\": \"600519\", \"year\": 2025, \"value\": 0.18}, {\"symbol\": \"000568\", \"year\": 2025, \"value\": 0.1786}]}",
+  "feedback": [
+    {
+      "id": "call_00_B1ZZoocAe13ZXlY3hHpA0677",
+      "content": "[{\"name\": \"query_finance_data\", \"qualified_name\": \"query_finance_data\", \"description\": \"查询全市场个股营业收入、净利润、ROE、负债率、现金流等财务指标。输入自然语言问句。 合成快照，金额单位为人民币元，股价为元/股，scale=1。直接使用原值，不按公司规模推断为万元或亿元。\", \"match_kind\": \"query\", \"loaded\": true, \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}]"
+    },
+    {
+      "id": "call_00_aMFNZ5kbhyjRpiPzMXLE5118",
+      "content": "{\"datas\": [{\"symbol\": \"600519\", \"year\": 2024, \"revenue\": 1000}, {\"symbol\": \"600519\", \"year\": 2025, \"revenue\": 1180}, {\"symbol\": \"000858\", \"year\": 2024, \"revenue\": 1200}, {\"symbol\": \"000858\", \"year\": 2025, \"revenue\": 1100}, {\"symbol\": \"000568\", \"year\": 2024, \"revenue\": 1400}, {\"symbol\": \"000568\", \"year\": 2025, \"revenue\": 1650}, {\"symbol\": \"600809\", \"year\": 2024, \"revenue\": 1600}, {\"symbol\": \"600809\", \"year\": 2025, \"revenue\": 1600}, {\"symbol\": \"002304\", \"year\": 2024, \"revenue\": 1800}, {\"symbol\": \"002304\", \"year\": 2025, \"revenue\": 2220}], \"_attribution\": \"synthetic-p0\", \"synthetic\": true, \"units\": {\"revenue\": {\"currency\": \"CNY\", \"unit\": \"元\", \"scale\": 1}}}"
+    }
+  ],
+  "faults": [],
+  "file_events": [],
+  "files": {},
+  "answers": [
+    "{\"rows\": [{\"symbol\": \"002304\", \"year\": 2025, \"value\": 0.2333}, {\"symbol\": \"600519\", \"year\": 2025, \"value\": 0.18}, {\"symbol\": \"000568\", \"year\": 2025, \"value\": 0.1786}]}"
+  ],
+  "budget_events": [],
+  "delivery_version": "rows.1",
+  "delivery_notes": "营收取数来自合成快照财务查询（单位：人民币元，scale=1）：600519 2024=1000、2025=1180；000858 1200/1100；000568 1400/1650；600809 1600/1600；002304 1800/2220。同比增长率=(2025营收-2024营收)/2024营收：600519=18.00%(0.18)、000568=17.86%(0.1786)、002304=23.33%(0.2333)；000858为-8.33%、600809为0.00%，均未超过10%，故未入选。按未舍入增长率降序排列，仅交付时四舍五入至百分比两位小数。",
+  "budget_summary": {
+    "samples": 3,
+    "actual_input": 10052,
+    "estimated_input": 13942,
+    "ratio": 1.3869876641464385,
+    "mean_absolute_error": 1296.6666666666667,
+    "underestimates": 0,
+    "max_underestimate": 0,
+    "reserved": 26230,
+    "original_reserved": 52578
+  },
+  "observed_fault": false,
+  "elapsed_ms": 4868,
+  "wall_ms": 5131
+}

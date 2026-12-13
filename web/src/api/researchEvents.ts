@@ -6,7 +6,7 @@ type Snapshot = {event_cursor:string;snapshot_seq:number}
 type Hooks = {onFrame:(type:string,frame:Frame)=>void;onSnapshot?:(snapshot:Snapshot)=>void;onReconnect?:()=>void}
 
 export const researchEvents = [
-  'plan.created','plan.started','plan.running','plan.waiting','plan.pending','plan.recovering',
+  'constraints.updated','constraints.waiting','plan.created','plan.started','plan.running','plan.waiting','plan.pending','plan.recovering',
   'plan.succeeded','plan.failed','plan.cancelling','plan.cancelled','plan.changed','plan.change_rejected',
   'route.selected','route.changed','route.waiting','task.ready','task.running','task.waiting','task.succeeded',
   'task.failed','task.cancelled','task_run.started','task_run.succeeded','task_run.failed',

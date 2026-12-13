@@ -8,7 +8,8 @@ const post=(path:string,body:object={})=>api(base+path,{method:'POST',body:JSON.
 type Asset={id:string;file_id:string;name:string;sha256:string;status:string}
 type Impact={blocked:boolean;snapshot:string;plans:string[];turns:string[];evidence:string[]}
 type Cleanup={id:string;status:string;error?:string}
-type Memory={id:string;kind:string;revision:number;content:string}
+type Memory={id:string;key?:string;revision:number;content:string;value?:{conditions:string};fields?:Record<string,string>}
+const memoryFields={situation:'适用情境',conditions:'适用条件',action:'采取的行动',outcome:'执行效果'}
 
 export function KnowledgePanel({workspace}:{workspace:string}){
   const cache=useQueryClient(), [archived,setArchived]=useState(false),[error,setError]=useState('')
@@ -46,41 +47,94 @@ export function KnowledgePanel({workspace}:{workspace:string}){
   </section>
 }
 
-export function ResearchMemories({workspace}:{workspace?:string}){
-  const [edit,setEdit]=useState<string|null>(null),[content,setContent]=useState(''),[notice,setNotice]=useState(''),[history,setHistory]=useState(false)
-  const [jobId,setJobId]=useState(''),[error,setError]=useState('')
-  const list=useQuery({queryKey:['memories',workspace],queryFn:()=>api<{items:Memory[];vector_status:string}>(base+'/memories'+(workspace?'?workspace_id='+workspace:''))})
-  const legacy=useQuery({queryKey:['legacy-memory',workspace],enabled:history&&!!workspace,
-    queryFn:()=>api<{content:string}>(base+'/workspaces/'+workspace+'/legacy-memory')})
-  useQuery({queryKey:['memory-publication',jobId],enabled:!!jobId,refetchInterval:2000,queryFn:async()=>{
-    const state=await api<{status:string;error?:string}>(base+'/memory-jobs/'+jobId)
-    if(state.status==='published'){setJobId('');setNotice('纠正已发布');await list.refetch()}
-    if(state.status==='failed'){setJobId('');setError('记忆未保存'+(state.error?' · '+state.error:''))}
-    return state
-  }})
-  async function correct(item:Memory){
-    setError('');setNotice('')
-    try{
-      const result=await api<{id:string;status:string}>(base+'/memories/'+item.id+'/corrections',{
-        method:'POST',body:JSON.stringify({content,expected_revision:item.revision,event_id:crypto.randomUUID()})})
-      setEdit(null)
-      if(result.status==='published'){setNotice('纠正已发布');await list.refetch()}
-      else {setJobId(result.id);setNotice('纠正等待发布')}
-    }catch(e){setError(errorMessage(e))}
+export function ResearchMemories({workspace}:{workspace:string}){
+  const path=base+'/workspaces/'+workspace
+  const [open,setOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('')
+  const [edit,setEdit]=useState<Memory|null>(null),[key,setKey]=useState('response.language')
+  const [content,setContent]=useState(''),[fields,setFields]=useState<Record<string,string>>({})
+  const [archive,setArchive]=useState(''),[job,setJob]=useState(''),[history,setHistory]=useState(false)
+  const prefs=useQuery({queryKey:['preferences',workspace],enabled:open,refetchInterval:open?10000:false,
+    queryFn:()=>api<{items:Memory[];keys:string[]}>(path+'/preferences')})
+  const experiences=useQuery({queryKey:['experiences',workspace],enabled:open,refetchInterval:open?10000:false,
+    queryFn:()=>api<{items:Memory[];vector_status:string}>(path+'/experiences')})
+  const archives=useQuery({queryKey:['archived-preferences',workspace],enabled:open,
+    queryFn:()=>api<{items:Memory[]}>(base+'/settings/archived-preferences')})
+  const legacy=useQuery({queryKey:['legacy-memory',workspace],enabled:history&&open,
+    queryFn:()=>api<{content:string}>(path+'/legacy-memory')})
+  const publication=useQuery({queryKey:['memory-publication',job],enabled:!!job,
+    refetchInterval:q=>['published','failed'].includes(q.state.data?.status||'')?false:3000,
+    queryFn:()=>api<{status:string;error?:string}>(base+'/memory-jobs/'+job)})
+  function start(row?:Memory){
+    setEdit(row||null);setArchive('');setKey(row?.key||'response.language')
+    setContent(row?.content||'');setFields(row?.fields||{conditions:row?.value?.conditions||''})
   }
-  return <section className="panel-block" aria-label="研究记忆">
-    {(error||list.error||legacy.error)&&<p role="alert">{error||errorMessage(list.error||legacy.error)}</p>}
-    {notice&&<p role="status">{notice}</p>}
-    {list.data?.vector_status==="unavailable"&&<p role="status">工作区向量记忆暂不可用</p>}
-    {list.data?.items.length===0&&list.data.vector_status!=="unavailable"&&<p>暂无当前记忆</p>}
-    {list.data?.items.map(item=><article className="msec" key={item.id}>
-      <strong>{item.kind==='preference'?'个人偏好':'工作区经验'} · v{item.revision}</strong><p>{item.content}</p>
-      {edit===item.id?<form onSubmit={e=>{e.preventDefault();void correct(item)}}><label>纠正内容<textarea value={content} maxLength={1500} onChange={e=>setContent(e.target.value)}/></label><button className="btn" disabled={!content.trim()}>保存纠正</button></form>:
-        <button className="btn" onClick={()=>{setEdit(item.id);setContent(item.content)}}>纠正记忆</button>}
-    </article>)}
-    {workspace&&<button className="btn" type="button" onClick={()=>setHistory(!history)}>{history?'收起历史记忆':'查看历史记忆'}</button>}
-    {history&&legacy.data&&<pre className="code-block">{legacy.data.content||'暂无 Markdown 历史记忆'}</pre>}
-  </section>
+  async function save(){
+    setBusy(true);setError('')
+    const common={expected_revision:edit?.revision||0,event_id:crypto.randomUUID()}
+    try{
+      if(edit?.fields){
+        const result=await api<{id:string}>(path+'/experiences/'+edit.id,{method:'PUT',
+          body:JSON.stringify({...common,...fields,text:content})})
+        setJob(result.id)
+      }else{
+        await api(path+'/preferences/'+encodeURIComponent(key),{method:'PUT',
+          body:JSON.stringify({...common,content,conditions:fields.conditions||'',archive_id:archive||null})})
+        await prefs.refetch()
+      }
+      start()
+    }catch(e){setError(errorMessage(e))}finally{setBusy(false)}
+  }
+  async function remove(row:Memory){
+    if(!window.confirm('确定删除这条工作区记忆？'))return
+    setBusy(true);setError('')
+    try{
+      await api(row.key?path+'/preferences/'+encodeURIComponent(row.key):base+'/memories/'+row.id,
+        {method:'DELETE',headers:{'If-Match':String(row.revision)}})
+      start();await Promise.all([prefs.refetch(),experiences.refetch()])
+    }catch(e){setError(errorMessage(e))}finally{setBusy(false)}
+  }
+  const issue=prefs.error||experiences.error||legacy.error||archives.error||publication.error
+  return <details className="panel-block" onToggle={e=>setOpen(e.currentTarget.open)}>
+    <summary>长期记忆 · 当前工作区</summary>
+    {(error||issue)&&<p role="alert">{error||errorMessage(issue)}</p>}
+    {publication.data&&<p role="status">{publication.data.status==='published'?'经验更新已发布':
+      publication.data.status==='failed'?'发布失败 · '+publication.data.error:'经验等待发布'}</p>}
+    {open&&<>
+      <form onSubmit={e=>{e.preventDefault();void save()}}>
+        <strong>{edit?.fields?'修改研究经验':edit?'修改工作区偏好':'新增工作区偏好'}</strong>
+        {!edit&&!!archives.data?.items.length&&<label>导入本人旧偏好
+          <select value={archive} onChange={e=>{setArchive(e.target.value)
+            setContent(archives.data?.items.find(r=>r.id===e.target.value)?.content||'')}}>
+            <option value="">手动输入</option>
+            {archives.data.items.map(r=><option key={r.id} value={r.id}>{r.content}</option>)}
+          </select></label>}
+        {!edit?.fields&&<label>偏好键<input list="memory-keys" required disabled={!!edit} value={key}
+          onChange={e=>setKey(e.target.value)}/><datalist id="memory-keys">
+          {prefs.data?.keys.map(k=><option key={k} value={k}/>)}</datalist></label>}
+        <label>{edit?.fields?'经验摘要':'默认要求'}<textarea required readOnly={!!archive} maxLength={1500}
+          value={content} onChange={e=>setContent(e.target.value)}/></label>
+        {Object.entries(memoryFields).map(([name,label])=>(edit?.fields||name==='conditions')&&
+          <label key={name}>{label}<textarea maxLength={300} value={fields[name]||''}
+            onChange={e=>setFields({...fields,[name]:e.target.value})}/></label>)}
+        <button className="btn" disabled={busy||!content.trim()}>确认保存到当前工作区</button>
+        {edit&&<button className="btn" type="button" onClick={()=>start()}>取消修改</button>}
+      </form>
+      {experiences.data?.vector_status==='unavailable'&&<p>向量检索暂不可用</p>}
+      {experiences.data?.vector_status==='disabled'&&<p>工作区尚未启用研究经验向量检索</p>}
+      {[...(prefs.data?.items||[]),...(experiences.data?.items||[])].map(row=>
+        <article className="msec" key={row.id}>
+          <strong>{row.key?'用户偏好 · '+row.key:'研究经验'} · v{row.revision}</strong>
+          <p>{row.content}</p>
+          {row.value?.conditions&&<p>适用条件 · {row.value.conditions}</p>}
+          {row.fields&&Object.entries(memoryFields).map(([k,label])=>
+            <p key={k}>{label} · {row.fields?.[k]||'未记录'}</p>)}
+          <button className="btn" disabled={busy} onClick={()=>start(row)}>修改</button>
+          <button className="btn" disabled={busy} onClick={()=>void remove(row)}>删除</button>
+        </article>)}
+      <button className="btn" onClick={()=>setHistory(!history)}>{history?'收起历史记忆':'查看历史记忆'}</button>
+      {history&&legacy.data&&<pre className="code-block">{legacy.data.content||'暂无 Markdown 历史记忆'}</pre>}
+    </>}
+  </details>
 }
 
 export function ResearchAttachments({planId,workspaceId,editable=true}:{planId:string;workspaceId?:string;editable?:boolean}){

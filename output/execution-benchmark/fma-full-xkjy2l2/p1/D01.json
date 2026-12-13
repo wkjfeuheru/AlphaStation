@@ -1,0 +1,249 @@
+{
+  "id": "D01",
+  "synthetic": true,
+  "baseline_eligible": false,
+  "business": [
+    {
+      "id": "execution:01a26ad7-b438-7876-9868-c5dd88fa5478:1:3:call_00_ET_V3gHkGfhK9XL99jTcpK83493",
+      "tool": "query_finance_data",
+      "args": {
+        "query": "查询贵州茅台(600519)、五粮液(000858)在2025年的营业收入、归母净利润",
+        "limit": "10"
+      },
+      "status": "success",
+      "attempts": 1,
+      "reused": false,
+      "origin": "direct",
+      "rows": [
+        {
+          "symbol": "600519",
+          "year": 2025,
+          "revenue": 1180,
+          "profit": 84
+        },
+        {
+          "symbol": "000858",
+          "year": 2025,
+          "revenue": 1100,
+          "profit": 97
+        }
+      ],
+      "units": {
+        "revenue": {
+          "currency": "CNY",
+          "unit": "元",
+          "scale": 1
+        },
+        "profit": {
+          "currency": "CNY",
+          "unit": "元",
+          "scale": 1
+        }
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "turn": 1,
+      "user_turn": 1,
+      "id": "call_00_L4DTaxmErb402okvpNhp5868",
+      "name": "tool_search",
+      "args": {
+        "query": "财务数据查询 营业收入 归母净利润"
+      }
+    },
+    {
+      "turn": 2,
+      "user_turn": 1,
+      "id": "call_00_ET_UdmToPdEb4sh8pILf34w7199",
+      "name": "tool_load",
+      "args": {
+        "name": "query_finance_data"
+      }
+    },
+    {
+      "turn": 3,
+      "user_turn": 1,
+      "id": "call_00_ET_V3gHkGfhK9XL99jTcpK83493",
+      "name": "query_finance_data",
+      "args": {
+        "query": "查询贵州茅台(600519)、五粮液(000858)在2025年的营业收入、归母净利润",
+        "limit": "10"
+      }
+    },
+    {
+      "turn": 4,
+      "user_turn": 1,
+      "id": "call_00_xoOLygmUmGcOPIv5n1UG5453",
+      "name": "execute_code",
+      "args": {
+        "code": "const raw = [\n  {symbol:\"600519\", year:2025, revenue:1180, profit:84},\n  {symbol:\"000858\", year:2025, revenue:1100, profit:97}\n];\nconst rows = raw.map(r => ({symbol:r.symbol, year:r.year, ratio:r.profit/r.revenue, pct:Math.round(r.profit/r.revenue*10000)/100}))\n  .sort((a,b)=>b.ratio-a.ratio)\n  .map(r=>({symbol:r.symbol, year:r.year, value:Math.round(r.ratio*10000)/10000}));\nreturn {summary: JSON.stringify({rows, detail: raw.map(r=>({symbol:r.symbol, revenue:r.revenue, profit:r.profit, raw:r.profit/r.revenue}))}), missing: []};"
+      }
+    }
+  ],
+  "sandbox": [
+    {
+      "type": "sandbox.started",
+      "sandbox_id": "72ee42a2-f5bb-471d-9322-b8e766fbc787",
+      "code": "export default async function({tools,input,materials,output,research}) {\nconst raw = [\n  {symbol:\"600519\", year:2025, revenue:1180, profit:84},\n  {symbol:\"000858\", year:2025, revenue:1100, profit:97}\n];\nconst rows = raw.map(r => ({symbol:r.symbol, year:r.year, ratio:r.profit/r.revenue, pct:Math.round(r.profit/r.revenue*10000)/100}))\n  .sort((a,b)=>b.ratio-a.ratio)\n  .map(r=>({symbol:r.symbol, year:r.year, value:Math.round(r.ratio*10000)/10000}));\nreturn {summary: JSON.stringify({rows, detail: raw.map(r=>({symbol:r.symbol, revenue:r.revenue, profit:r.profit, raw:r.profit/r.revenue}))}), missing: []};\n}",
+      "contracts": {
+        "query_market_data": "f103a2602cdd18787b368c2323f2523ba11a8968adfaa915634ef1125e706937",
+        "query_industry_data": "ae36e853c6fc0e186c0877c8b060ce41f41386d6e91a915d29ca9dfd14186c26",
+        "query_finance_data": "11299e635b3b45599135972d47a9bdee3f9e3c890c056bc603e2ac71b316c3b9",
+        "query_macro_data": "3e8c19ceacbfeedee5c3e8b7dce9f7eda08bb818ece0a52fa94b00116f2d14b6",
+        "query_index_data": "b070d76c47da7ac9687cb11ec27df912e5897be779da9472f487545c7e4b50b0",
+        "query_fund_data": "34bc1a638b23fe6521cdfad4afaf6ea19007d7139693efc75f8c16f41c481c27",
+        "query_futures_data": "bda9ca54d959d517e2abdd83847582489843f59f9e1e5d0d1f44c4881f126a7a",
+        "query_insresearch_data": "d4e477b2be632345093cfca68da893c108930b4bc99c3830e34f07092e5f20e0",
+        "query_event_data": "6ccf2039d7ee8c00ea2ea5151273a32e819bab70732fe7339ed459bae76cbbe2",
+        "query_business_data": "975a169d49023c5e42e1429cf7e2022011c86e0f7cae98f019a76c4834208a89",
+        "query_management_data": "5a85b252d91a707aaf9a338d62bc0423db4e51d93a34529c6de3be0834e3d977",
+        "query_basicinfo_data": "573e53a473c639ad9dbbb7e925b46e8dd0d9b7630d08f949e60d011b9f5abf9c",
+        "select_astock": "ecdb6e9b04c347fc6ddcb57a809d10603750f18b2afa47e028ebf6b7a61792fe",
+        "select_etf": "72528549e24ebe46f471d8d6f9ad09f5a27f593b4640a9571dc3dd07a8ee00fe",
+        "select_cb": "50d8b3c321dafe064c5aa941c78369201d72ecfffa13f9ee549f607ba4c11afb",
+        "select_fund": "18a176df593ff310dfbefe5a4118326dc482fc8bf30bd6160e8cabebd6404006",
+        "select_fundcompany": "59dfb0442ba9c7281490016f7e82ac9511474b8e9afc3145659a0b8bf29c2ec0",
+        "select_fundmanager": "2d91ec5ed5667ef4ffcf09d563ff82c1b7277da55ea8fcd828ede16e863b4471",
+        "select_futures": "33477b07722f8646f63f0b852d239d0f71d65ede5e2574661f218382816cf7ff",
+        "select_sector": "d70959318deb9010cca5d7f7f048eefc7ca0878fae839b6d5b9574c6ae9242eb",
+        "select_hkstock": "3ed53c47ae54c26ea0ee0dca2a738984e4c2fcd3d5ce6b8bff9839c29b932414",
+        "select_usstock": "4f430dc5e3675b0555f220eeba7046b6bb5f73625e2e5ee8b7cce8f253986da7",
+        "search_news": "cbd1ed36fbf65e9fb99ddd1d557335ddd10e8f47fea57de25ae00f037876da98",
+        "search_announcements": "cf35198e64a17e1c61bfaa8f37edc85767c39dd356f28b6d077b719b109d8048",
+        "search_reports": "f86ec9f84daf8651222c37dc72497d632dcb2bc9010e1448f74a4b2f14def93e"
+      },
+      "image": "sha256:13845c7e0c634ef944d141b9181e00f1aea546806c1736d781b773b862e59fb3"
+    },
+    {
+      "type": "sandbox.finished",
+      "sandbox_id": "72ee42a2-f5bb-471d-9322-b8e766fbc787",
+      "envelope_recovery": null,
+      "elapsed_ms": 1252,
+      "result": {
+        "summary": "{\"rows\":[{\"symbol\":\"000858\",\"year\":2025,\"value\":0.0882},{\"symbol\":\"600519\",\"year\":2025,\"value\":0.0712}],\"detail\":[{\"symbol\":\"600519\",\"revenue\":1180,\"profit\":84,\"raw\":0.0711864406779661},{\"symbol\":\"000858\",\"revenue\":1100,\"profit\":97,\"raw\":0.08818181818181818}]}",
+        "missing": [],
+        "needs_planning": null
+      },
+      "submit_ms": 480,
+      "wait_ms": 772,
+      "business_timings": []
+    },
+    {
+      "type": "sandbox.cleaned",
+      "sandbox_id": "72ee42a2-f5bb-471d-9322-b8e766fbc787",
+      "elapsed_ms": 296
+    }
+  ],
+  "usage": [
+    {
+      "attempt_id": "7db6e910-28a0-47a5-89f1-3974524401aa",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 11630,
+      "estimated_input_tokens": 4048,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 8144,
+      "input_error": 1175,
+      "input_tokens": 2873,
+      "output_tokens": 98,
+      "elapsed_ms": 791,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "4a42704f-3b5d-41a6-ba79-409ef652fd75",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 12623,
+      "estimated_input_tokens": 4379,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 8475,
+      "input_error": 1281,
+      "input_tokens": 3098,
+      "output_tokens": 42,
+      "elapsed_ms": 832,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "befb0b02-a9f8-40e7-abca-e84823308f22",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 14518,
+      "estimated_input_tokens": 5010,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 9106,
+      "input_error": 1386,
+      "input_tokens": 3624,
+      "output_tokens": 79,
+      "elapsed_ms": 708,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "a88977c5-3301-4e8a-a345-c99f8efd8557",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 15316,
+      "estimated_input_tokens": 5276,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 9372,
+      "input_error": 1435,
+      "input_tokens": 3841,
+      "output_tokens": 529,
+      "elapsed_ms": 2105,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "7b650c01-f877-4d7f-9e12-6e8627e7c4c1",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 17490,
+      "estimated_input_tokens": 6001,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 10097,
+      "input_error": 1484,
+      "input_tokens": 4517,
+      "output_tokens": 228,
+      "elapsed_ms": 1362,
+      "user_turn": 1
+    }
+  ],
+  "requests": 5,
+  "tokens": 18929,
+  "answer": "{\"rows\": [{\"symbol\": \"000858\", \"year\": 2025, \"value\": 0.0882}, {\"symbol\": \"600519\", \"year\": 2025, \"value\": 0.0712}]}",
+  "feedback": [
+    {
+      "id": "call_00_L4DTaxmErb402okvpNhp5868",
+      "content": "[{\"name\": \"query_finance_data\", \"qualified_name\": \"query_finance_data\", \"description\": \"查询全市场个股营业收入、净利润、ROE、负债率、现金流等财务指标。输入自然语言问句。 合成快照，金额单位为人民币元，股价为元/股，scale=1。直接使用原值，不按公司规模推断为万元或亿元。\", \"match_kind\": \"query\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}]"
+    },
+    {
+      "id": "call_00_ET_UdmToPdEb4sh8pILf34w7199",
+      "content": "{\"name\": \"query_finance_data\", \"qualified_name\": \"query_finance_data\", \"description\": \"查询全市场个股营业收入、净利润、ROE、负债率、现金流等财务指标。输入自然语言问句。 合成快照，金额单位为人民币元，股价为元/股，scale=1。直接使用原值，不按公司规模推断为万元或亿元。\", \"schema\": {\"$schema\": \"http://json-schema.org/draft-07/schema#\", \"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 2000}, \"page\": {\"type\": \"string\", \"maxLength\": 6, \"pattern\": \"^[1-9]\\\\d*$\"}, \"limit\": {\"type\": \"string\", \"maxLength\": 6, \"pattern\": \"^[1-9]\\\\d*$\"}}, \"required\": [\"query\"]}, \"fingerprint\": \"11299e635b3b45599135972d47a9bdee3f9e3c890c056bc603e2ac71b316c3b9\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}"
+    },
+    {
+      "id": "call_00_ET_V3gHkGfhK9XL99jTcpK83493",
+      "content": "{\"datas\": [{\"symbol\": \"600519\", \"year\": 2025, \"revenue\": 1180, \"profit\": 84}, {\"symbol\": \"000858\", \"year\": 2025, \"revenue\": 1100, \"profit\": 97}], \"_attribution\": \"synthetic-p0\", \"synthetic\": true, \"units\": {\"revenue\": {\"currency\": \"CNY\", \"unit\": \"元\", \"scale\": 1}, \"profit\": {\"currency\": \"CNY\", \"unit\": \"元\", \"scale\": 1}}}"
+    },
+    {
+      "id": "call_00_xoOLygmUmGcOPIv5n1UG5453",
+      "content": "{\"summary\": \"{\\\"rows\\\":[{\\\"symbol\\\":\\\"000858\\\",\\\"year\\\":2025,\\\"value\\\":0.0882},{\\\"symbol\\\":\\\"600519\\\",\\\"year\\\":2025,\\\"value\\\":0.0712}],\\\"detail\\\":[{\\\"symbol\\\":\\\"600519\\\",\\\"revenue\\\":1180,\\\"profit\\\":84,\\\"raw\\\":0.0711864406779661},{\\\"symbol\\\":\\\"000858\\\",\\\"revenue\\\":1100,\\\"profit\\\":97,\\\"raw\\\":0.08818181818181818}]}\", \"missing\": [], \"needs_planning\": null}"
+    }
+  ],
+  "faults": [],
+  "file_events": [],
+  "files": {},
+  "answers": [
+    "{\"rows\": [{\"symbol\": \"000858\", \"year\": 2025, \"value\": 0.0882}, {\"symbol\": \"600519\", \"year\": 2025, \"value\": 0.0712}]}"
+  ],
+  "budget_events": [],
+  "delivery_version": "rows.1",
+  "delivery_notes": "value = 2025年归母净利润 / 2025年营业收入，按未舍入原值计算并降序排列，交付时按百分比保留两位小数以小数表示。原始值：600519 营收1180、净利润84（84/1180=0.07118644→0.0712，即7.12%）；000858 营收1100、净利润97（97/1100=0.08818182→0.0882，即8.82%）。数据来源为隔离合成快照（synthetic-p0），金额单位人民币元，scale=1。",
+  "budget_summary": {
+    "samples": 5,
+    "actual_input": 17953,
+    "estimated_input": 24714,
+    "ratio": 1.3765944410404947,
+    "mean_absolute_error": 1352.2,
+    "underestimates": 0,
+    "max_underestimate": 0,
+    "reserved": 45194,
+    "original_reserved": 92057
+  },
+  "observed_fault": false,
+  "elapsed_ms": 8634,
+  "wall_ms": 8832
+}

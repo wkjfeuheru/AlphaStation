@@ -17,7 +17,7 @@ import uuid
 from stage_schema import verify_schema
 
 ROOT = Path(__file__).resolve().parents[2]
-BASELINE_SQL = ROOT / "src/finance_multiagent/db/migrations/versions/0001_p0_baseline.sql"
+BASELINE_SQL = ROOT / "src/finance_multiagent/infrastructure/persistence/migrations/versions/0001_p0_baseline.sql"
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--project", required=True, help="dedicated project starting with fma-stage2-")
 parser.add_argument("--port", required=True, type=int)

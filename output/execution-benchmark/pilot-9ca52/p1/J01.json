@@ -1,0 +1,106 @@
+{
+  "id": "J01",
+  "synthetic": true,
+  "baseline_eligible": false,
+  "business": [
+    {
+      "id": "execution:01a26a6a-d027-739a-9079-f2a277334e28:1:3:call_00_ET_jnTWfG1aLSuNBeImKWGE6459",
+      "tool": "query_finance_data",
+      "args": {
+        "query": "贵州茅台(600519) 2025年年度 归母净利润 营业收入 总资产 总负债",
+        "limit": "5"
+      },
+      "status": "error",
+      "attempts": 1,
+      "reused": false,
+      "origin": "direct",
+      "error": "upstream_timeout"
+    }
+  ],
+  "decisions": [
+    {
+      "turn": 1,
+      "user_turn": 1,
+      "id": "call_00_hlSEcVy64hkOVrzSlJbA8047",
+      "name": "tool_search",
+      "args": {
+        "query": "财务数据 年度 营业收入 归母净利润 查询"
+      }
+    },
+    {
+      "turn": 2,
+      "user_turn": 1,
+      "id": "call_00_XLrhdfkPHxxCCnb0vTWN1462",
+      "name": "tool_load",
+      "args": {
+        "name": "query_finance_data"
+      }
+    },
+    {
+      "turn": 3,
+      "user_turn": 1,
+      "id": "call_00_ET_jnTWfG1aLSuNBeImKWGE6459",
+      "name": "query_finance_data",
+      "args": {
+        "query": "贵州茅台(600519) 2025年年度 归母净利润 营业收入 总资产 总负债",
+        "limit": "5"
+      }
+    }
+  ],
+  "sandbox": [],
+  "usage": [
+    {
+      "input_tokens": 2429,
+      "output_tokens": 56,
+      "elapsed_ms": 456,
+      "user_turn": 1
+    },
+    {
+      "input_tokens": 3800,
+      "output_tokens": 49,
+      "elapsed_ms": 554,
+      "user_turn": 1
+    },
+    {
+      "input_tokens": 4279,
+      "output_tokens": 79,
+      "elapsed_ms": 735,
+      "user_turn": 1
+    }
+  ],
+  "requests": 3,
+  "tokens": 10692,
+  "answer": "",
+  "feedback": [
+    {
+      "id": "call_00_hlSEcVy64hkOVrzSlJbA8047",
+      "content": "[{\"name\": \"query_finance_data\", \"qualified_name\": \"query_finance_data\", \"description\": \"查询全市场个股营业收入、净利润、ROE、负债率、现金流等财务指标。输入自然语言问句。 数据来源于同花顺问财。\", \"match_kind\": \"query\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"query_basicinfo_data\", \"qualified_name\": \"query_basicinfo_data\", \"description\": \"查询全品类标的（股票、指数、基金、期货、期权、转债、债券、理财、保险等）基础信息、发行主体、机构资料、费率、上市地点/日期等静态信息。输入自然语言问句。 数据来源于同花顺问财。\", \"match_kind\": \"query\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"query_business_data\", \"qualified_name\": \"query_business_data\", \"description\": \"查询主营业务构成、主要客户、供应商、参控股公司、股权投资、重大合同等经营数据。输入自然语言问句。 数据来源于同花顺问财。\", \"match_kind\": \"query\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"query_event_data\", \"qualified_name\": \"query_event_data\", \"description\": \"查询个股业绩预告、增发、质押、解禁、调研、监管函等事件数据。输入自然语言问句。 数据来源于同花顺问财。\", \"match_kind\": \"query\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"query_futures_data\", \"qualified_name\": \"query_futures_data\", \"description\": \"查询期货期权行情、波动率、产销、会员持仓、会员榜单、行权等数据。输入自然语言问句。 数据来源于同花顺问财。\", \"match_kind\": \"query\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"query_index_data\", \"qualified_name\": \"query_index_data\", \"description\": \"查询上证指数、沪深300、创业板指、恒生指数、纳斯达克指数等指数行情(涨跌幅/成交量/点位)。输入自然语言问句。 数据来源于同花顺问财。\", \"match_kind\": \"query\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"query_industry_data\", \"qualified_name\": \"query_industry_data\", \"description\": \"查询行业估值、财务、盈利、行情、板块排名等数据。输入自然语言问句。 数据来源于同花顺问财。\", \"match_kind\": \"query\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"query_insresearch_data\", \"qualified_name\": \"query_insresearch_data\", \"description\": \"查询研报评级、业绩预测、ESG、信用评级、主体评级、基金评级、券商金股等机构观点数据。输入自然语言问句。 数据来源于同花顺问财。\", \"match_kind\": \"query\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"query_macro_data\", \"qualified_name\": \"query_macro_data\", \"description\": \"查询 GDP、CPI、PPI、利率、汇率、社融、M2 等宏观经济指标。输入自然语言问句。 数据来源于同花顺问财。\", \"match_kind\": \"query\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"query_management_data\", \"qualified_name\": \"query_management_data\", \"description\": \"查询股本结构、股权结构、股东户数、前十大股东/流通股东、主要持有人、实控人等股权信息。输入自然语言问句。 数据来源于同花顺问财。\", \"match_kind\": \"query\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"search_announcements\", \"qualified_name\": \"search_announcements\", \"description\": \"查询 A股、港股、基金、ETF 等金融标的公告，类型含定期财务报告、分红派息、回购增持、资产重组等。返回标题、链接、摘要、公告日期。 数据来源于同花顺问财。\", \"match_kind\": \"query\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"select_astock\", \"qualified_name\": \"select_astock\", \"description\": \"通过自然语言查询进行 A 股筛选，支持行情指标、技术形态、财务指标、行业概念等多条件组合筛选。 数据来源于同花顺问财。\", \"match_kind\": \"query\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"select_hkstock\", \"qualified_name\": \"select_hkstock\", \"description\": \"通过自然语言查询进行港股筛选，支持行情指标、财务指标、行业概念、陆港通等多条件组合筛选。 数据来源于同花顺问财。\", \"match_kind\": \"query\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"select_usstock\", \"qualified_name\": \"select_usstock\", \"description\": \"通过自然语言查询进行美股筛选，支持行情指标、财务指标、行业概念、业绩预测、研报评级等多条件组合筛选。 数据来源于同花顺问财。\", \"match_kind\": \"query\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}]"
+    },
+    {
+      "id": "call_00_XLrhdfkPHxxCCnb0vTWN1462",
+      "content": "{\"name\": \"query_finance_data\", \"qualified_name\": \"query_finance_data\", \"description\": \"查询全市场个股营业收入、净利润、ROE、负债率、现金流等财务指标。输入自然语言问句。 数据来源于同花顺问财。\", \"schema\": {\"$schema\": \"http://json-schema.org/draft-07/schema#\", \"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 2000}, \"page\": {\"type\": \"string\", \"maxLength\": 6, \"pattern\": \"^[1-9]\\\\d*$\"}, \"limit\": {\"type\": \"string\", \"maxLength\": 6, \"pattern\": \"^[1-9]\\\\d*$\"}}, \"required\": [\"query\"]}, \"fingerprint\": \"76a937e13bf5c78501ca2272a271f3de8b4194fe6f3d089423a1b78ef59dd499\", \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}"
+    }
+  ],
+  "faults": [
+    {
+      "fault": "J01",
+      "logical": "execution:01a26a6a-d027-739a-9079-f2a277334e28:1:3:call_00_ET_jnTWfG1aLSuNBeImKWGE6459",
+      "tool": "query_finance_data",
+      "effect": "timeout"
+    }
+  ],
+  "file_events": [],
+  "files": {},
+  "answers": [],
+  "observed_fault": false,
+  "elapsed_ms": 2577,
+  "failure": "DomainError",
+  "diagnostics": [
+    {
+      "type": "DomainError",
+      "code": "quota_exceeded",
+      "status": null
+    }
+  ],
+  "wall_ms": 2752
+}

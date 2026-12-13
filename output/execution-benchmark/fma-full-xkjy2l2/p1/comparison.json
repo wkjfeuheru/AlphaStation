@@ -1,0 +1,378 @@
+{
+  "original_p1": {
+    "tokens": {
+      "total": 256714,
+      "avg": 21392.833333333332,
+      "p50": 21378.0,
+      "p95": 41941
+    },
+    "elapsed_ms": {
+      "total": 124916,
+      "avg": 10409.666666666666,
+      "p50": 10378.5,
+      "p95": 18233
+    },
+    "wall_ms": {
+      "total": 128475,
+      "avg": 10706.25,
+      "p50": 11111.5,
+      "p95": 18401
+    }
+  },
+  "original_totals": {
+    "answer": 8,
+    "requests": 55,
+    "input_tokens": 236985,
+    "output_tokens": 19729,
+    "model_ms": 99536,
+    "sandbox_ms": 6045,
+    "programs": 7,
+    "logical": 25,
+    "physical": 23,
+    "reused": 2,
+    "judge_tokens": 1581,
+    "judge_requests": 2,
+    "unresolved": [],
+    "human_reviews": 2,
+    "cleanup_verified": true
+  },
+  "subset": [
+    "A01",
+    "C01",
+    "D01",
+    "D02",
+    "E01",
+    "J01"
+  ],
+  "previous_metrics": {
+    "AA": {
+      "numerator": 6,
+      "denominator": 8,
+      "micro": 0.75,
+      "macro": 0.75,
+      "applicable": 6
+    },
+    "DCR": {
+      "numerator": 1,
+      "denominator": 8,
+      "micro": 0.125,
+      "macro": 0.08333333333333333,
+      "applicable": 6
+    },
+    "FRR": {
+      "numerator": 1,
+      "denominator": 1,
+      "micro": 1.0,
+      "macro": 1.0,
+      "applicable": 1
+    },
+    "TSA": {
+      "numerator": 8,
+      "denominator": 8,
+      "micro": 1.0,
+      "macro": 1.0,
+      "applicable": 6
+    },
+    "TSR": {
+      "numerator": 6,
+      "denominator": 6,
+      "micro": 1.0,
+      "macro": 1.0,
+      "applicable": 6
+    },
+    "autonomous": {
+      "numerator": 1,
+      "denominator": 1,
+      "micro": 1.0,
+      "macro": 1.0,
+      "applicable": 1
+    },
+    "fact_recall": {
+      "numerator": 25,
+      "denominator": 25,
+      "micro": 1.0,
+      "macro": 1.0,
+      "applicable": 6
+    },
+    "joint": {
+      "numerator": 6,
+      "denominator": 8,
+      "micro": 0.75,
+      "macro": 0.75,
+      "applicable": 6
+    },
+    "physical_dcr": {
+      "numerator": 1,
+      "denominator": 8,
+      "micro": 0.125,
+      "macro": 0.08333333333333333,
+      "applicable": 6
+    },
+    "redundancy": {
+      "numerator": 1,
+      "denominator": 8,
+      "micro": 0.125,
+      "macro": 0.08333333333333333,
+      "applicable": 6
+    },
+    "schema": {
+      "numerator": 8,
+      "denominator": 8,
+      "micro": 1.0,
+      "macro": 1.0,
+      "applicable": 6
+    },
+    "trigger": {
+      "numerator": 1,
+      "denominator": 1,
+      "micro": 1.0,
+      "macro": 1.0,
+      "applicable": 1
+    }
+  },
+  "current_metrics": {
+    "AA": {
+      "numerator": 5,
+      "denominator": 7,
+      "micro": 0.7142857142857143,
+      "macro": 0.75,
+      "applicable": 6
+    },
+    "DCR": {
+      "numerator": 0,
+      "denominator": 7,
+      "micro": 0.0,
+      "macro": 0.0,
+      "applicable": 6
+    },
+    "FRR": {
+      "numerator": 1,
+      "denominator": 1,
+      "micro": 1.0,
+      "macro": 1.0,
+      "applicable": 1
+    },
+    "TSA": {
+      "numerator": 7,
+      "denominator": 7,
+      "micro": 1.0,
+      "macro": 1.0,
+      "applicable": 6
+    },
+    "TSR": {
+      "numerator": 6,
+      "denominator": 6,
+      "micro": 1.0,
+      "macro": 1.0,
+      "applicable": 6
+    },
+    "autonomous": {
+      "numerator": 1,
+      "denominator": 1,
+      "micro": 1.0,
+      "macro": 1.0,
+      "applicable": 1
+    },
+    "fact_recall": {
+      "numerator": 25,
+      "denominator": 25,
+      "micro": 1.0,
+      "macro": 1.0,
+      "applicable": 6
+    },
+    "joint": {
+      "numerator": 5,
+      "denominator": 7,
+      "micro": 0.7142857142857143,
+      "macro": 0.75,
+      "applicable": 6
+    },
+    "physical_dcr": {
+      "numerator": 0,
+      "denominator": 7,
+      "micro": 0.0,
+      "macro": 0.0,
+      "applicable": 6
+    },
+    "redundancy": {
+      "numerator": 0,
+      "denominator": 7,
+      "micro": 0.0,
+      "macro": 0.0,
+      "applicable": 6
+    },
+    "schema": {
+      "numerator": 7,
+      "denominator": 7,
+      "micro": 1.0,
+      "macro": 1.0,
+      "applicable": 6
+    },
+    "trigger": {
+      "numerator": 1,
+      "denominator": 1,
+      "micro": 1.0,
+      "macro": 1.0,
+      "applicable": 1
+    }
+  },
+  "previous_totals": {
+    "requests": 29,
+    "input_tokens": 113715,
+    "output_tokens": 4038,
+    "tokens": 117753,
+    "elapsed_ms": 46112,
+    "wall_ms": 48814,
+    "model_ms": 31653,
+    "before_tokens": 150970,
+    "before_elapsed_ms": 74166,
+    "before_requests": 32,
+    "rejections": 0
+  },
+  "current_totals": {
+    "requests": 28,
+    "tokens": 112330,
+    "elapsed_ms": 44154,
+    "wall_ms": 46982
+  },
+  "previous_hash": "229c1f44a7eaf282ff69293eac99f89ec854fe6465b33d3a9aaacbf78ca5e4ef",
+  "current_record_hashes": {
+    "A01": "f99bf096e75a10f85a339162288bf1c26e3e7c44eff0982c57b9e8535e3d50f1",
+    "B01": "6d871ee10c69173ef81542f33a236ce72c8774962153bf5d32ae08bff2330caa",
+    "C01": "7bad8649a3da2b12b80cd2ba9ddf639ef2bdccc167628c1214def66ca5369548",
+    "D01": "8453a31ad28ca95e1a5bbb753e9a58374151be1f9602b9fa1560c795c88d2910",
+    "D02": "5edb02839a9543cdaf8ceb43b99d670796904a592598c84bae01ef99731af8da",
+    "E01": "25a5d78c5433798fa2576be2ee87b972cbbf293c02cd0aada1e8f3d1b9d57ddc",
+    "F01": "96aa44124a08e922f1f0deac39c8812963f2fffc05a356009101d4251bb97e7d",
+    "G01": "e4500423e12a8f07ba14ac6f2e75ce9c23b3068d57f1ed4361670f5d61b7e607",
+    "H01": "640a3570178581a67167ce34d0dd80cd88bea0f08ef37a86e3750b19d350dcc5",
+    "I01": "e89c10f1890df3be1b81cf67b1187bdaa21ef4f8aa6fcb83417badead44697fe",
+    "J01": "4436c0be87a7eb78e118ffa0f93e84fce6403517b0409320f6706574cec3e0c7",
+    "J10": "09bdd94b3c20f602dd168d4f36f4d7214b84c1ac027539333d93c0d1b9529ef0"
+  },
+  "load_only_model_turns": [
+    {
+      "case_id": "A01",
+      "turn": 2,
+      "tool": "query_finance_data",
+      "model_ms": 496,
+      "tokens": 3009
+    },
+    {
+      "case_id": "B01",
+      "turn": 2,
+      "tool": "search_announcements",
+      "model_ms": 684,
+      "tokens": 5523
+    },
+    {
+      "case_id": "C01",
+      "turn": 2,
+      "tool": "query_finance_data",
+      "model_ms": 617,
+      "tokens": 3040
+    },
+    {
+      "case_id": "D01",
+      "turn": 2,
+      "tool": "query_finance_data",
+      "model_ms": 832,
+      "tokens": 3140
+    },
+    {
+      "case_id": "D02",
+      "turn": 2,
+      "tool": "query_finance_data",
+      "model_ms": 502,
+      "tokens": 3127
+    },
+    {
+      "case_id": "F01",
+      "turn": 2,
+      "tool": "query_finance_data",
+      "model_ms": 720,
+      "tokens": 3160
+    },
+    {
+      "case_id": "G01",
+      "turn": 3,
+      "tool": "query_finance_data",
+      "model_ms": 962,
+      "tokens": 5623
+    },
+    {
+      "case_id": "J01",
+      "turn": 2,
+      "tool": "query_finance_data",
+      "model_ms": 682,
+      "tokens": 3016
+    }
+  ],
+  "manual_adjudication": {
+    "scope": "independent synthetic P1 only",
+    "reviewed": {
+      "A01": "pass",
+      "B01": "pass",
+      "C01": "pass",
+      "D01": "pass",
+      "D02": "pass",
+      "E01": "pass",
+      "F01": "pass",
+      "G01": "pass",
+      "H01": "pass",
+      "I01": "pass",
+      "J01": "pass",
+      "J10": "pass"
+    },
+    "source": "用户独立复核回复「通过」",
+    "automatic_pass": 11,
+    "automatic_unresolved": [
+      "G01"
+    ],
+    "adjudicated_pass": 12,
+    "total": 12,
+    "reason": "G01 首次查询已取得全部目标事实，最终交付逐行等于参考值。第二次同义查询触发冻结客户端覆盖缺口，保留原判和异常标记。"
+  },
+  "diagnostic_only": {
+    "missing_before_handler": [
+      {
+        "tool": "query_finance_data",
+        "request_id": "fin-rev-1",
+        "status": "INVALID_ARGUMENT",
+        "start_ms": 808,
+        "elapsed_ms": 24
+      }
+    ],
+    "AA": [
+      11,
+      15
+    ],
+    "TSA": [
+      15,
+      15
+    ],
+    "DCR": [
+      1,
+      15
+    ],
+    "physical_attempts": 12
+  },
+  "judge": {
+    "agreement": [
+      2,
+      2
+    ],
+    "false_pass": [
+      0,
+      0
+    ],
+    "false_reject": [
+      0,
+      2
+    ],
+    "uncertain": [
+      0,
+      2
+    ]
+  }
+}

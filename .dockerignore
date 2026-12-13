@@ -5,3 +5,8 @@
 !src/
 !src/**
 **/__pycache__/
+!services/
+!services/iwencai-mcp/
+!services/iwencai-mcp/*.mjs
+!services/iwencai-mcp/package*.json
+!services/iwencai-mcp/UPSTREAM.md

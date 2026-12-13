@@ -1,0 +1,71 @@
+# 格式结构
+report.structure|信用简报|先列偿债压力再列缓释因素|整理短债增加、授信也增加的简报
+response.format|行业对比|用三列 Markdown 表整理|比较两家商超的坪效
+response.language|海外研报摘要|用简体中文保留英文公司简称|概述一份海外公司研报
+report.style|投委会纪要|决议和待议事项分开列出|整理会上通过和待定的两项议案
+report.structure|调研记录|按提问和回答成对排版|整理一次产线调研问答
+report.structure|风险周报|以本周新增风险开篇|归纳本周风险和历史遗留风险
+response.detail_level|盘后快讯|正文不超过五行|写一份盘后成交快讯
+response.format|公告对读|并排展示旧条款与新条款|比较修订前后的回购约定
+report.style|估值备忘录|假设使用项目符号逐条列出|写明贴现率和增长率假设
+report.structure|基金跟踪|先对标基准再讨论持仓|汇总债基的表现与重仓券
+response.format|指标解释|公式单独成行再解释变量|解释应收账款周转天数
+report.structure|模型复盘|先列误差再列可能原因|回看销量预测偏差
+
+# 单位精度
+research.unit|现金预算|金额用千元并保留一位小数|列出本月支出 38720 元
+research.unit|季度销量|销量用万台展示|汇总本季 325000 台出货
+research.unit|外汇风险|敞口用百万美元展示|列出美元敞口 8300000 美元
+research.unit|债券利差|利差变化用基点|比较 2.3% 与 2.5% 两个收益率
+research.unit|交易量|成交数量按股列示|展示一笔 2400 股成交
+research.unit|分红表|现金股利用每十股口径|展示每股派息 0.45 元
+research.precision|净值表|单位净值保留四位小数|登记最新净值 1.234768
+research.precision|利润率|百分比保留两位小数|展示利润率 0.13574
+research.currency|港股估值|先显示港币原值|列出港股标的现价
+research.unit|资源储量|储量按万吨呈现|汇总铜矿石储量 830000 吨
+
+# 指标口径
+research.margin|销售毛利率|扣除退货后计算|核算有退货的渠道毛利率
+research.debt|资产负债表分析|有息债务单列租赁部分|拆解一家零售企业负债
+research.roe|权益回报|用加权平均净资产作分母|计算本年度净资产收益率
+research.revenue|零售销售|同店范围排除新开门店|统计连锁品牌同店销售
+research.cashflow|现金创造|自由现金流扣除全部购建支出|测算制造业现金流
+research.earnings|每股收益|优先列示稀释口径|给出含期权企业的每股收益
+research.growth|收入增速|优先展示可比口径同比|分析收购后的收入变动
+research.inventory|周转分析|存货采用月平均余额|估算库存天数
+research.payout|股东回报|分红和回购分别列示|计算全年股东现金回报
+research.risk|波动分析|以交易日收益估算年化波动|做股价波动分析
+
+# 范围
+research.period|盈利跟踪|默认最近四个完整季度|整理盈利趋势
+research.scope|同业横向比较|排除非正常经营样本|选取电机行业对照组
+research.period|月度复盘|默认上一个完整自然月|复盘行业成交
+research.universe|区域分析|仅覆盖境内直接经营主体|汇总门店分布
+research.period|历史估值|只看最近五个完整年度|整理估值分位
+research.universe|样本筛选|排除上市未满一年的公司|列出汽车零部件公司
+research.period|风险回测|用最近六十个交易日|评估回撤风险
+research.scope|分部分析|默认剔除内部交易|汇总业务板块贡献
+research.period|债务到期|只展示未来十二个月|列示到期偿债计划
+research.scope|基金持仓|默认只列前十大重仓|整理权益基金重仓标的
+
+# 来源
+research.data_source|公司年报|优先引用交易所披露版本|核实年报中的商誉
+research.data_source|债券条款|以募集说明书为首选|查找票息重设条款
+research.data_source|行业销量|优先行业协会月报|查询乘用车销量
+research.data_source|汇率|优先引用指定央行中间价|查询人民币汇率
+research.data_source|基金费用|优先基金合同及其更新|查找赎回费率
+research.data_source|股本|优先股份变动公告|确认流通股数量
+research.data_source|回购|优先月度进展公告|核实回购进度
+research.data_source|宏观指标|优先统计部门原始发布|整理消费数据
+
+# 方法工具
+research.valuation_method|公用事业估值|优先股利折现法|为成熟电网企业选估值模型
+research.valuation_method|银行估值|先做市净率对照|设计区域银行估值方案
+research.valuation_method|资产清算|按可回收净额分资产估计|拟定停产工厂资产估值方法
+research.method|异常识别|先用中位数绝对偏差|筛查异常销售增速
+research.method|因子比较|先做行业内排序|构建质量因子筛选表
+research.method|敏感性分析|先做双因素矩阵|测算利率和利润率影响
+research.method|数据核验|先用原表再核对汇总接口|核验研发支出
+research.method|多标的查询|先确定统一字段再并行查询|准备批量查询清单
+research.method|估值模型更新|先做输入版本差异检查|更新年度现金流模型
+research.method|报告校对|先核对正文和表格中的同一数值|复核经营分析报告

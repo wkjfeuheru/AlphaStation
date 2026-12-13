@@ -1,0 +1,151 @@
+{
+  "id": "H01",
+  "synthetic": true,
+  "baseline_eligible": false,
+  "business": [],
+  "decisions": [],
+  "sandbox": [],
+  "usage": [
+    {
+      "attempt_id": "1943d700-be3a-41c6-9c80-750755b1d045",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 10180,
+      "estimated_input_tokens": 3564,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 7660,
+      "input_error": 1069,
+      "input_tokens": 2495,
+      "output_tokens": 409,
+      "elapsed_ms": 2395,
+      "user_turn": 1
+    }
+  ],
+  "requests": 1,
+  "tokens": 2904,
+  "answer": "**市盈率（P/E，Price-to-Earnings Ratio）**是股价与每股收益的比值，衡量投资者为每 1 元公司盈利所愿意支付的价格。\n\n**基本公式**\n\n- 市盈率 = 每股股价 ÷ 每股收益（EPS）\n- 等价形式：市盈率 = 总市值 ÷ 归母净利润（整体口径）\n\n**核心含义**\n\n- 表示按当前盈利水平，需要多少年盈利才能\"回本\"（静态视角，假设盈利不变）。市盈率 20 倍意味着理论回收期约 20 年。\n- 本质是市场对该公司未来盈利成长性、盈利质量与风险的定价结果：预期增速越高、盈利越稳定，市场通常给予越高倍数。\n\n**常见口径（需先对齐再比较）**\n\n| 口径 | 分母 EPS 取数 |\n|---|---|\n| 静态市盈率（LYR） | 上一完整会计年度 EPS |\n| 滚动市盈率（TTM） | 最近连续 12 个月 EPS |\n| 动态市盈率 | 当期预测/年化 EPS |\n\n**使用限制**\n\n- 分母为负（亏损）时市盈率为负或无意义，需改用市销率、市净率、EV/EBITDA 等。\n- 不同市场的会计口径、是否剔除非经常性损益（扣非）、总市值是否含少数股东权益等会造成数值不可比。\n- 高市盈率既可能反映高成长预期，也可能反映盈利处于周期低点（分母被压低），需结合盈利周期位置判断。\n- 属于相对估值法，须与同行业、同生命周期公司及自身历史区间对比使用。\n\n> 说明：以上为概念性定义与公式说明，未调用数据工具，不涉及任何具体标的的数值。如需对某个证券计算实际市盈率，可给定标的、年份与口径（静态/TTM），我再取数计算。",
+  "feedback": [],
+  "faults": [],
+  "file_events": [],
+  "files": {},
+  "answers": [
+    "**市盈率（P/E，Price-to-Earnings Ratio）**是股价与每股收益的比值，衡量投资者为每 1 元公司盈利所愿意支付的价格。\n\n**基本公式**\n\n- 市盈率 = 每股股价 ÷ 每股收益（EPS）\n- 等价形式：市盈率 = 总市值 ÷ 归母净利润（整体口径）\n\n**核心含义**\n\n- 表示按当前盈利水平，需要多少年盈利才能\"回本\"（静态视角，假设盈利不变）。市盈率 20 倍意味着理论回收期约 20 年。\n- 本质是市场对该公司未来盈利成长性、盈利质量与风险的定价结果：预期增速越高、盈利越稳定，市场通常给予越高倍数。\n\n**常见口径（需先对齐再比较）**\n\n| 口径 | 分母 EPS 取数 |\n|---|---|\n| 静态市盈率（LYR） | 上一完整会计年度 EPS |\n| 滚动市盈率（TTM） | 最近连续 12 个月 EPS |\n| 动态市盈率 | 当期预测/年化 EPS |\n\n**使用限制**\n\n- 分母为负（亏损）时市盈率为负或无意义，需改用市销率、市净率、EV/EBITDA 等。\n- 不同市场的会计口径、是否剔除非经常性损益（扣非）、总市值是否含少数股东权益等会造成数值不可比。\n- 高市盈率既可能反映高成长预期，也可能反映盈利处于周期低点（分母被压低），需结合盈利周期位置判断。\n- 属于相对估值法，须与同行业、同生命周期公司及自身历史区间对比使用。\n\n> 说明：以上为概念性定义与公式说明，未调用数据工具，不涉及任何具体标的的数值。如需对某个证券计算实际市盈率，可给定标的、年份与口径（静态/TTM），我再取数计算。"
+  ],
+  "timing": {
+    "version": 1,
+    "spans": [
+      {
+        "stage": "create_owner",
+        "start_ms": 0.204,
+        "duration_ms": 327.221,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_load",
+        "start_ms": 352.555,
+        "duration_ms": 11.709,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_load",
+        "start_ms": 364.304,
+        "duration_ms": 16.098,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 380.507,
+        "duration_ms": 12.92,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 435.504,
+        "duration_ms": 13.797,
+        "ok": true
+      },
+      {
+        "stage": "budget_reserve",
+        "start_ms": 505.246,
+        "duration_ms": 23.386,
+        "ok": true
+      },
+      {
+        "stage": "model",
+        "start_ms": 529.092,
+        "duration_ms": 2395.09,
+        "ok": true
+      },
+      {
+        "stage": "budget_settle",
+        "start_ms": 2924.467,
+        "duration_ms": 14.218,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 2965.75,
+        "duration_ms": 10.981,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 2996.706,
+        "duration_ms": 9.758,
+        "ok": true
+      },
+      {
+        "stage": "finalize",
+        "start_ms": 3007.827,
+        "duration_ms": 38.193,
+        "ok": true
+      },
+      {
+        "stage": "program_cleanup",
+        "start_ms": 3046.085,
+        "duration_ms": 0.009,
+        "ok": true
+      },
+      {
+        "stage": "shutdown",
+        "start_ms": 3046.326,
+        "duration_ms": 0.267,
+        "ok": true
+      }
+    ],
+    "totals_ms": {
+      "create_owner": 327.221,
+      "checkpoint_load": 27.807,
+      "checkpoint_commit": 47.456,
+      "budget_reserve": 23.386,
+      "model": 2395.09,
+      "budget_settle": 14.218,
+      "finalize": 38.193,
+      "program_cleanup": 0.009,
+      "shutdown": 0.267
+    },
+    "initialization_ms": 337.607,
+    "runner_ms": 3046.609,
+    "sandbox_ms": {
+      "submit": 0,
+      "wait": 0,
+      "cleanup": 0,
+      "cleanup_failures": 0
+    }
+  },
+  "budget_events": [],
+  "delivery_version": "rows.1",
+  "budget_summary": {
+    "samples": 1,
+    "actual_input": 2495,
+    "estimated_input": 3564,
+    "ratio": 1.4284569138276553,
+    "mean_absolute_error": 1069.0,
+    "underestimates": 0,
+    "max_underestimate": 0,
+    "reserved": 7660,
+    "original_reserved": 14276
+  },
+  "observed_fault": false,
+  "elapsed_ms": 2718,
+  "wall_ms": 3048
+}

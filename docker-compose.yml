@@ -1,6 +1,31 @@
 name: finance-multiagent
 
 x-storage-env: &storage-env
+  FMA_IWENCAI_MCP_URL: ${FMA_IWENCAI_MCP_URL:-}
+  FMA_IWENCAI_MCP_TOKEN: ${FMA_IWENCAI_MCP_TOKEN:-}
+  FMA_IWENCAI_MCP_TIMEOUT: ${FMA_IWENCAI_MCP_TIMEOUT:-40}
+  FMA_LOG_DAYS: ${FMA_LOG_DAYS:-30}
+  FMA_CHECKPOINT_DAYS: ${FMA_CHECKPOINT_DAYS:-30}
+  FMA_AUDIT_DAYS: ${FMA_AUDIT_DAYS:-180}
+  FMA_SOURCE_PRIORITY: ${FMA_SOURCE_PRIORITY:-}
+  FMA_RELEASE_CONTROL: ${FMA_RELEASE_CONTROL:-0}
+  FMA_RESEARCH_BUDGET_CONFIG: ${FMA_RESEARCH_BUDGET_CONFIG:-}
+  FMA_S5_DATA_ENABLED: ${FMA_S5_DATA_ENABLED:-0}
+  FMA_S5_SEMANTIC_MEMORY: ${FMA_S5_SEMANTIC_MEMORY:-0}
+  FMA_SESSION_LOG_ENABLED: ${FMA_SESSION_LOG_ENABLED:-0}
+  FMA_SESSION_LOG_DIR: /var/lib/finance-multiagent/session-logs
+  FMA_MEMORY_GENERATION: ${FMA_MEMORY_GENERATION:-0}
+  FMA_MEMORY_PREFERENCE_THRESHOLD: ${FMA_MEMORY_PREFERENCE_THRESHOLD:-0.90}
+  FMA_MEMORY_EXPERIENCE_THRESHOLD: ${FMA_MEMORY_EXPERIENCE_THRESHOLD:-0.90}
+  FMA_MEMORY_CONFIRMATION_TTL_DAYS: ${FMA_MEMORY_CONFIRMATION_TTL_DAYS:-7}
+  FMA_MEMORY_MAX_CALLS: ${FMA_MEMORY_MAX_CALLS:-16}
+  FMA_MEMORY_MAX_INPUT_BYTES: ${FMA_MEMORY_MAX_INPUT_BYTES:-256000}
+  FMA_MEMORY_JOB_COST_CNY: ${FMA_MEMORY_JOB_COST_CNY:-1}
+  FMA_MEMORY_DAILY_COST_CNY: ${FMA_MEMORY_DAILY_COST_CNY:-10}
+  FMA_S5_EMBED_WORKSPACES: ${FMA_S5_EMBED_WORKSPACES:-}
+  FMA_QDRANT_URL: ${FMA_QDRANT_URL:-http://qdrant:6333}
+  FMA_QDRANT_API_KEY: ${FMA_QDRANT_API_KEY:-}
+  FMA_EVENT_CURSOR_KEY: ${FMA_EVENT_CURSOR_KEY:-}
   POSTGRES_USER: finance
   POSTGRES_DB: finance
   POSTGRES_PASSWORD: ${FMA_DB_PASSWORD:?configure .env first}
@@ -9,6 +34,45 @@ x-storage-env: &storage-env
   OBJECT_BUCKET: finance-artifacts
 
 services:
+  iwencai-mcp:
+    profiles: [iwencai]
+    image: ${COMPOSE_PROJECT_NAME}-iwencai-mcp:local
+    build:
+      context: .
+      dockerfile: services/iwencai-mcp/Dockerfile
+    environment:
+      FMA_IWENCAI_MCP_TOKEN: ${FMA_IWENCAI_MCP_TOKEN:-}
+      IWENCAI_API_KEY: ${IWENCAI_API_KEY:-}
+      IWENCAI_BASE_URL: ${IWENCAI_BASE_URL:-https://openapi.iwencai.com}
+      IWENCAI_TIMEOUT_MS: ${IWENCAI_TIMEOUT_MS:-30000}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    cpus: 1
+    pids_limit: 64
+    tmpfs: [/tmp]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  qdrant:
+    profiles: [s5-memory]
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/6333; printf 'GET /readyz HTTP/1.0\\r\\n\\r\\n' >&3; grep -q '^HTTP/.* 200' <&3"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    image: qdrant/qdrant:v1.19.1@sha256:12364fe851b9f17356fc88189fc06d1b521262e04659ec7345975b00c9246a10
+    volumes: [qdrant-memory:/qdrant/storage]
+    environment:
+      QDRANT__TELEMETRY_DISABLED: "true"
+      QDRANT__SERVICE__API_KEY: ${FMA_QDRANT_API_KEY:-}
+    restart: unless-stopped
+
   postgres:
     image: postgres:16-alpine
     stop_grace_period: 90s
@@ -62,25 +126,52 @@ services:
     tmpfs: [/tmp]
     restart: "no"
 
+  sandbox-js-image:
+    profiles: [s4-images]
+    image: ${COMPOSE_PROJECT_NAME}-s4-js:local
+    build: docker/sandbox-js
+    network_mode: none
+    entrypoint: ["node", "--version"]
+
+  sandbox-python-image:
+    profiles: [s4-images]
+    image: ${COMPOSE_PROJECT_NAME}-s4-py:local
+    build: docker/sandbox-py
+    network_mode: none
+    entrypoint: ["python", "-c", "import numpy, pandas, matplotlib"]
+
+  sandbox-bash-image:
+      profiles: [s4-images]
+      image: ${COMPOSE_PROJECT_NAME}-s4-bash:local
+      build:
+        context: .
+        dockerfile: docker/sandbox-bash/Dockerfile
+      network_mode: none
+      entrypoint: ["bash", "--version"]
+
   init:
     image: ${COMPOSE_PROJECT_NAME}-backend:p0
     build:
       context: .
       dockerfile: docker/Dockerfile
     environment: *storage-env
-    command: ["python", "-m", "finance_multiagent.bootstrap"]
+    command: ["python", "-m", "finance_multiagent.composition.bootstrap"]
     depends_on:
       postgres: { condition: service_healthy }
       minio: { condition: service_healthy }
     restart: "no"
 
-  api:
+  api: &application
     image: ${COMPOSE_PROJECT_NAME}-backend:p0
     pull_policy: never
     environment:
       <<: *storage-env
+      FMA_S4_SANDBOX: ${FMA_S4_SANDBOX:-0}
       FMA_AUTH_MODE: ${FMA_AUTH_MODE:-local}
       FMA_COOKIE_SECURE: ${FMA_COOKIE_SECURE:-true}
+      FMA_S4_GLOBAL_SLOTS: ${FMA_S4_GLOBAL_SLOTS:-4}
+      FMA_S4_WORKSPACE_SLOTS: ${FMA_S4_WORKSPACE_SLOTS:-2}
+      FMA_S4_QUEUE_SECONDS: ${FMA_S4_QUEUE_SECONDS:-300}
       WORKSPACE_DATA_ROOT: /workspaces
       WORKSPACE_BIND_ROOTS: /mnt/bind,/mnt/readonly
       MODEL_URL: ${FMA_MODEL_URL:-}
@@ -88,6 +179,8 @@ services:
       MODEL_FAST: ${FMA_MODEL_FAST:-}
       MODEL_STANDARD: ${FMA_MODEL_STANDARD:-}
       MODEL_STRONG: ${FMA_MODEL_STRONG:-}
+      FMA_MODEL_FALLBACK_TIERS: ${FMA_MODEL_FALLBACK_TIERS:-}
+      FMA_SUBAGENT_BUDGET_LIMITS: ${FMA_SUBAGENT_BUDGET_LIMITS:-{}}
       MODEL_PRICE_FAST: ${FMA_MODEL_PRICE_FAST:-0}
       MODEL_PRICE_STANDARD: ${FMA_MODEL_PRICE_STANDARD:-0}
       MODEL_PRICE_STRONG: ${FMA_MODEL_PRICE_STRONG:-0}
@@ -98,38 +191,77 @@ services:
       FMA_ALERT_QUEUE: ${FMA_ALERT_QUEUE:-7}
       FMA_ALERT_DISK_PCT: ${FMA_ALERT_DISK_PCT:-90}
       FMA_ALERT_FAILURE_RATE: ${FMA_ALERT_FAILURE_RATE:-0.1}
-      DATA_GATEWAY_URL: ${FMA_FUYAO_URL:-}
-      DATA_GATEWAY_KEY: ${FMA_FUYAO_KEY:-}
-      KNOWLEDGE_URL: ${FMA_KNOWLEDGE_URL:-}
-      KNOWLEDGE_KEY: ${FMA_KNOWLEDGE_KEY:-}
-    command: ["uvicorn", "finance_multiagent.main:app", "--host", "0.0.0.0", "--port", "8000"]
+      DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY:-}
+      FMA_DASHSCOPE_EMBEDDING_BASE_URL: ${FMA_DASHSCOPE_EMBEDDING_BASE_URL:-}
+      FMA_DASHSCOPE_EMBEDDING_MODEL: ${FMA_DASHSCOPE_EMBEDDING_MODEL:-text-embedding-v4}
+      FMA_DASHSCOPE_EMBEDDING_DIMENSIONS: ${FMA_DASHSCOPE_EMBEDDING_DIMENSIONS:-1024}
+      FMA_DASHSCOPE_EMBEDDING_REVISION: ${FMA_DASHSCOPE_EMBEDDING_REVISION:-v1}
+      FMA_S5_CONTEXT_LIMIT: ${FMA_S5_CONTEXT_LIMIT:-65536}
+      FMA_S5_OUTPUT_RESERVE: ${FMA_S5_OUTPUT_RESERVE:-4096}
+      FMA_S4_READ_TOOLS: ${FMA_S4_READ_TOOLS:-}
+      FMA_S4_QUEUE_SIZE: ${FMA_S4_QUEUE_SIZE:-32}
+      FMA_WORKER_TURN_SLOTS: ${FMA_WORKER_TURN_SLOTS:-8}
+    init: true
+    stop_grace_period: 45s
+    command: ["python", "-m", "finance_multiagent.composition.logging", "api", "finance_multiagent.composition.web:app", "--host", "0.0.0.0", "--port", "8000"]
     volumes:
+      - research-logs:/var/log/research
+      - ${FMA_SESSION_LOG_HOST_DIR:-./data/session-logs}:/var/lib/finance-multiagent/session-logs
       - workspace-data:/workspaces
+      - sandbox-inputs:/staging
+      - sandbox-control:/broker:ro
       - ${FMA_BIND_WRITABLE:-./var/bind-writable}:/mnt/bind
       - ${FMA_BIND_READONLY:-./var/bind-readonly}:/mnt/readonly:ro
     depends_on:
       init: { condition: service_completed_successfully }
       sandbox-check: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz',timeout=2)"]
+    healthcheck: &api-probe
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz',timeout=2)"]
       interval: 5s
       timeout: 3s
       retries: 15
     restart: unless-stopped
 
+  worker:
+    <<: *application
+    command: ["python", "-m", "finance_multiagent.composition.logging", "worker"]
+    stop_grace_period: 120s
+    healthcheck:
+      <<: *api-probe
+      test: ["CMD", "python", "-c", "import os,time,sys; sys.exit(time.time()-os.stat('/tmp/worker-ready').st_mtime >= 12)"]
+
   sandbox-broker:
+    healthcheck:
+      <<: *api-probe
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          import os, httpx
+          with httpx.Client(transport=httpx.HTTPTransport(uds='/broker/service.sock'), timeout=2) as c:
+              if os.environ['FMA_S4_SANDBOX'] == '1':
+                  images = c.get('http://broker/v2/ready').raise_for_status().json()['images']
+                  if not {'javascript','python','bash'} <= images.keys():
+                      raise SystemExit(1)
+              else:
+                  c.get('http://broker/openapi.json').raise_for_status()
     image: ${COMPOSE_PROJECT_NAME}-backend:p0
     pull_policy: never
     user: "0:0"
     network_mode: none
     environment:
       SANDBOX_PROJECT: ${COMPOSE_PROJECT_NAME}
-    command: ["sh", "-c", "chown 10001:10001 /staging && exec uvicorn finance_multiagent.jobs.sandbox_broker:app --uds /broker/service.sock"]
+      FMA_S4_GLOBAL_SLOTS: ${FMA_S4_GLOBAL_SLOTS:-4}
+      FMA_S4_SANDBOX: ${FMA_S4_SANDBOX:-0}
+      FMA_S4_VOLUME: ${COMPOSE_PROJECT_NAME}_sandbox-isolated
+    command: ["sh", "-c", "chown 10001:10001 /staging && exec uvicorn finance_multiagent.infrastructure.sandbox.server:app --uds /broker/service.sock"]
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - sandbox-control:/broker
       - sandbox-inputs:/staging
+      - sandbox-isolated:/isolated
     depends_on:
       init: { condition: service_completed_successfully }
     restart: unless-stopped
@@ -138,52 +270,13 @@ services:
     image: ${COMPOSE_PROJECT_NAME}-backend:p0
     pull_policy: never
     environment: *storage-env
-    command: ["python", "-m", "finance_multiagent.jobs.scheduler"]
+    command: ["python","-m","finance_multiagent.composition.logging","scheduler"]
+    volumes: [research-logs:/var/log/research]
     depends_on:
       init: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
     healthcheck:
       test: ["CMD", "python", "-c", "import os,time; assert time.time()-os.stat('/tmp/scheduler-ready').st_mtime < 30"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
-    restart: unless-stopped
-
-  job-worker:
-    image: ${COMPOSE_PROJECT_NAME}-backend:p0
-    pull_policy: never
-    environment:
-      <<: *storage-env
-      FMA_AUTH_MODE: ${FMA_AUTH_MODE:-local}
-      WORKSPACE_DATA_ROOT: /workspaces
-      MODEL_URL: ${FMA_MODEL_URL:-}
-      MODEL_KEY: ${FMA_MODEL_KEY:-}
-      MODEL_FAST: ${FMA_MODEL_FAST:-}
-      MODEL_STANDARD: ${FMA_MODEL_STANDARD:-}
-      MODEL_STRONG: ${FMA_MODEL_STRONG:-}
-      MODEL_PRICE_FAST: ${FMA_MODEL_PRICE_FAST:-0}
-      MODEL_PRICE_STANDARD: ${FMA_MODEL_PRICE_STANDARD:-0}
-      MODEL_PRICE_STRONG: ${FMA_MODEL_PRICE_STRONG:-0}
-      FMA_MAX_CONCURRENT_TURNS: ${FMA_MAX_CONCURRENT_TURNS:-8}
-      FMA_WORKER_TURN_SLOTS: ${FMA_WORKER_TURN_SLOTS:-8}
-      FMA_TURN_HOLD_SECONDS: ${FMA_TURN_HOLD_SECONDS:-}
-      FMA_APPROVAL_SLA_HOURS: ${FMA_APPROVAL_SLA_HOURS:-24}
-      FMA_BUDGET_RESERVATION_TTL_HOURS: ${FMA_BUDGET_RESERVATION_TTL_HOURS:-24}
-      DATA_GATEWAY_URL: ${FMA_FUYAO_URL:-}
-      DATA_GATEWAY_KEY: ${FMA_FUYAO_KEY:-}
-      KNOWLEDGE_URL: ${FMA_KNOWLEDGE_URL:-}
-      KNOWLEDGE_KEY: ${FMA_KNOWLEDGE_KEY:-}
-    command: ["python", "-m", "finance_multiagent.jobs.worker"]
-    volumes:
-      - workspace-data:/workspaces
-      - sandbox-control:/broker
-      - sandbox-inputs:/staging
-    depends_on:
-      init: { condition: service_completed_successfully }
-      redis: { condition: service_healthy }
-      postgres: { condition: service_healthy }
-    healthcheck:
-      test: ["CMD", "python", "-c", "import os,time; assert time.time()-os.stat('/tmp/worker-ready').st_mtime < 12"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -195,7 +288,7 @@ services:
     depends_on:
       api: { condition: service_healthy }
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/live"]
       interval: 5s
       timeout: 3s
       retries: 15
@@ -205,6 +298,9 @@ volumes:
   pg-data:
   redis-data:
   object-data:
+  research-logs:
   workspace-data:
   sandbox-control:
   sandbox-inputs:
+  sandbox-isolated:
+  qdrant-memory:

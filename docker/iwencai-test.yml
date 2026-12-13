@@ -1,0 +1,61 @@
+name: fma-iwencai-test
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment: {POSTGRES_USER: finance, POSTGRES_PASSWORD: isolated-only, POSTGRES_DB: iwencai_s1_test}
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U finance -d iwencai_s1_test"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+  redis:
+    image: redis:7.4-alpine
+  minio:
+    image: minio/minio:RELEASE.2024-12-18T13-15-44Z
+    command: [server, /data]
+    environment: {MINIO_ROOT_USER: isolated, MINIO_ROOT_PASSWORD: isolated-storage-only}
+    healthcheck:
+      test: [CMD, curl, -fsS, http://localhost:9000/minio/health/ready]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+  iwencai-mcp:
+    build:
+      context: ..
+      dockerfile: services/iwencai-mcp/Dockerfile
+    environment:
+      FMA_IWENCAI_MCP_TOKEN: isolated-service-token
+      IWENCAI_API_KEY: synthetic-only
+      IWENCAI_BASE_URL: http://runner:18889
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+  runner:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    user: "0:0"
+    working_dir: /work
+    command: [sleep, infinity]
+    environment:
+      PYTHONPATH: /tmp/testdeps:/work/src
+      POSTGRES_USER: finance
+      POSTGRES_PASSWORD: isolated-only
+      POSTGRES_DB: iwencai_s1_test
+      MINIO_ROOT_USER: isolated
+      MINIO_ROOT_PASSWORD: isolated-storage-only
+      OBJECT_BUCKET: isolated-artifacts
+      FMA_S1_TEST: "1"
+      FMA_IWENCAI_HTTP_TEST: "1"
+      FMA_IWENCAI_MCP_URL: http://iwencai-mcp:8080/mcp
+      FMA_IWENCAI_MCP_TOKEN: isolated-service-token
+      FMA_AUTH_MODE: account
+      FMA_COOKIE_SECURE: "false"
+      WORKSPACE_DATA_ROOT: /tmp/workspaces
+    volumes: ["..:/work"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      minio: {condition: service_healthy}
+      iwencai-mcp: {condition: service_healthy}

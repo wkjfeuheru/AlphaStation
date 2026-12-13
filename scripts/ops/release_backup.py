@@ -62,6 +62,8 @@ def main():
     parser.add_argument("--store", type=Path, required=True)
     parser.add_argument("--snapshot")
     parser.add_argument("--quiesce", action="store_true", help="allow briefly stopping this source deployment")
+    parser.add_argument("--keep-stopped", action="store_true",
+                        help="leave the source offline after a successful maintenance backup")
     parser.add_argument("--require-sealed", action="store_true", help="refuse backup unless the release gate is sealed")
     parser.add_argument("--compose-file", action="append", type=Path, default=[])
     parser.add_argument("--image", help="backend image containing Python 3.12")
@@ -93,11 +95,11 @@ def main():
         if not args.quiesce or (store / snap).exists():
             parser.error("backup requires --quiesce and a new snapshot name")
         running = docker(*compose, "ps", "--status", "running", "--services", capture=True).splitlines()
-        if not {"api", "job-worker", "minio", "postgres", "redis"} <= set(running):
+        if not {"api", "minio", "postgres", "redis"} <= set(running):
             parser.error("source deployment must be running")
         if args.require_sealed:
             control = json.loads(docker(*compose, "exec", "-T", "api", "python", "-m",
-                                        "finance_multiagent.delivery.release_control", "inspect", capture=True))
+                                        "finance_multiagent.application.operations.release", "inspect", capture=True))
             if control["mode"] != "sealed" or control["blockers"]:
                 parser.error("the release gate must be sealed with no unresolved work")
         existing = set(docker("volume", "ls", "-q", capture=True).splitlines())
@@ -178,6 +180,7 @@ def main():
         command.extend(
             ["-v", project + "_" + v + ":/volumes/" + v + (":ro" if args.action == "backup" else "")]
         )
+    completed = False
     try:
         inventory = None
         if running:
@@ -186,11 +189,14 @@ def main():
             docker(*compose, "stop", "postgres")
         docker(*command, args.image or (source + "-backend:p0"), "/tool.py", args.action,
                input_data=inventory)
+        completed = True
     finally:
-        if running:
+        if running and not (completed and args.keep_stopped):
             docker(*compose, "start", *running)
     print(args.action, project, snap, flush=True)
 
 
 if __name__ == "__main__":
+    from finance_multiagent.composition.agents import initialize
+    initialize()
     main()

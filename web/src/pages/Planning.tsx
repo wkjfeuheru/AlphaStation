@@ -1,25 +1,28 @@
+import {ResearchContract, type ResearchContractState} from './ResearchContract'
 import { FormEvent, useEffect, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Icon } from '../components/icons'
-import { Skeleton } from '../components/ui'
-import { api, errorMessage, files, type FileItem, Page, workspaces } from '../api'
+import { ProvenanceDetail } from './SourcesPanel'
+import { CreatePlan } from './CreatePlan'
+import { Drawer, EmptyState, Modal, Skeleton, StatusBadge } from '../components/ui'
+import { api, errorMessage, files, type FileItem, Page } from '../api'
 import { ResearchAttachments } from './ResearchKnowledge'
 import { DeliveryActions, ResultLinks } from './ResearchResults'
 import { useEventChannel, researchEvents } from '../api/researchEvents'
 
 const base='/api/v1'
 const profileNames: Record<string, string> = {
-  leader: 'Leader', 'data-research': 'Data', 'domain-research': 'Domain',
+  leader: 'Leader', 'data-research': 'Data', industry_analyst: '行业分析师', financial_analyst: '财务分析师',
   'financial-analysis': 'Model', review: 'Review',
 }
 const profileName = (id: string) => profileNames[id] ?? id
 export type Skill = {name:string;description:string;method_summary?:string;materials?:string[];kind:string;status:string;version:string;fingerprint:string;adapter:string;allowed_profiles:string[];required_capabilities:string[];user_selectable:boolean;references:{name:string;description:string}[]}
 type Task = {id:string;task_key:string;kind:string;profile:string;status:string;last_error:string;attempts:number;input_ports:string[];output_ports:string[];skill_binding?:{name:string;fingerprint:string};task_runs?:{id:string;attempt:number;status:string;input_fingerprint:string;output_ports:unknown;resolved_inputs:unknown;error:string}[];
   sandbox_executions?:{id:string;language:string;status:string;error?:string}[]}
-type Plan = Routing & {id:string;title:string;source:string;status:string;execution_status?:string;delivery_status?:string;event_cursor?:string;origin_thread_id?:string;current_plan_run_id?:string;plan_runs?:{id:string;attempt:number;status:string;error?:string;output_ports?:{summary?:string}}[];waiting_reason:string;workspace_id:string;ticker:string;mode_rationale:string;plan_version:number;task_summary:{total:number;succeeded:number};tasks:Task[];dependencies:{from_task_id:string;to_task_id:string}[];pause_requested:boolean;completion_verdict:unknown}
+type Plan = Routing & {research_contract?:ResearchContractState;id:string;title:string;source:string;status:string;execution_status?:string;delivery_status?:string;event_cursor?:string;origin_thread_id?:string;current_plan_run_id?:string;plan_runs?:{id:string;attempt:number;status:string;error?:string;output_ports?:{summary?:string}}[];waiting_reason:string;workspace_id:string;ticker:string;mode_rationale:string;plan_version:number;task_summary:{total:number;succeeded:number};tasks:Task[];dependencies:{from_task_id:string;to_task_id:string}[];pause_requested:boolean;completion_verdict:unknown}
 type Artifact = {id:string;logical_id:string;version:number;kind:string;sha256:string}
-type Routing = {can_complete_initial_budget?:boolean; execution_mode?:string; routing_status?:string; route_decision_id?:string; route_candidate?:string; waiting_condition?:{reason:string}}
-type Supplement = {id:string;content:string;status:string;application_status?:string;affected_steps?:string[];failure_reason?:string}
+type Routing = {tool_execution?:string[];harness_profile?:{planning:string;delegate:boolean;ptc:boolean};can_complete_initial_budget?:boolean; execution_mode?:string; routing_status?:string; route_decision_id?:string; route_candidate?:string; waiting_condition?:{reason:string}}
+type Supplement = {constraint_revision?:number|null;constraint_status?:string;id:string;content:string;status:string;application_status?:string;affected_steps?:string[];failure_reason?:string}
 type AgentRole = {id?:string;role_id?:string;name:string;description:string}
 type AgentInstance = {
   id:string;task_id:string;task_key:string;run_id:string|null;status:string;waiting_reason:string|null
@@ -33,7 +36,8 @@ type InstanceDetail = AgentInstance & {
   calls:{id:string;tool:string;status:string;provenance_ids:string[]}[]
 }
 const modeNames: Record<string,string> = {direct:'Direct',planning:'Planning',ptc:'PTC',hybrid:'Hybrid'}
-const displayMode=(p:Plan)=>p.execution_mode?modeNames[p.execution_mode]:p.route_candidate?`建议 ${modeNames[p.route_candidate]}`:p.routing_status?'自动选择':p.source
+const displayMode=(p:Plan)=>p.tool_execution?.includes('ptc')?'Direct + PTC':p.tool_execution?'Direct calling':p.source
+
 const states:Record<string,string>={planned:'已排期',running:'执行中',waiting:'等待处理',succeeded:'执行完成',failed:'失败',cancelled:'已取消',pending:'待执行',ready:'就绪',retrying:'等待重试',recovering:'恢复中',cancelling:'取消收尾中',interrupted:'已中断',superseded:'已替代'}
 const state=(s:string)=>states[s.toLowerCase()]||s
 const checkStates:Record<string,string>={matched:'一致',mismatch:'不一致',unverifiable:'无法核验'}
@@ -42,79 +46,6 @@ const sandboxErrors:Record<string,string>={sandbox_capacity:'资源不足',sandb
 const tone=(s:string)=>({succeeded:'ok',ready:'ok',running:'run',waiting:'wait',retrying:'wait',planned:'idle',pending:'idle',failed:'bad',cancelled:'idle'} as Record<string,string>)[s.toLowerCase()]||'idle'
 const post=(path:string,body:object={})=>api<Plan>(base+path,{method:'POST',body:JSON.stringify(body)})
 export const skillList=(selectable=false)=>api<Page<Skill>>(base+'/skills'+(selectable?'?user_selectable=true':''))
-function CreatePlan({initial,skill,fingerprint,threadId}:{initial:string;skill?:string|null;fingerprint?:string|null;threadId?:string|null}){
-  const ws=useQuery({queryKey:['plan-workspaces'],queryFn:()=>workspaces.list()})
-  const [workspace,setWorkspace]=useState(initial)
-  const [op,setOp]=useState('percent_change'),[rawValues,setRawValues]=useState('')
-  const operations:Record<string,string>={percent_change:'变动率（基期、本期）',add:'求和',subtract:'相减',multiply:'乘积',divide:'相除',mean:'算术平均'}
-  const [source,setSource]=useState(''),[question,setQuestion]=useState(''),[noCode,setNoCode]=useState(false)
-  const [err,setErr]=useState(''),[busy,setBusy]=useState(false)
-  const [staged,setStaged]=useState<FileItem[]>([]),[uploading,setUploading]=useState(false)
-  const [purpose,setPurpose]=useState(''),[formats,setFormats]=useState<string[]>([])
-  const request=useRef({body:'',key:''})
-  const workspaceId=workspace||ws.data?.items[0]?.id
-  async function submit(e:FormEvent){
-    e.preventDefault();setBusy(true);setErr('')
-    const pure=source==='pure_calculation'
-    const workspace_id=workspaceId
-    const payload=pure?{workspace_id,source:'direct',mode_rationale:operations[op],inputs:{direct_mode:'pure_calculation',calculation:{operation:op,values:rawValues.trim().split(/[，,\s]+/)}}}:
-      {workspace_id,objective:question, ...(threadId&&initial===workspace_id?{origin_thread_id:threadId}:{}),
-        ...(source?{requested_mode:source}:{}),file_refs:staged.map(file=>file.id),
-        constraints:{no_code:noCode,...(purpose?{delivery_purpose:purpose}:{}),...(formats.length?{delivery_formats:formats}:{})},
-       ...(skill&&fingerprint?{skill_refs:[{name:skill,fingerprint}]}:{})}
-    const serialized=JSON.stringify(payload)
-    if(request.current.body!==serialized)request.current={body:serialized,key:crypto.randomUUID()}
-    try{const p=await api<Plan>(base+'/plans',{method:'POST',body:serialized,headers:{'Idempotency-Key':request.current.key}});location.hash='/plans/'+p.id}catch(e){setErr(errorMessage(e))}finally{setBusy(false)}
-  }
-  return <form className="stage-form card" onSubmit={submit}><h2>发起研究</h2><label>工作区<select value={workspaceId||''} disabled={uploading||busy}
-    onChange={e=>{setWorkspace(e.target.value);setStaged([])}} required>{ws.data?.items.map(w=><option key={w.id} value={w.id}>{w.name}</option>)}</select></label>
-    {source==='pure_calculation'?<><label>运算<select value={op} onChange={e=>setOp(e.target.value)}>{Object.entries(operations).map(([key,text])=><option key={key} value={key}>{text}</option>)}</select></label>
-    <label>输入数值<input required value={rawValues} onChange={e=>setRawValues(e.target.value)} placeholder="按运算顺序填写，用空格分隔，如 100 125"/></label></>:<><label>研究目标<textarea required value={question} onChange={e=>setQuestion(e.target.value)}/></label>
-    <label>本次研究附件<input type="file" multiple disabled={uploading||busy||!workspaceId} onChange={async e=>{
-      const selected=Array.from(e.currentTarget.files||[]);e.currentTarget.value=''
-      if(!workspaceId||!selected.length)return
-      setUploading(true);setErr('')
-      try{for(const file of selected.slice(0,Math.max(0,32-staged.length))) {
-        const saved=await files.upload(workspaceId,file);setStaged(items=>[...items,saved])
-      }}catch(error){setErr(errorMessage(error))}finally{setUploading(false)}
-    }}/></label>
-    {staged.map(file=><div className="stage-row" key={file.id}><span className="grow">{file.name}</span>
-      <button type="button" className="btn sm" onClick={()=>setStaged(rows=>rows.filter(item=>item.id!==file.id))}>移除附件</button></div>)}</>}
-    <details><summary>可选约束</summary>
-      <label>执行模式<select value={source} onChange={e=>setSource(e.target.value)}><option value="">自动选择</option>
-      {Object.entries(modeNames).map(([key,name])=><option key={key} value={key}>{name}</option>)}{!skill&&<option value="pure_calculation">纯计算</option>}</select></label>
-      {source!=='pure_calculation'&&<>
-        <label><input type="checkbox" checked={noCode} onChange={e=>setNoCode(e.target.checked)}/>禁止运行生成代码</label>
-        <label>交付用途<select value={purpose} onChange={e=>setPurpose(e.target.value)}><option value="">由研究要求确定</option>
-          <option value="internal_research">内部研究</option><option value="external_publication">对外发布</option><option value="investment_decision">投决</option></select></label>
-        <fieldset><legend>所需文件</legend>{(['docx','pdf','csv','xlsx'] as const).map(format=><label key={format}>
-          <input type="checkbox" checked={formats.includes(format)} onChange={e=>setFormats(items=>e.target.checked?[...items,format]:items.filter(item=>item!==format))}/>
-          {format==='docx'?'Word':format.toUpperCase()}</label>)}</fieldset></>}
-    </details>
-    {skill&&<p className="tiny">研究方法 {skill}</p>}
-    {err&&<div className="notice red" role="alert"><Icon name="alert"/><span>{err}</span></div>}<button className="btn primary" disabled={busy||uploading}>{busy?'创建中…':uploading?'上传中…':'创建任务'}</button></form>
-}
-
-export function WorkspacePlans({ws}:{ws:string}){
-  const result=useQuery({queryKey:['workspace-plans',ws],queryFn:()=>api<Page<Plan>>(base+'/workspaces/'+ws+'/plans'),refetchInterval:4000})
-  if(result.error)return <p role="alert">{errorMessage(result.error)}</p>
-  return <div className="panel-block">{result.data?.items.map(p=><a className="stage-row" key={p.id} href={'#/plans/'+p.id}>{p.title}<span>{state(p.status)}</span></a>)}
-    {result.data?.items.length===0&&<p>还没有任务记录</p>}<a href={'#/plans?workspace='+ws}>查看任务中心</a></div>
-}
-
-export function WorkspaceAgents({ws}:{ws:string}){
-  const plans=useQuery({queryKey:['workspace-plans',ws],queryFn:()=>api<Page<Plan>>(base+'/workspaces/'+ws+'/plans'),refetchInterval:4000})
-  const [selected,setSelected]=useState('')
-  const id=selected||plans.data?.items[0]?.id
-  const detail=useQuery({queryKey:['plan',id],enabled:!!id,queryFn:()=>api<Plan>(base+'/plans/'+id),refetchInterval:3000})
-  const current=!!detail.data?.routing_status
-  const instances=useQuery({queryKey:['instances',id],enabled:!!id&&current,queryFn:()=>api<{items:AgentInstance[]}>(base+'/plans/'+id+'/instances'),refetchInterval:2500})
-  const roles=useQuery({queryKey:['agent-roles'],enabled:current,queryFn:()=>api<{items:AgentRole[]}>(base+'/agent-roles')})
-  return <div className="panel-block">{id?<><label>研究计划<select value={id} onChange={e=>setSelected(e.target.value)}>{plans.data?.items.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select></label>
-    {current?<>{instances.data?.items.map(item=><a className="stage-row" key={item.id} href={'#/plans/'+id+'?tab=instances'}>{roles.data?.items.find(role=>role.id===item.role_id)?.name||item.role_id} · {item.task_key}<span>{state(item.status)}</span></a>)}
-      {instances.data?.items.length===0&&<p>暂无已派发的子 Agent。</p>}
-      {instances.error&&<p role="alert">{errorMessage(instances.error)}</p>}</>:detail.data?.tasks.filter(t=>t.kind==='agent').map(t=><a className="stage-row" key={t.id} href={'#/plans/'+id}>{profileName(t.profile)} · {t.task_key}<span>{state(t.status)}</span></a>)}</>:<p>还没有研究任务</p>}</div>
-}
 
 const TRACE_STAGE:Record<string,{name:string;done:string;run:string}>={
   collect:{name:'数据获取',done:'已获取标的财务与行情数据（经数据网关）',run:'正在获取财务与行情数据…'},
@@ -127,12 +58,14 @@ const TRACE_STAGE:Record<string,{name:string;done:string;run:string}>={
 const TASK_STAGE:Record<string,string>={fetch:'collect',fin_analyze:'analyze',valuation:'analyze',macro_memo:'analyze',industry_memo:'analyze',domain_memo:'analyze',draft:'draft',submit_report:'draft',qc:'qc',approval:'approval',render:'render'}
 
 export function PlansPage({id,query}:{id:string|null;query:URLSearchParams}){
-  const [filter,setFilter]=useState(''),[q,setQ]=useState(''),[show,setShow]=useState(query.get('new')==='1')
+  const [filter,setFilter]=useState(query.get('status')||''),[q,setQ]=useState(''),[show,setShow]=useState(query.get('new')==='1')
   const [cursor,setCursor]=useState(''),[previous,setPrevious]=useState<string[]>([])
   const ws=query.get('workspace')||''
   const params=new URLSearchParams({limit:'30',...(ws?{workspace_id:ws}:{}),...(filter?{status:filter}:{}),...(q?{q}:{}),...(cursor?{cursor}:{})})
   const list=useQuery({queryKey:['plans',params.toString()],queryFn:()=>api<Page<Plan>>(base+'/plans?'+params),refetchInterval:4000})
   useEffect(()=>{setCursor('');setPrevious([])},[filter,q,ws])
+  useEffect(()=>{setShow(!id&&query.get('new')==='1')},[id,query])
+  useEffect(()=>{setFilter(query.get('status')||'')},[query.get('status')])
   const hasFilter=!!(filter||q||ws)
   return <main className="page">
     <header className="page-head"><div><div className="eyebrow"><Icon name="play"/>研究编排</div><h1>任务中心</h1>
@@ -146,13 +79,13 @@ export function PlansPage({id,query}:{id:string|null;query:URLSearchParams}){
       <select aria-label="任务状态" value={filter} onChange={e=>setFilter(e.target.value)}><option value="">全部状态</option>{['planned','running','waiting','succeeded','failed','cancelled'].map(s=><option key={s} value={s}>{state(s)}</option>)}</select>
       {list.isFetching&&<span className="chip outline"><Icon name="activity"/>刷新中…</span>}
     </div>
-    <div className="tc-layout">
+    <div className={'tc-layout'+(id?' has-detail':'')}>
     <section className="card card-table">
     {list.isPending?<Skeleton rows={7}/>:<>
-    <div className="tbl-wrap"><table className="stage-table"><thead><tr><th>研究任务</th><th>模式</th><th>进度</th><th>状态</th></tr></thead><tbody>{list.data?.items.map(p=>{
-      return <tr key={p.id} className={p.id===id?'chosen':undefined}><td><a href={'#/plans/'+p.id}>{p.title}</a></td>
+    <div className="tbl-wrap"><table className="stage-table"><thead><tr><th>研究任务</th><th>工具执行</th><th>进度</th><th>状态</th></tr></thead><tbody>{list.data?.items.map(p=>{
+      return <tr key={p.id} className={p.id===id?'chosen':undefined}><td><a href={'#/plans/'+p.id+(filter?'?status='+filter:'')}>{p.title}</a></td>
         <td><span className="chip mono">{displayMode(p)}</span></td>
-        <td>{p.task_summary.total?`已完成 ${p.task_summary.succeeded} 项，当前共 ${p.task_summary.total} 项`:'根任务'}{p.delivery_status==='complete'&&<small>已交付</small>}</td>
+        <td><PlanProgress plan={p} compact/>{p.delivery_status==='complete'&&<small>已交付</small>}</td>
         <td><span className={'badge '+tone(p.execution_status||p.status)}><span className="d"/>{state(p.execution_status||p.status)}</span></td></tr>})}</tbody></table></div>
     {list.data&&!list.data.items.length&&<div className="empty"><span className="empty-ico"><Icon name="play"/></span>
       <div className="big">{hasFilter?'没有符合条件的任务':'还没有研究任务'}</div>
@@ -161,29 +94,72 @@ export function PlansPage({id,query}:{id:string|null;query:URLSearchParams}){
     {list.error&&<div className="card-pad"><div className="notice red" role="alert"><Icon name="alert"/><span>{errorMessage(list.error)}</span></div></div>}
     <div className="list-foot">{previous.length>0&&<button className="btn sm subtle" onClick={()=>{setCursor(previous.at(-1)!);setPrevious(previous.slice(0,-1))}}>上一页</button>}
     {list.data?.next_cursor&&<button className="btn sm" onClick={()=>{setPrevious([...previous,cursor]);setCursor(list.data!.next_cursor!)}}>下一页</button>}</div></section>
-    <section className={'card'+(id?' card-pad':' tc-detail-empty')}>{id?<PlanDetail key={id+':'+query.get('tab')+':'+query.get('task')} id={id}
-      initialTab={query.get('tab')==='instances'?'instances':'plan'} initialTask={query.get('task')}/>:<div className="empty"><span className="empty-ico"><Icon name="list"/></span>
-      <div className="big">选择一个研究任务</div><p>在左侧列表点击任务，即可查看计划视图、任务详情与执行轨迹，无需离开列表。</p></div>}</section>
+    {id&&<section className="card card-pad plan-detail">
+      <a className="text-btn" href={'#/plans'+(filter?'?status='+filter:'')}><Icon name="back"/>返回任务列表</a>
+      <PlanDetail key={id+':'+query.get('tab')+':'+query.get('task')} id={id}
+        initialTab={query.get('tab')==='instances'?'instances':query.get('tab')==='trace'?'trace':'plan'} initialTask={query.get('task')}/>
+    </section>}
     </div></main>
 }
 
-export function PlanInstances({planId,onTask}:{planId:string;onTask?:(id:string)=>void}){
+function PlanProgress({plan,compact=false}:{plan:Plan;compact?:boolean}) {
+  const {total,succeeded}=plan.task_summary??{
+    total:plan.tasks?.length||0,
+    succeeded:plan.tasks?.filter(task=>task.status.toLowerCase()==='succeeded').length||0,
+  }
+  if(!total)return compact?<small>根任务</small>:null
+  return <div className={compact?'task-progress compact-progress':'task-progress'}>
+    {!compact&&<strong>执行进度</strong>}
+    <span>{succeeded} / {total}</span>
+    <progress aria-label="已完成步骤" max={total} value={succeeded}/>
+  </div>
+}
+
+const taskNames:Record<string,string>={
+  fetch:'数据获取',fin_analyze:'财务分析',valuation:'估值分析',macro_memo:'宏观研究',industry_memo:'行业研究',
+  domain_memo:'专题研究',draft:'撰写草稿',qc:'质量审核',approval:'人工审批',render:'渲染导出',submit_report:'提交报告',
+}
+function TaskSteps({plan,onSelect}:{plan:Plan;onSelect?:(id:string)=>void}) {
+  return <ol className="task-steps">
+    {plan.tasks.map((task,i)=>{
+      const parents=onSelect?plan.dependencies.filter(edge=>edge.to_task_id===task.id).map(edge=>
+        plan.tasks.find(t=>t.id===edge.from_task_id)?.task_key||edge.from_task_id):[]
+      const content=<><span className="step-index">{i+1}</span>
+        <span className="grow"><strong>{taskNames[task.task_key]||task.task_key}</strong>
+          <small>{taskNames[task.task_key]?task.task_key:profileName(task.profile)}{parents.length>0?' · 依赖 '+parents.join('、'):''}</small>
+        </span>
+        <StatusBadge tone={tone(task.status)}>{state(task.status)}</StatusBadge>
+        <Icon name="chevronRight"/></>
+      return <li key={task.id} data-state={tone(task.status)}>
+        {onSelect?<button type="button" onClick={()=>onSelect(task.id)}>{content}</button>:
+          <a href={'#/plans/'+plan.id+'?task='+task.id}>{content}</a>}
+      </li>
+    })}
+  </ol>
+}
+
+export function PlanInstances({planId,onTask,onEvidence}:{planId:string;onTask?:(id:string)=>void;onEvidence?:(id:string)=>void}){
   const [selected,setSelected]=useState('')
   const list=useQuery({queryKey:['instances',planId],queryFn:()=>api<{items:AgentInstance[]}>(base+'/plans/'+planId+'/instances'),refetchInterval:2500})
   const roles=useQuery({queryKey:['agent-roles'],queryFn:()=>api<{items:AgentRole[]}>(base+'/agent-roles')})
   const detail=useQuery({queryKey:['instance',selected],enabled:!!selected,queryFn:()=>api<InstanceDetail>(base+'/instances/'+selected),refetchInterval:2500})
   const error=list.error||roles.error||detail.error
-  return <section aria-label="子 Agent 实例">
+  const [provenance,setProvenance]=useState('')
+  const references=(ids:string[])=>ids.map((id,i)=>
+    <button type="button" className="report-claim" title={id} key={id} onClick={()=>onEvidence?onEvidence(id):setProvenance(id)}>证据 {i+1}</button>)
+  return <section className="agents" aria-label="子 Agent 实例">
     {error&&<p role="alert">{errorMessage(error)}</p>}
     {list.isPending&&<Skeleton rows={3}/>}
-    {list.data?.items.length===0&&<p>暂无已派发的子 Agent。</p>}
+    {list.data?.items.length===0&&<EmptyState icon="cpu" title="暂无子 Agent">任务派发后可查看每个角色的目标、状态和工具调用。</EmptyState>}
     {list.data?.items.map(item=><article key={item.id} className="card card-pad">
-      <h3>{roles.data?.items.find(role=>(role.id||role.role_id)===item.role_id)?.name||item.role_id} · {item.task_key}</h3>
-      <p>{state(item.status)} · 角色版本 {item.role_version}</p>
+      <div className="row"><Icon name="cpu"/><h3 className="grow">{roles.data?.items.find(role=>(role.id||role.role_id)===item.role_id)?.name||item.role_id}</h3>
+        <StatusBadge tone={tone(item.status)}>{state(item.status)}</StatusBadge></div>
+      <p className="tiny muted">{item.task_key} · 角色版本 {item.role_version}</p>
+      {item.waiting_reason&&<div className="notice amber">{waitingLabels[item.waiting_reason]||item.waiting_reason}</div>}
       <p>{item.goal}</p>
       {!!item.result?.checks?.length&&<ul aria-label="确定性校验">{item.result.checks.map(check=><li key={check.invocation_id}>{checkStates[check.outcome]||check.outcome} · {check.ref}</li>)}</ul>}
       {item.result?.summary&&<p style={{whiteSpace:'pre-wrap'}}>{item.result.summary}</p>}
-      {!!item.result?.provenance_ids?.length&&<p>证据引用 {item.result.provenance_ids.join('、')}</p>}
+      {!!item.result?.provenance_ids?.length&&<p>证据引用 {references(item.result.provenance_ids)}</p>}
       {!!item.result?.missing?.length&&<ul aria-label="未完成事项">{item.result.missing.map((gap,i)=><li key={i}>{gap}</li>)}</ul>}
       <div className="stage-tools">
         {onTask?<button className="btn" type="button" onClick={()=>onTask(item.task_id)}>查看任务</button>:
@@ -194,14 +170,20 @@ export function PlanInstances({planId,onTask}:{planId:string;onTask?:(id:string)
         <dt>工具</dt><dd>{detail.data.effective_grant?Object.keys(detail.data.effective_grant.tools).join('、')||'无':'待分配'}</dd>
         <dt>Skill</dt><dd>{detail.data.effective_grant?Object.keys(detail.data.effective_grant.skills).join('、')||'无':'待分配'}</dd>
         <dt>实际加载</dt><dd>{detail.data.loaded?[...Object.keys(detail.data.loaded.tools),...Object.keys(detail.data.loaded.skills)].join('、')||'尚无':'尚无'}</dd>
-        <dt>调用记录</dt><dd>{detail.data.calls.length?<ul>{detail.data.calls.map(call=><li key={call.id}>{call.tool} · {state(call.status)}{call.provenance_ids.length>0&&' · '+call.provenance_ids.join('、')}</li>)}</ul>:'暂无调用'}</dd>
+        <dt>工具调用 · {detail.data.calls.length}</dt><dd>{detail.data.calls.length?<ol className="stage-events">{detail.data.calls.map(call=><li key={call.id}>
+          <strong>{call.tool}</strong><StatusBadge tone={tone(call.status)}>{state(call.status)}</StatusBadge>
+          {!!call.provenance_ids.length&&<div>{references(call.provenance_ids)}</div>}
+        </li>)}</ol>:'暂无调用'}</dd>
       </dl>)}
     </article>)}
+    {provenance&&<Drawer title="调用来源" subtitle={provenance} onClose={()=>setProvenance('')}>
+      <ProvenanceDetail id={provenance}/>
+    </Drawer>}
     <details><summary>角色说明</summary>{roles.data?.items.map(role=><p key={role.id||role.role_id}><strong>{role.name}</strong>　{role.description}</p>)}</details>
   </section>
 }
 
-function PlanDetail({id,initialTab,initialTask}:{id:string;initialTab:'plan'|'instances';initialTask:string|null}){
+function PlanDetail({id,initialTab,initialTask}:{id:string;initialTab:'plan'|'instances'|'trace';initialTask:string|null}){
   const qc=useQueryClient(),[focus,setFocus]=useState(initialTask||''),[feedback,setFeedback]=useState(''),[err,setErr]=useState(''),[busy,setBusy]=useState(false)
   const [history,setHistory]=useState<{seq:number;type:string;text:string;stage?:string}[]>([]),[extra,setExtra]=useState(''),[tab,setTab]=useState<'plan'|'task'|'trace'|'instances'|'files'>(initialTask?'task':initialTab)
   const plan=useQuery({queryKey:['plan',id],queryFn:()=>api<Plan>(base+'/plans/'+id),refetchInterval:2000})
@@ -210,6 +192,8 @@ function PlanDetail({id,initialTab,initialTask}:{id:string;initialTab:'plan'|'in
   const artifacts=useQuery({queryKey:['artifacts',id],queryFn:()=>api<Page<Artifact>>(base+'/plans/'+id+'/artifacts'),refetchInterval:3500})
   const timeline=useQuery({queryKey:['timeline',id],enabled:tab==='trace',
     queryFn:()=>api<{items:{seq:number;type:string;tool?:string;status?:string}[]}>(base+'/plans/'+id+'/timeline')})
+  const [toolsOnly,setToolsOnly]=useState(false)
+  const [cancelOpen,setCancelOpen]=useState(false)
   const tasksRef=useRef<Task[]>([])
   tasksRef.current=p?.tasks||[]
   const planPath=base+'/plans/'+id
@@ -220,7 +204,7 @@ function PlanDetail({id,initialTab,initialTask}:{id:string;initialTab:'plan'|'in
       const key=tasksRef.current.find(t=>t.id===taskId)?.task_key || String(msg.task_key||'')
       const stage=TASK_STAGE[key]
       const label=TRACE_STAGE[stage]
-      let text=String(msg.plan_seq||'')+' · '
+      let text=''
       if(type==='tool.call'&&label) text+=label.run+' · '+String(msg.tool||'')
       else if(type==='sandbox.status_changed'){
         const sandboxStatus=String(msg.status||'')
@@ -230,7 +214,7 @@ function PlanDetail({id,initialTab,initialTask}:{id:string;initialTab:'plan'|'in
       }
       else if(type==='task_run.succeeded'&&label) text+=label.done
       else if(type==='task_run.started'&&label) text+=label.run
-      else text+=type
+      else text+=[type,msg.tool,msg.status].filter(Boolean).join(' · ')
       if(msg.error_code) text+=' · '+String(msg.error_code)
       const seq=Number(msg.plan_seq||msg.seq||0)
       setHistory(h=>h.some(item=>item.seq===seq)?h:[...h.slice(-99),{seq,type,text,stage}])
@@ -255,15 +239,23 @@ function PlanDetail({id,initialTab,initialTask}:{id:string;initialTab:'plan'|'in
     ...(timeline.data?.items||[]).map(item=>[item.seq,{...item,text:[item.type,item.tool,item.status].filter(Boolean).join(' · ')}] as const),
     ...history.map(item=>[item.seq,item] as const),
   ]).values()].sort((a,b)=>a.seq-b.seq)
+  const events=toolsOnly?trace.filter(item=>/^(tool|sandbox)\./.test(item.type)):trace
   return <div><header className="page-head"><div><div className="eyebrow"><Icon name="play"/>研究任务</div><h2>{p.title}</h2>
     <div className="head-sub"><span className={'badge '+tone(p.execution_status||p.status)}><span className="d"/>{state(p.execution_status||p.status)}</span>
       {p.delivery_status&&<span className="chip outline">{p.delivery_status==='complete'?'已交付':'交付未完成'}</span>}
       <span className="chip mono">{displayMode(p)}</span><span className="chip outline">v{p.plan_version}</span></div></div>
-    <div className="stage-tools" style={{margin:0}}>{p.can_complete_initial_budget&&<button className="btn" disabled={busy} onClick={()=>control('/plans/'+id+'/initial-budget',{})}>应用已配置预算并恢复</button>}{!terminal&&(p.pause_requested?<button className="btn" disabled={busy} onClick={()=>act('resume')}><Icon name="play"/>恢复</button>:['running','planned'].includes(p.status)&&<button className="btn" disabled={busy} onClick={()=>act('pause')}>暂停</button>)}{!terminal&&<button className="btn danger" disabled={busy} onClick={()=>{if(confirm('取消此计划及尚未完成的任务？'))void act('cancel',{reason:'任务中心取消'})}}>取消计划</button>}</div></header>
-    {err&&<div className="notice red" role="alert"><Icon name="alert"/><span>{err}</span></div>}
+    <div className="stage-tools" style={{margin:0}}>{p.can_complete_initial_budget&&<button className="btn" disabled={busy} onClick={()=>control('/plans/'+id+'/initial-budget',{})}>应用已配置预算并恢复</button>}{!terminal&&(p.pause_requested?<button className="btn" disabled={busy} onClick={()=>act('resume')}><Icon name="play"/>恢复</button>:['running','planned'].includes(p.status)&&<button className="btn" disabled={busy} onClick={()=>act('pause')}>暂停</button>)}{!terminal&&<button className="btn danger" disabled={busy} onClick={()=>setCancelOpen(true)}>取消计划</button>}</div></header>
+    {cancelOpen&&<Modal title="取消研究计划" onClose={()=>setCancelOpen(false)}
+      footer={<><button type="button" className="btn" onClick={()=>setCancelOpen(false)}>继续研究</button>
+        <button type="button" className="btn danger" onClick={()=>{setCancelOpen(false);void act('cancel',{reason:'任务中心取消'})}}>确认取消</button></>}>
+      <p>确定要取消「{p.title}」及尚未完成的任务吗？</p>
+    </Modal>}
+    <PlanProgress plan={p}/>
+    {err&&<div className="notice red"  role="alert"><Icon name="alert"/><span>{err}</span></div>}
     {p.routing_status&&<p>{p.mode_rationale}{p.waiting_condition?.reason==='dependencies'?' · 等待步骤结果':''}</p>}
     {!terminal&&p.routing_status==='confirm'&&p.route_candidate&&<button className="btn" disabled={busy} onClick={()=>control('/plans/'+id+'/route-confirmation',{decision_id:p.route_decision_id,mode:p.route_candidate})}>确认切换至 {modeNames[p.route_candidate]}</button>}
     {p.origin_thread_id&&<a className="btn sm" href={'#/workspace/'+p.workspace_id+'?thread='+p.origin_thread_id+'&plan='+p.id}>返回研究对话</a>}
+    <ResearchContract contract={p.research_contract}/>
     {p.routing_status&&<SupplementPanel plan={p}/>}
     <DeliveryActions planId={id}/>
     {p.plan_runs&&<section aria-label="主 Agent 执行记录">{p.plan_runs.map(r=><div key={r.id}>
@@ -272,12 +264,21 @@ function PlanDetail({id,initialTab,initialTask}:{id:string;initialTab:'plan'|'in
       {r.error&&<p role="alert">{r.error}</p>}
     </div>)}</section>}
     <div className="side-tabs" role="tablist">{([['plan','计划视图'],['task','任务详情'],['instances','子 Agent 实例'],['trace','执行轨迹'],['files','本次附件']] as const).map(([key,label])=>
-      <button key={key} type="button" role="tab" aria-selected={tab===key} onClick={()=>setTab(key)}>{label}</button>)}</div>
+      <button key={key} type="button" role="tab" aria-label={label} aria-selected={tab===key} onClick={()=>setTab(key)}>
+        <span className="tab-full">{label}</span>
+        <span className="tab-short">{{plan:'计划',task:'详情',instances:'Agent',trace:'轨迹',files:'附件'}[key]}</span>
+      </button>)}</div>
     {tab==='instances'&&<PlanInstances planId={id} onTask={taskId=>{setFocus(taskId);setTab('task')}}/>}
-    {tab==='plan'&&<ResultLinks planId={id}/>}
+    {tab==='plan'&&<>
+      <TaskSteps plan={p} onSelect={taskId=>{setFocus(taskId);setTab('task')}}/>
+      <ResultLinks planId={id}/>
+    </>}
     {tab==='files'&&<ResearchAttachments planId={id} workspaceId={p.workspace_id}/>}
-    {tab==='plan'&&<div>{p.tasks.map(n=><button key={n.id} className={'stage-node '+(n.id===selected?'chosen':'')} onClick={()=>{setFocus(n.id);setTab('task')}}><strong>{n.task_key}</strong><span>{state(n.status)}</span><small>{p.dependencies.filter(e=>e.to_task_id===n.id).map(e=>p.tasks.find(x=>x.id===e.from_task_id)?.task_key).join(' + ')||'入口'} → {n.task_key}</small></button>)}</div>}
-    {tab==='task'&&<div>{t&&<><h3>{t.task_key} · {state(t.status)}</h3><p>{profileName(t.profile)||t.kind} · 执行 {t.attempts} 次</p><p>输入　{t.input_ports.join('、')||'—'}<br/>输出　{t.output_ports.join('、')||'—'}</p>
+    {tab==='task'&&<div>
+    {task.isLoading&&<Skeleton rows={3}/>}
+    {task.error&&<p role="alert">{errorMessage(task.error)}</p>}
+    {artifacts.error&&<p role="alert">{errorMessage(artifacts.error)}</p>}
+    {t&&<><h3>{t.task_key} · {state(t.status)}</h3><p>{profileName(t.profile)||t.kind} · 执行 {t.attempts} 次</p><p>输入　{t.input_ports.join('、')||'—'}<br/>输出　{t.output_ports.join('、')||'—'}</p>
     {t.skill_binding&&<a href={'#/extensions/'+t.skill_binding.name}>技能　{t.skill_binding.name}</a>}{t.last_error&&<p role="alert">{t.last_error}</p>}
     {!!t.sandbox_executions?.length&&<section aria-label="沙箱执行"><h3>沙箱执行</h3><ul>{t.sandbox_executions.map(run=><li key={run.id}>{run.language==='javascript'?'JavaScript':'Python'} · {sandboxStates[run.status]||state(run.status)}{run.error&&' · '+(sandboxErrors[run.error]||run.error)}</li>)}</ul></section>}
     {!p.routing_status&&t.status==='FAILED'&&p.status!=='cancelled'&&<button className="btn" disabled={busy} onClick={()=>act('tasks/'+t.id+'/retry')}>重试</button>}
@@ -287,15 +288,21 @@ function PlanDetail({id,initialTab,initialTask}:{id:string;initialTab:'plan'|'in
     <h3>产物</h3>{artifacts.data?.items.map(a=><a className="stage-row" key={a.id} href={a.kind==='draft'?'#/drafts/'+a.id:base+'/artifacts/'+a.id+'/content'} target={a.kind==='draft'?undefined:'_blank'} rel="noreferrer">{a.logical_id.split('/').pop()} · v{a.version}<small>{a.kind}</small></a>)}
     {artifacts.data&&!artifacts.data.items.length&&<p className="tiny">任务完成或生成草稿后，产物会出现在这里。</p>}
     {!terminal&&(p.source==='workflow'||p.waiting_reason==='completion_unsatisfied')&&<details><summary>追加研究</summary><label className="field"><span>追加请求 JSON</span><textarea value={extra} onChange={e=>setExtra(e.target.value)} placeholder='{"tasks":[{"task_key":"industry_memo"}]}'/></label><button className="btn" disabled={busy||!extra} onClick={()=>{try{void act('append-research',JSON.parse(extra))}catch{setErr('请输入有效的 JSON')}}}>追加</button></details>}</div>}
-    {tab==='trace'&&<ol className="stage-events">{(!p.routing_status?Object.values(TRACE_STAGE):[]).map(stage=>{
+    {tab==='trace'&&<>
+      <label className="row"><input type="checkbox" checked={toolsOnly} onChange={e=>setToolsOnly(e.target.checked)}/>只看工具调用与沙箱</label>
+      {timeline.error&&<p role="alert">{errorMessage(timeline.error)}</p>}
+      {timeline.isPending&&<Skeleton rows={3}/>}
+      <ol className="stage-events">{(!toolsOnly&&!p.routing_status?Object.values(TRACE_STAGE):[]).map(stage=>{
       const hit=history.filter(item=>item.stage && TRACE_STAGE[item.stage]?.name===stage.name)
       const latest=hit.at(-1)
       return <li key={stage.name}><strong>{stage.name}</strong> · {latest?latest.text:'待执行'}</li>
-    })}{trace.map(item=><li key={item.seq+item.type}>{item.text}</li>)}</ol>}
+    })}{events.map(item=><li key={item.seq+item.type}><strong>#{item.seq}</strong>{item.text}</li>)}</ol>
+      {timeline.isSuccess&&!events.length&&<p className="muted">暂无匹配的执行记录</p>}
+    </>}
   </div>
 }
 
-const waitingLabels:Record<string,string>={dependencies:'等待依赖步骤',needs_attention:'需要检查未完成事项',
+const waitingLabels:Record<string,string>={tool_approval:'等待工具调用审批',dependencies:'等待依赖步骤',needs_attention:'需要检查未完成事项',
   clarify:'等待补充信息',confirm:'等待确认执行模式',quality_blocked:'等待处理审核阻断',paused:'用户已暂停',
   budget_unconfigured:'等待预算配置',context_overflow:'上下文超出可用容量',sandbox_queued:'等待沙箱资源',
   quality_repair:'等待修正与复核',permission_denied:'当前没有执行权限',new_requirements:'等待应用补充要求'}
@@ -336,6 +343,7 @@ function SupplementPanel({plan}:{plan:Plan}) {
     {(error||query.error)&&<p role="alert">{error||errorMessage(query.error)}</p>}
     {query.data?.items.map(item=><div className="msec" key={item.id}>
       <strong>{labels[item.application_status||item.status]||item.status}</strong><p>{item.content}</p>
+      {item.constraint_revision!=null&&<p className="tiny">条件版本：{item.constraint_revision}</p>}
       {!!item.affected_steps?.length&&<p>影响步骤：{item.affected_steps.join('、')}</p>}
       {item.failure_reason&&<p>{item.failure_reason}</p>}
     </div>)}
@@ -362,17 +370,19 @@ export function ResearchProgress({planId}:{planId:string}) {
   return <div className="panel-block">
     <div className="stage-tools"><span className={'badge '+tone(status)}>{state(status)}</span>
       <span className="chip">{displayMode(p)}</span>{p.delivery_status&&<span>{p.delivery_status==='complete'?'已交付':'交付未完成'}</span>}</div>
-    <p>{p.mode_rationale}</p>{wait&&<p role="status">{waitingLabels[wait]||'研究正在等待处理，任务详情提供更多信息。'}</p>}
+    <PlanProgress plan={p}/><p className="muted small">{p.mode_rationale}</p>{wait&&<p className="notice amber" role="status">{waitingLabels[wait]||'研究正在等待处理，任务详情提供更多信息。'}</p>}
     {p.routing_status==='confirm'&&p.route_candidate&&<button className="btn" type="button" onClick={()=>void confirmRoute()}>
       确认切换至 {modeNames[p.route_candidate]}</button>}
     {error&&<p role="alert">{error}</p>}
-    {!!p.tasks.length&&<ol>{p.tasks.map(task=><li key={task.id}>
-      <a href={'#/plans/'+planId+'?task='+task.id}>{task.task_key}</a> · {state(task.status)}
-    </li>)}</ol>}
+    <TaskSteps plan={p}/>
     {!!p.dependencies.length&&<details><summary>步骤依赖</summary><ul>{p.dependencies.map(edge=><li key={edge.from_task_id+edge.to_task_id}>
       {p.tasks.find(task=>task.id===edge.from_task_id)?.task_key} → {p.tasks.find(task=>task.id===edge.to_task_id)?.task_key}
     </li>)}</ul></details>}
-    <a className="btn sm" href={'#/plans/'+planId}>完整任务详情</a>
+    <div className="row wrap">
+      <a className="btn sm" href={'#/plans/'+planId}>完整任务详情<Icon name="arrowRight"/></a>
+      <a className="btn sm" href={'#/plans/'+planId+'?tab=trace'}><Icon name="activity"/>执行轨迹</a>
+    </div>
+    <ResearchContract contract={p.research_contract}/>
     {p.routing_status&&<SupplementPanel plan={p}/>}
   </div>
 }

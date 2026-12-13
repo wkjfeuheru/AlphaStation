@@ -56,6 +56,8 @@ def run(port, n):
 
 
 if __name__ == "__main__":
+    from finance_multiagent.composition.agents import initialize
+    initialize()
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--port", required=True, type=int)
     ap.add_argument("--n", default=5, type=int)

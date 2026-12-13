@@ -1,4 +1,4 @@
-// Usage: node scripts/verify_release_browser.cjs LOCAL_QA_PORT ACCOUNT_QA_PORT [--direct]
+// Usage: node scripts/verify/verify_release_browser.cjs LOCAL_QA_PORT ACCOUNT_QA_PORT [--direct]
 const {chromium}=require('playwright');
 const [localPort, accountPort] = process.argv.slice(2);
 if (![localPort, accountPort].every(p => /^\d{1,5}$/.test(p) && +p <= 65535)) throw Error('Specify both dedicated QA ports');

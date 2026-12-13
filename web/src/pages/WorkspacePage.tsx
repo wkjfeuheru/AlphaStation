@@ -2,24 +2,21 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Icon } from '../components/icons'
 import { api, FileItem, Workspace, errorMessage, files, threads, workspaces } from '../api'
-import { LocalFolderField } from '../components/LocalFolderField'
 import type { PickedFolder } from '../api/localFolder'
 import { useFolderImports } from '../components/FolderImportStatus'
 import { Drawer, Modal, Skeleton, toast } from '../components/ui'
 import { LoadMore, usePagedList } from '../components/pagination'
 import { ChatPane } from './ChatPane'
+import { ResearchMemories } from './ResearchKnowledge'
+import { MemoryCandidates } from './MemoryCandidates'
 import { ResearchPane, useThreadResearch, type PaneTab, type SourceTarget } from './ResearchPane'
-import { DeleteWorkspaceDialog } from './WorkspacesPage'
+import { DeleteWorkspaceDialog, WorkspaceForm, formatTime } from './WorkspacesPage'
 
 function formatSize(bytes: number | null) {
   if (bytes == null) return '—'
   if (bytes < 1024) return bytes + ' B'
   if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB'
   return (bytes / (1024 * 1024)).toFixed(1) + ' MB'
-}
-
-function formatTime(value: string) {
-  return value.replace('T', ' ').slice(0, 16)
 }
 
 function folderOf(path: string) {
@@ -33,13 +30,14 @@ export function WorkspacePage({ id, threadId }: { id: string; threadId: string |
   const workspace = useQuery({ queryKey: ['workspace', id], queryFn: () => workspaces.get(id) })
   const threadQuery = usePagedList(['threads', id], cursor => workspaces.threads(id, cursor))
   const fileQuery = usePagedList(['files', id], cursor => workspaces.files(id, cursor))
+  const [panelOpen,setPanelOpen]=useState(false)
   const [sideTab, setSideTab] = useState<PaneTab>('tasks')
   const [source, setSource] = useState<SourceTarget|null>(null)
   const [selectedPlan,setSelectedPlan]=useState<{thread:string;id:string}|null>(null)
   const [filter, setFilter] = useState('')
   const [editing, setEditing] = useState<Workspace | null>(null)
   const [deleting, setDeleting] = useState(false)
-  const [editFolder, setEditFolder] = useState<PickedFolder | null>(null)
+  const [formError,setFormError]=useState('')
   const [preview, setPreview] = useState<FileItem | null>(null)
   const previewQuery = useQuery({queryKey:['file-preview', id, preview?.id],
     enabled: !!preview && preview.workspace_id === id, queryFn: () => files.preview(preview!.id)})
@@ -99,12 +97,11 @@ export function WorkspacePage({ id, threadId }: { id: string; threadId: string |
       toast('工作区设置已保存')
       if(folder?.files.length) void imports.run(updated.id,folder)
       setEditing(null)
-      setEditFolder(null)
       client.invalidateQueries({ queryKey: ['workspace', id] })
       client.invalidateQueries({ queryKey: ['workspaces'] })
       client.invalidateQueries({ queryKey: ['files', id] })
     },
-    onError: (error) => toast(errorMessage(error), 'error'),
+    onError: (error) => setFormError(errorMessage(error)),
   })
 
   const archive = useMutation({
@@ -113,7 +110,7 @@ export function WorkspacePage({ id, threadId }: { id: string; threadId: string |
       toast('工作区已归档')
       location.hash = '#/workspaces'
     },
-    onError: (error) => toast(errorMessage(error), 'error'),
+    onError: (error) => setFormError(errorMessage(error)),
   })
 
   const restore = useMutation({
@@ -156,15 +153,18 @@ export function WorkspacePage({ id, threadId }: { id: string; threadId: string |
     const matching=choices.find(plan=>target.resultId?plan.result_version_id===target.resultId:
       target.turnId&&plan.origin_turn_id===target.turnId)
     if(matching)choose(matching.id)
-    setSource(target);setSideTab('sources')
+    setSource(target);setSideTab('sources');setPanelOpen(true)
+    requestAnimationFrame(()=>document.getElementById('research-tab-sources')?.focus({preventScroll:true}))
   }
-  useEffect(()=>{setSource(null);setSideTab('tasks')},[activeThread?.id])
+  useEffect(()=>{setSource(null);setSideTab('tasks');setPanelOpen(false)},[activeThread?.id])
   const fileItems = fileQuery.items
   const groups = useMemo(() => {
     const map = new Map<string, FileItem[]>()
     fileItems.filter((item) => !filter || item.name.toLowerCase().includes(filter.toLowerCase())).forEach((item) => {
       const key = folderOf(item.path)
-      map.set(key, [...(map.get(key) ?? []), item])
+      const bucket = map.get(key)
+      if (bucket) bucket.push(item)
+      else map.set(key, [item])
     })
     return [...map.entries()]
   }, [fileItems, filter])
@@ -179,47 +179,54 @@ export function WorkspacePage({ id, threadId }: { id: string; threadId: string |
   }
   const ws = workspace.data
 
-  return <div className="page">
+  return <div className="page studio">
     {imports.status}
     <div className="page-head">
       <div>
         <div className="eyebrow"><Icon name="folder" />研究工作区</div>
         <h1>{ws.name}</h1>
-        <p className="muted small" style={{ marginTop: 6, maxWidth: '64ch' }}>{ws.goal || '尚未填写研究目标。'}</p>
-        <div className="head-sub">
-          <span className="tiny">更新于 {formatTime(ws.last_activity_at)} · {ws.counts.threads} 个会话 · 根目录 {ws.root_status === 'bound' ? ws.root_path : '隔离卷'}</span>
-        </div>
+        <p className="muted small" title={ws.goal||undefined}>{ws.goal||'更新于 '+formatTime(ws.last_activity_at)}</p>
+
       </div>
       <div className="page-actions">
-        <button className="icon-btn bordered" type="button" aria-label="工作区操作" onClick={() => { setEditFolder(null); setEditing(ws) }}><Icon name="more" /></button>
+        <button className="icon-btn bordered" type="button" aria-label="工作区操作" onClick={() => { setFormError(''); setEditing(ws) }}><Icon name="more" /></button>
         {ws.status === 'archived'
           ? <>
             <button className="btn" type="button" onClick={() => restore.mutate()} disabled={restore.isPending}>恢复工作区</button>
             <button className="btn danger" type="button" onClick={() => setDeleting(true)}><Icon name="trash" />删除</button>
           </>
           : <>
-            <button className="btn" type="button" onClick={() => createThread.mutate()}><Icon name="edit" />新会话</button>
-            <a className="btn primary" href={'#/plans?new=1&workspace='+ws.id+(activeThread?'&thread='+activeThread.id:'')}><Icon name="play" />发起研究</a>
+            <button className="btn" type="button" disabled={createThread.isPending} onClick={() => createThread.mutate()}><Icon name="edit" />新会话</button>
+            <a className="btn primary" href={'#/plans?new=1&workspace='+ws.id+(activeThread?'&thread='+activeThread.id:'')}><Icon name="ai" />发起研究</a>
           </>}
       </div>
     </div>
     {ws.status === 'archived' ? <div className="notice amber" style={{ marginBottom: 14 }}><Icon name="archive" /><div>该工作区已归档，文件与会话仍可读取。可恢复，或永久删除并清空对话与产物。</div></div> : null}
-    <div className="ws-body">
+    <div className="switch-panel" role="group" aria-label="切换工作区视图">
+      <button type="button" aria-pressed={!panelOpen} onClick={()=>setPanelOpen(false)}><Icon name="message"/>研究对话</button>
+      <button type="button" aria-pressed={panelOpen} onClick={()=>setPanelOpen(true)}><Icon name="layers"/>研究面板</button>
+    </div>
+    <div className={'ws-body'+(panelOpen?' show-panel':'')}>
       <section className="card chat-card">
-        <div className="thread-strip" role="tablist" aria-label="会话切换">
+        <div className="thread-strip" role="group" aria-label="会话切换">
           {threadList.map((item) =>
-            <button key={item.id} type="button" className="thread-chip" role="tab" aria-selected={activeThread?.id === item.id}
+            <button key={item.id} type="button" className="thread-chip" aria-pressed={activeThread?.id === item.id}
               onClick={() => { location.hash = '#/workspace/' + id + '?thread=' + item.id }}>
-              <Icon name="list" />{item.title || '未命名会话'}
+              <Icon name={item.scheduled_task_id ? "clock" : "message"} />{item.scheduled_task_id && <small>定时 · </small>}{item.title || '未命名会话'}
             </button>)}
           <LoadMore list={threadQuery} label="加载更多会话" />
-          {ws.status === 'archived' ? null : <button type="button" className="thread-chip thread-new" onClick={() => createThread.mutate()}><Icon name="plus" />新会话</button>}
           <span className="spacer" />
         </div>
-        <ChatPane thread={activeThread ?? null} archived={ws.status === 'archived'} onOpenSources={openSource}
-          research={choices} onOpenResearch={(planId)=>{choose(planId);setSideTab('tasks')}}/>
+        {ws.status !== 'archived' && <div key={ws.id} className="workspace-memory">
+          <ResearchMemories workspace={ws.id}/>
+          <MemoryCandidates workspace={ws.id}/>
+        </div>}
+        {threadQuery.isPending||selected.isFetching&&!activeThread?<Skeleton rows={4}/>:
+          threadQuery.error||selected.error?<p role="alert">{errorMessage(threadQuery.error||selected.error)}</p>:
+          <ChatPane thread={activeThread ?? null} archived={ws.status === 'archived'} onOpenSources={openSource}
+          research={choices} onOpenResearch={(planId)=>{choose(planId);setSideTab('tasks');setPanelOpen(true)}}/>}
       </section>
-      <ResearchPane workspaceId={ws.id} choice={choice} choices={choices} choose={choose} tab={sideTab} setTab={setSideTab}
+      <ResearchPane loading={research.isLoading} error={research.error} backToSources={()=>setSource(source?.turnId?{turnId:source.turnId}:null)} workspaceId={ws.id} choice={choice} choices={choices} choose={choose} tab={sideTab} setTab={setSideTab}
         source={source} openSource={openSource} editable={ws.status!=='archived'} legacyFiles={<div className="panel-block">
             <div className="file-toolbar">
               <div className="search-input" style={{ height: 30 }}><Icon name="search" />
@@ -278,29 +285,8 @@ export function WorkspacePage({ id, threadId }: { id: string; threadId: string |
     </Modal> : null}
     {deleting ? <DeleteWorkspaceDialog workspace={ws} busy={removeWorkspace.isPending}
       onClose={() => setDeleting(false)} onConfirm={() => removeWorkspace.mutate()} /> : null}
-    {editing ? <Modal title="工作区设置" subtitle={editing.name} onClose={() => { setEditing(null); setEditFolder(null) }}
-      footer={<>
-        {editing.status === 'archived'
-          ? <button className="text-btn danger" type="button" onClick={() => { setEditing(null); setDeleting(true) }}><Icon name="trash" />删除该工作区</button>
-          : <button className="text-btn danger" type="button" onClick={() => archive.mutate()}><Icon name="archive" />归档该工作区</button>}
-        <button className="btn ghost" type="button" onClick={() => { setEditing(null); setEditFolder(null) }}>取消</button>
-        <button className="btn primary" type="submit" form="ws-edit" disabled={save.isPending}>{save.isPending ? '保存中…' : '保存'}</button>
-      </>}>
-      <form id="ws-edit" className="stack-16" onSubmit={(event) => {
-        event.preventDefault()
-        const data = new FormData(event.currentTarget)
-        const name = String(data.get('name') || '').trim()
-        if (!name) return
-        save.mutate({ original: editing, folder: editFolder, body: {
-          name, goal: String(data.get('goal') || '').trim(),
-          pinned: data.get('pinned') === 'on',
-        } })
-      }}>
-        <div className="field"><label>名称</label><input type="text" name="name" defaultValue={editing.name} /></div>
-        <div className="field"><label>研究目标</label><textarea name="goal" defaultValue={editing.goal ?? ''} /></div>
-        <label className="row"><span>置顶工作区</span><input type="checkbox" name="pinned" defaultChecked={editing.pinned} /></label>
-        <LocalFolderField value={editFolder} onChange={setEditFolder} currentRoot={editing.root_path || '隔离卷'} />
-      </form>
-    </Modal> : null}
+    {editing&&<WorkspaceForm title="工作区设置" workspace={editing} busy={save.isPending||archive.isPending} error={formError}
+      onClose={()=>setEditing(null)} onArchive={()=>archive.mutate()} onDelete={()=>{setEditing(null);setDeleting(true)}}
+      onSubmit={(body,folder)=>save.mutate({original:editing,body,folder})}/>}
   </div>
 }

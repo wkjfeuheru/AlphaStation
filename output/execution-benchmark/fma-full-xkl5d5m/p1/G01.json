@@ -1,0 +1,182 @@
+{
+  "id": "G01",
+  "synthetic": true,
+  "baseline_eligible": false,
+  "business": [
+    {
+      "id": "execution:01a26aef-051d-7ef7-b5ec-208bc646211d:2:3:call_00_ET_B6oup4IoiwQylKiFwIS57091",
+      "tool": "query_finance_data",
+      "args": {
+        "query": "查询贵州茅台(600519)、五粮液(000858)、泸州老窖(000568)在2025年的总负债（原始年度金额，单位元）",
+        "limit": "10"
+      },
+      "status": "success",
+      "attempts": 1,
+      "reused": false,
+      "origin": "direct",
+      "rows": [
+        {
+          "symbol": "600519",
+          "year": 2025,
+          "debt": 900
+        },
+        {
+          "symbol": "000858",
+          "year": 2025,
+          "debt": 1080
+        },
+        {
+          "symbol": "000568",
+          "year": 2025,
+          "debt": 1260
+        }
+      ],
+      "units": {
+        "debt": {
+          "currency": "CNY",
+          "unit": "元",
+          "scale": 1
+        }
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "turn": 2,
+      "user_turn": 2,
+      "id": "call_00_wBjY0inxuB4hIx1DfcjH0601",
+      "name": "tool_search",
+      "args": {
+        "query": "query 财务数据 查询 总负债"
+      }
+    },
+    {
+      "turn": 3,
+      "user_turn": 2,
+      "id": "call_00_gjKHRxvIrgYvHDvheJ9R4714",
+      "name": "tool_search",
+      "args": {
+        "query": "query_finance_data"
+      }
+    },
+    {
+      "turn": 4,
+      "user_turn": 2,
+      "id": "call_00_ET_B6oup4IoiwQylKiFwIS57091",
+      "name": "query_finance_data",
+      "args": {
+        "query": "查询贵州茅台(600519)、五粮液(000858)、泸州老窖(000568)在2025年的总负债（原始年度金额，单位元）",
+        "limit": "10"
+      }
+    }
+  ],
+  "sandbox": [],
+  "usage": [
+    {
+      "attempt_id": "78e38f88-14b8-4e65-9fb0-2ae645ac93c6",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 10133,
+      "estimated_input_tokens": 3549,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 7645,
+      "input_error": 1056,
+      "input_tokens": 2493,
+      "output_tokens": 110,
+      "elapsed_ms": 1255,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "6c7fa08a-66bb-4f28-bf96-f255ba911445",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 11607,
+      "estimated_input_tokens": 4040,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 8136,
+      "input_error": 1211,
+      "input_tokens": 2829,
+      "output_tokens": 232,
+      "elapsed_ms": 1660,
+      "user_turn": 2
+    },
+    {
+      "attempt_id": "b92b1b46-2fe5-4a7a-84f1-3d01a7a0a1a3",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 21134,
+      "estimated_input_tokens": 7216,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 11312,
+      "input_error": 1983,
+      "input_tokens": 5233,
+      "output_tokens": 209,
+      "elapsed_ms": 1369,
+      "user_turn": 2
+    },
+    {
+      "attempt_id": "8e841a06-6adf-407b-a1a3-50d5ed796481",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 23354,
+      "estimated_input_tokens": 7956,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 12052,
+      "input_error": 2184,
+      "input_tokens": 5772,
+      "output_tokens": 92,
+      "elapsed_ms": 721,
+      "user_turn": 2
+    },
+    {
+      "attempt_id": "c237b5a5-9bae-4fec-861d-27a2857095bc",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 24136,
+      "estimated_input_tokens": 8216,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 12312,
+      "input_error": 2227,
+      "input_tokens": 5989,
+      "output_tokens": 346,
+      "elapsed_ms": 1527,
+      "user_turn": 2
+    }
+  ],
+  "requests": 5,
+  "tokens": 23305,
+  "answer": "{\"rows\": [{\"symbol\": \"600519\", \"year\": 2025, \"debt\": 900}, {\"symbol\": \"000858\", \"year\": 2025, \"debt\": 1080}, {\"symbol\": \"000568\", \"year\": 2025, \"debt\": 1260}]}",
+  "feedback": [
+    {
+      "id": "call_00_wBjY0inxuB4hIx1DfcjH0601",
+      "content": "[{\"name\": \"query_basicinfo_data\", \"qualified_name\": \"query_basicinfo_data\", \"description\": \"查询全品类标的（股票、指数、基金、期货、期权、转债、债券、理财、保险等）基础信息、发行主体、机构资料、费率、上市地点/日期等静态信息。输入自然语言问句。 隔离合成测试目录。\", \"match_kind\": \"query\", \"loaded\": true, \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"query_business_data\", \"qualified_name\": \"query_business_data\", \"description\": \"查询主营业务构成、主要客户、供应商、参控股公司、股权投资、重大合同等经营数据。输入自然语言问句。 隔离合成测试目录。\", \"match_kind\": \"query\", \"loaded\": true, \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"query_event_data\", \"qualified_name\": \"query_event_data\", \"description\": \"查询个股业绩预告、增发、质押、解禁、调研、监管函等事件数据。输入自然语言问句。 隔离合成测试目录。\", \"match_kind\": \"query\", \"loaded\": true, \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"query_finance_data\", \"qualified_name\": \"query_finance_data\", \"description\": \"查询全市场个股营业收入、净利润、ROE、负债率、现金流等财务指标。输入自然语言问句。 合成快照，金额单位为人民币元，股价为元/股，scale=1。直接使用原值，不按公司规模推断为万元或亿元。\", \"match_kind\": \"query\", \"loaded\": false, \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"query_futures_data\", \"qualified_name\": \"query_futures_data\", \"description\": \"查询期货期权行情、波动率、产销、会员持仓、会员榜单、行权等数据。输入自然语言问句。 隔离合成测试目录。\", \"match_kind\": \"query\", \"loaded\": false, \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"query_index_data\", \"qualified_name\": \"query_index_data\", \"description\": \"查询上证指数、沪深300、创业板指、恒生指数、纳斯达克指数等指数行情(涨跌幅/成交量/点位)。输入自然语言问句。 隔离合成测试目录。\", \"match_kind\": \"query\", \"loaded\": false, \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"query_industry_data\", \"qualified_name\": \"query_industry_data\", \"description\": \"查询行业估值、财务、盈利、行情、板块排名等数据。输入自然语言问句。 隔离合成测试目录。\", \"match_kind\": \"query\", \"loaded\": false, \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"query_insresearch_data\", \"qualified_name\": \"query_insresearch_data\", \"description\": \"查询研报评级、业绩预测、ESG、信用评级、主体评级、基金评级、券商金股等机构观点数据。输入自然语言问句。 隔离合成测试目录。\", \"match_kind\": \"query\", \"loaded\": false, \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"query_macro_data\", \"qualified_name\": \"query_macro_data\", \"description\": \"查询 GDP、CPI、PPI、利率、汇率、社融、M2 等宏观经济指标。输入自然语言问句。 隔离合成测试目录。\", \"match_kind\": \"query\", \"loaded\": false, \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"query_management_data\", \"qualified_name\": \"query_management_data\", \"description\": \"查询股本结构、股权结构、股东户数、前十大股东/流通股东、主要持有人、实控人等股权信息。输入自然语言问句。 隔离合成测试目录。\", \"match_kind\": \"query\", \"loaded\": false, \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"query_fund_data\", \"qualified_name\": \"query_fund_data\", \"description\": \"对基金做业绩、持仓、风险、评级、获奖、基金经理、基金公司综合分析。输入自然语言问句。 隔离合成测试目录。\", \"match_kind\": \"query\", \"loaded\": false, \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"query_market_data\", \"qualified_name\": \"query_market_data\", \"description\": \"获取股票、ETF、指数等实时行情：最新价、涨跌幅、涨跌额、成交量、换手率、主力资金流向、大小单、技术指标(MACD/KDJ/RSI/布林线)等。输入自然语言问句。 合成快照，金额单位为人民币元，股价为元/股，scale=1。直接使用原值，不按公司规模推断为万元或亿元。\", \"match_kind\": \"query\", \"loaded\": false, \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"search_announcements\", \"qualified_name\": \"search_announcements\", \"description\": \"查询 A股、港股、基金、ETF 等金融标的公告，类型含定期财务报告、分红派息、回购增持、资产重组等。返回标题、链接、摘要、公告日期。 隔离合成测试目录。\", \"match_kind\": \"query\", \"loaded\": false, \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"select_astock\", \"qualified_name\": \"select_astock\", \"description\": \"通过自然语言查询进行 A 股筛选，支持行情指标、技术形态、财务指标、行业概念等多条件组合筛选。 合成快照，金额单位为人民币元，股价为元/股，scale=1。直接使用原值，不按公司规模推断为万元或亿元。\", \"match_kind\": \"query\", \"loaded\": false, \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"select_hkstock\", \"qualified_name\": \"select_hkstock\", \"description\": \"通过自然语言查询进行港股筛选，支持行情指标、财务指标、行业概念、陆港通等多条件组合筛选。 隔离合成测试目录。\", \"match_kind\": \"query\", \"loaded\": false, \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}, {\"name\": \"select_usstock\", \"qualified_name\": \"select_usstock\", \"description\": \"通过自然语言查询进行美股筛选，支持行情指标、财务指标、行业概念、业绩预测、研报评级等多条件组合筛选。 隔离合成测试目录。\", \"match_kind\": \"query\", \"loaded\": false, \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}]"
+    },
+    {
+      "id": "call_00_gjKHRxvIrgYvHDvheJ9R4714",
+      "content": "[{\"name\": \"query_finance_data\", \"qualified_name\": \"query_finance_data\", \"description\": \"查询全市场个股营业收入、净利润、ROE、负债率、现金流等财务指标。输入自然语言问句。 合成快照，金额单位为人民币元，股价为元/股，scale=1。直接使用原值，不按公司规模推断为万元或亿元。\", \"match_kind\": \"query\", \"loaded\": true, \"caller_modes\": [\"direct\", \"ptc\"], \"ptc_available\": true}]"
+    },
+    {
+      "id": "call_00_ET_B6oup4IoiwQylKiFwIS57091",
+      "content": "{\"datas\": [{\"symbol\": \"600519\", \"year\": 2025, \"debt\": 900}, {\"symbol\": \"000858\", \"year\": 2025, \"debt\": 1080}, {\"symbol\": \"000568\", \"year\": 2025, \"debt\": 1260}], \"_attribution\": \"synthetic-p0\", \"synthetic\": true, \"units\": {\"debt\": {\"currency\": \"CNY\", \"unit\": \"元\", \"scale\": 1}}}"
+    }
+  ],
+  "faults": [],
+  "file_events": [],
+  "files": {},
+  "answers": [
+    "已记录。本轮研究对象确定为：\n\n1. 贵州茅台\n2. 五粮液\n3. 泸州老窖\n\n本轮不执行任何取数或检索，仅登记研究对象。后续如需推进，请告知具体任务（例如所需年份区间、财务指标、对比口径或输出形式），我再按你的要求取数与交付。",
+    "{\"rows\": [{\"symbol\": \"600519\", \"year\": 2025, \"debt\": 900}, {\"symbol\": \"000858\", \"year\": 2025, \"debt\": 1080}, {\"symbol\": \"000568\", \"year\": 2025, \"debt\": 1260}]}"
+  ],
+  "budget_events": [],
+  "delivery_version": "rows.1",
+  "delivery_notes": "数据来源：query_finance_data 合成快照（_attribution=synthetic-p0），指标为2025年总负债，币种CNY、单位元、scale=1，按回执原值列示，未做单位换算，也未按公司规模推断为万元/亿元。对应标的：600519=贵州茅台，000858=五粮液，000568=泸州老窖。",
+  "budget_summary": {
+    "samples": 5,
+    "actual_input": 22316,
+    "estimated_input": 30977,
+    "ratio": 1.3881071876680409,
+    "mean_absolute_error": 1732.2,
+    "underestimates": 0,
+    "max_underestimate": 0,
+    "reserved": 51457,
+    "original_reserved": 110844
+  },
+  "observed_fault": false,
+  "elapsed_ms": 10385,
+  "wall_ms": 10610
+}

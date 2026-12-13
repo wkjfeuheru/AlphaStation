@@ -7,7 +7,9 @@ from uuid import uuid4
 from alembic import command
 from alembic.config import Config
 from sqlalchemy import create_engine, text
-from finance_multiagent.core.infra import database_url, object_store, bucket_name
+from finance_multiagent.infrastructure.persistence.session import database_url
+from finance_multiagent.infrastructure.storage.objects import object_store
+from finance_multiagent.infrastructure.storage.objects import bucket_name
 from verify_s1_migration import main as verify
 
 

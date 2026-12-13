@@ -1,0 +1,254 @@
+{
+  "id": "C01",
+  "synthetic": true,
+  "baseline_eligible": false,
+  "business": [
+    {
+      "id": "execution:01a26d7e-c676-7fb1-b843-7cc13b0f64bd:1:1:call_00_FjFwHC730JjJqWzrYZib6643",
+      "tool": "query_finance_data",
+      "args": {
+        "query": "泸州老窖（000568）2023年、2024年、2025年的营业收入",
+        "limit": "10"
+      },
+      "status": "success",
+      "attempts": 1,
+      "reused": false,
+      "origin": "direct",
+      "rows": [
+        {
+          "symbol": "000568",
+          "year": 2023,
+          "revenue": 1150
+        },
+        {
+          "symbol": "000568",
+          "year": 2024,
+          "revenue": 1400
+        },
+        {
+          "symbol": "000568",
+          "year": 2025,
+          "revenue": 1650
+        }
+      ],
+      "units": {
+        "revenue": {
+          "currency": "CNY",
+          "unit": "元",
+          "scale": 1
+        }
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "turn": 1,
+      "user_turn": 1,
+      "id": "call_00_FjFwHC730JjJqWzrYZib6643",
+      "name": "query_finance_data",
+      "args": {
+        "query": "泸州老窖（000568）2023年、2024年、2025年的营业收入",
+        "limit": "10"
+      }
+    }
+  ],
+  "sandbox": [],
+  "usage": [
+    {
+      "attempt_id": "2ff81407-dbb0-40ca-9f12-e3b5d65a622d",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 12676,
+      "estimated_input_tokens": 4396,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 8492,
+      "input_error": 1265,
+      "input_tokens": 3131,
+      "output_tokens": 96,
+      "elapsed_ms": 926,
+      "user_turn": 1
+    },
+    {
+      "attempt_id": "fb2ff779-12f7-4348-8c1b-f270734137f2",
+      "estimator": "deepseek_flash_high_bytes_div3_v1",
+      "window_input_bound": 13492,
+      "estimated_input_tokens": 4668,
+      "reserved_output_tokens": 4096,
+      "required_tokens": 8764,
+      "input_error": 1315,
+      "input_tokens": 3353,
+      "output_tokens": 185,
+      "elapsed_ms": 851,
+      "user_turn": 1
+    }
+  ],
+  "requests": 2,
+  "tokens": 6765,
+  "answer": "{\"rows\": [{\"symbol\": \"000568\", \"year\": 2023, \"revenue\": 1150}, {\"symbol\": \"000568\", \"year\": 2024, \"revenue\": 1400}, {\"symbol\": \"000568\", \"year\": 2025, \"revenue\": 1650}]}",
+  "feedback": [
+    {
+      "id": "call_00_FjFwHC730JjJqWzrYZib6643",
+      "content": "{\"datas\": [{\"symbol\": \"000568\", \"year\": 2023, \"revenue\": 1150}, {\"symbol\": \"000568\", \"year\": 2024, \"revenue\": 1400}, {\"symbol\": \"000568\", \"year\": 2025, \"revenue\": 1650}], \"_attribution\": \"synthetic-p0\", \"synthetic\": true, \"units\": {\"revenue\": {\"currency\": \"CNY\", \"unit\": \"元\", \"scale\": 1}}}"
+    }
+  ],
+  "faults": [],
+  "file_events": [],
+  "files": {},
+  "answers": [
+    "{\"rows\": [{\"symbol\": \"000568\", \"year\": 2023, \"revenue\": 1150}, {\"symbol\": \"000568\", \"year\": 2024, \"revenue\": 1400}, {\"symbol\": \"000568\", \"year\": 2025, \"revenue\": 1650}]}"
+  ],
+  "timing": {
+    "version": 1,
+    "spans": [
+      {
+        "stage": "create_owner",
+        "start_ms": 0.305,
+        "duration_ms": 303.057,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_load",
+        "start_ms": 319.956,
+        "duration_ms": 10.379,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_load",
+        "start_ms": 330.371,
+        "duration_ms": 9.124,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 339.587,
+        "duration_ms": 11.862,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 389.997,
+        "duration_ms": 12.605,
+        "ok": true
+      },
+      {
+        "stage": "budget_reserve",
+        "start_ms": 463.092,
+        "duration_ms": 24.993,
+        "ok": true
+      },
+      {
+        "stage": "model",
+        "start_ms": 488.444,
+        "duration_ms": 926.018,
+        "ok": true
+      },
+      {
+        "stage": "budget_settle",
+        "start_ms": 1415.486,
+        "duration_ms": 12.688,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 1455.919,
+        "duration_ms": 12.535,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 1629.388,
+        "duration_ms": 11.946,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 1656.681,
+        "duration_ms": 11.44,
+        "ok": true
+      },
+      {
+        "stage": "budget_reserve",
+        "start_ms": 1726.988,
+        "duration_ms": 22.854,
+        "ok": true
+      },
+      {
+        "stage": "model",
+        "start_ms": 1750.342,
+        "duration_ms": 851.461,
+        "ok": true
+      },
+      {
+        "stage": "budget_settle",
+        "start_ms": 2602.146,
+        "duration_ms": 12.465,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 2642.401,
+        "duration_ms": 13.246,
+        "ok": true
+      },
+      {
+        "stage": "checkpoint_commit",
+        "start_ms": 2678.868,
+        "duration_ms": 10.886,
+        "ok": true
+      },
+      {
+        "stage": "finalize",
+        "start_ms": 2691.526,
+        "duration_ms": 52.088,
+        "ok": true
+      },
+      {
+        "stage": "program_cleanup",
+        "start_ms": 2743.668,
+        "duration_ms": 0.009,
+        "ok": true
+      },
+      {
+        "stage": "shutdown",
+        "start_ms": 2743.895,
+        "duration_ms": 0.189,
+        "ok": true
+      }
+    ],
+    "totals_ms": {
+      "create_owner": 303.057,
+      "checkpoint_load": 19.503,
+      "checkpoint_commit": 84.52,
+      "budget_reserve": 47.847,
+      "model": 1777.479,
+      "budget_settle": 25.153,
+      "finalize": 52.088,
+      "program_cleanup": 0.009,
+      "shutdown": 0.189
+    },
+    "initialization_ms": 307.399,
+    "runner_ms": 2744.097,
+    "sandbox_ms": {
+      "submit": 0,
+      "wait": 0,
+      "cleanup": 0,
+      "cleanup_failures": 0
+    }
+  },
+  "budget_events": [],
+  "delivery_version": "rows.1",
+  "delivery_notes": "数据来自隔离合成快照（synthetic-p0），单位人民币元，scale=1，按回执原值直接使用，未作单位换算。",
+  "budget_summary": {
+    "samples": 2,
+    "actual_input": 6484,
+    "estimated_input": 9064,
+    "ratio": 1.3979025293028995,
+    "mean_absolute_error": 1290.0,
+    "underestimates": 0,
+    "max_underestimate": 0,
+    "reserved": 17256,
+    "original_reserved": 34360
+  },
+  "observed_fault": false,
+  "elapsed_ms": 2440,
+  "wall_ms": 2745
+}

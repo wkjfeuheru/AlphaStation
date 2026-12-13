@@ -1,0 +1,9 @@
+# Dedicated image tag: never replace the image used by production or the baseline.
+services:
+  sandbox-broker:
+    environment:
+      FMA_S4_JS_IMAGE: fma-harness-js:benchmark-v6
+      FMA_S4_PREPARE_JS: "1"
+  test:
+    volumes:
+      - ../docker:/app/docker:ro

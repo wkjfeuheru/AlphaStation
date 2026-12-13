@@ -8,6 +8,8 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 import uuid
 
+from backend_fault import kill_child, restarts, wait_restarted
+
 ROOT = Path(__file__).resolve().parents[2]
 PROJECT = os.environ["FMA_PROJECT"]
 if not PROJECT.startswith("fma-stage3-"):
@@ -52,7 +54,7 @@ def wait_api():
     raise RuntimeError("api not ready")
 
 held = {**os.environ, "FMA_TURN_HOLD_SECONDS": "5", "FMA_MAX_CONCURRENT_TURNS": "8", "FMA_WEB_PORT": str(PORT)}
-compose(held, "up", "-d", "--no-deps", "--force-recreate", "api", "job-worker")
+compose(held, "up", "-d", "--no-deps", "--force-recreate", "api")
 wait_api()
 code, workspace = http("POST", "/api/v1/workspaces", {"name": "取消 " + uuid.uuid4().hex[:6]})
 assert code == 201, workspace
@@ -87,8 +89,10 @@ while time.monotonic() < deadline:
     time.sleep(0.1)
 else:
     raise AssertionError("turn never reached running")
-compose(held, "kill", "-s", "SIGKILL", "job-worker")
-compose(held, "up", "-d", "--no-deps", "--wait", "job-worker")
+container = PROJECT + "-api-1"
+previous = restarts(container)
+kill_child(PROJECT, container, "worker")
+wait_restarted(container, previous)
 ident = uuid.UUID(accepted["turn_id"].split("_", 1)[1])
 def recovery_sql(statement):
     return subprocess.check_output(["docker","compose","-p",PROJECT,"exec","-T","postgres",
@@ -111,5 +115,5 @@ assert events.splitlines() == ["turn.queued","turn.started","turn.queued","turn.
 code, replay = http("POST", path + "/messages", payload, {"Idempotency-Key": key})
 assert code == 202 and replay["turn_id"] == accepted["turn_id"]
 print("restart verified: lease preserved until expiry, successor completed once, same-key retry returns original", accepted["turn_id"], flush=True)
-compose({**os.environ, "FMA_WEB_PORT": str(PORT)}, "up", "-d", "--no-deps", "--force-recreate", "api", "job-worker")
+compose({**os.environ, "FMA_WEB_PORT": str(PORT)}, "up", "-d", "--no-deps", "--force-recreate", "api")
 print("tail ok", flush=True)

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { StatusBadge, Skeleton } from '../components/ui'
 import { useQuery } from '@tanstack/react-query'
 import { api, errorMessage, provenance, type Provenance } from '../api'
 import type { SourceTarget } from './ResearchPane'
@@ -31,7 +32,7 @@ export function SourcesPanel({turnId,planId,target}:{turnId:string|null;planId?:
   }
   if (!turnId&&!planId) return <div className="empty" style={{ padding: 36 }}><div className="big">选择一条回答</div><p className="tiny">点击引用可定位对应证据。</p></div>
   if (query.isError) return <p role="alert">{errorMessage(query.error)}</p>
-  if (query.isPending) return <p className="tiny">正在读取来源…</p>
+  if (query.isPending) return <Skeleton rows={4}/>
   if (!query.data.items.length) return <div className="empty" style={{ padding: 36 }}><div className="big">这次没有来源记录</div><p className="tiny">普通对话不会创建取数来源。失败的调用会标成错误，而不是成功。</p></div>
   return <div className="panel-block">{query.data.items.map(item=><ProvenanceRecord key={item.id} item={item}/>)}</div>
 }
@@ -67,7 +68,10 @@ function ProvenanceRecord({item}:{item:Provenance}) {
     queryFn:()=>api<Evidence>('/api/v1/evidence/'+selected)})
   const status=({ok:'成功',empty:'无匹配数据',unavailable:'数据不可用',error:'调用失败'} as Record<string,string>)[item.status]||item.status
   return <article className="msec" style={{ marginBottom: 10 }}>
-    <div className="msec-title">{item.source} · {item.tool} · {status}{item.cache_hit ? ' · 缓存' : ''}</div>
+    <div className="row wrap"><strong className="grow">{item.source}</strong>
+      <StatusBadge tone={item.status==='ok'?'ok':item.status==='error'?'bad':'wait'}>{status}</StatusBadge>
+    </div>
+    <p className="tiny muted">{item.tool}{item.cache_hit ? ' · 缓存' : ''}</p>
     {item.review_limit&&<p role="status">{item.review_limit}</p>}
     <p>{item.as_of||'来源时间未提供'}</p><p>{item.locator||'原文位置未提供'}</p>
     <pre className="code-block" style={{ maxHeight: 180, overflow: 'auto' }}>{item.snippet || '无摘录'}</pre>
@@ -99,13 +103,13 @@ export type Evidence = {id:string;availability:string;excerpt?:string;cells?:str
   observed_at?:string;known_at?:string;locator?:Record<string,unknown>;missing?:string[];limitations?:string[]}
 
 export function EvidenceSummary({item}:{item:Evidence}){
-  return <section aria-label="证据详情">
+  return <section className="evidence" aria-label="证据详情">
     {item.availability!=='available'?<p role="status">{item.limitations?.join('、')||'证据暂不可复核'}</p>:<>
       {item.missing?.includes('locator')&&<p role="status">定位不足，无法复核引用的具体内容。</p>}
       <p>定位 {JSON.stringify(item.locator||{})} · 版本 {item.source_version||'未提供'}</p>
       {(item.origin||item.provider)&&<p>出处 {item.origin||'未提供'} · 提供方 {item.provider||'未提供'}</p>}
       {(item.period||item.observed_at||item.published_at)&&<p>期间 {item.period||'—'} · 观测 {item.observed_at||'—'} · 披露 {item.published_at||'—'} · 历史可知 {item.known_at||'待核验'}</p>}
-      <p>{item.excerpt||item.cells?.join(' · ')||item.raw_value}</p>
+      <blockquote>{item.excerpt||item.cells?.join(' · ')||item.raw_value}</blockquote>
     </>}
   </section>
 }

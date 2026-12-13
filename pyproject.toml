@@ -8,10 +8,8 @@ dependencies = [
     "fastapi>=0.116,<1",
     "docxtpl>=0.20,<0.21",
     "httpx>=0.28,<0.29",
-    "langchain>=1.0,<2",
-    "langchain-openai>=0.3,<2",
-    "langgraph>=1.0,<2",
-    "langgraph-checkpoint-postgres>=2,<4",
+    "openai>=3.60,<4",
+    "pydantic>=2.12,<3",
     "minio>=7.2,<8",
     "psycopg[binary]>=3.2,<4",
     "python-multipart>=0.0.34",
@@ -23,11 +21,25 @@ dependencies = [
     "pypdf>=5,<7",
     "croniter>=6,<7",
     "exchange-calendars>=4.13,<5",
+    "jsonschema>=4.23,<5",
 ]
 
 [dependency-groups]
 dev = ["pytest>=8,<10"]
 
 [tool.pytest.ini_options]
-pythonpath = ["src"]
+addopts = "--import-mode=importlib"
+pythonpath = ["src", "tests"]
 testpaths = ["tests"]
+
+[build-system]
+requires = ["setuptools>=75", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["finance_multiagent*"]
+namespaces = true
+
+[tool.setuptools.package-data]
+finance_multiagent = ["**/*.md", "**/*.json", "**/*.yaml", "**/*.sql", "**/*.mako", "**/*.docx", "**/*.mjs", "**/*.mts"]

@@ -1,18 +1,17 @@
 import { useDeferredValue, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { errorMessage, workspaces } from '../api'
-import { automations, kinds, statuses, runStates, dateTime, type Automation } from '../api/automations'
+import { automations, cadence, type Run, statuses, runStates, dateTime, type Automation } from '../api/automations'
 import { Icon } from '../components/icons'
 import { LoadMore, usePagedList } from '../components/pagination'
 import { Modal, Skeleton, toast } from '../components/ui'
 import { AutomationForm } from './AutomationForm'
-import { ProvenanceDetail } from './SourcesPanel'
 import '../styles/automations.css'
 
 const back = <a className="page-back" href="#/automations"><Icon name="chevronRight"/>全部定时任务</a>
 const route = (id:string, run?:string) => '#/automations/' + id + (run ? '?run=' + encodeURIComponent(run) : '')
 const failure = (error:unknown) => <p className="notice red" role="alert">{errorMessage(error)}</p>
-const inProgress = (status?:string) => status === 'running' || status === 'queued'
+const inProgress = (status?:string|null) => status==='running' || status==='queued' || status==='waiting'
 
 export function AutomationsPage({id, query}:{id:string|null; query:URLSearchParams}) {
   const run = query.get('run')
@@ -46,7 +45,7 @@ function TaskList({initialWorkspace}:{initialWorkspace:string}) {
       {list.isPending ? <Skeleton/> : list.items.length ? <div className="tbl-wrap"><table className="tbl"><thead><tr>
         <th>任务名称</th><th>状态</th><th>上次运行</th><th>下次触发</th><th>操作</th>
       </tr></thead><tbody>{list.items.map(item=><tr key={item.id}>
-        <td><a className="strong" href={route(item.id)}>{item.name}</a><small className="sub">{kinds[item.kind]} · {spaces.items.find(s=>s.id===item.workspace_id)?.name || item.workspace_id}</small></td>
+        <td><a className="strong" href={route(item.id)}>{item.name}</a><small className="sub">{cadence(item)} · {spaces.items.find(s=>s.id===item.workspace_id)?.name || item.workspace_id}</small></td>
         <td><StatusBadge item={item}/></td>
         <td>{item.last_run_id ? <a href={route(item.id,item.last_run_id)}>{runStates[item.last_run_status || ''] || item.last_run_status}</a> : '—'}
           {item.last_run_at && <small className="sub">{dateTime(item.last_run_at,item.timezone)}</small>}</td>
@@ -92,7 +91,7 @@ function TaskActions({item,detail=false}:{item:Automation; detail?:boolean}) {
         runKey.current ??= crypto.randomUUID()
         const run = await automations.run(row.id,runKey.current)
         runKey.current = null
-        location.hash = route(row.id,run.id)
+        location.hash = conversation(run)
       } else if (action==='delete') {
         await automations.remove(row)
         if (detail) location.hash = '#/automations'
@@ -100,22 +99,22 @@ function TaskActions({item,detail=false}:{item:Automation; detail?:boolean}) {
       } else {
         await automations.toggle(row); toast(row.status==='active'?'定时任务已暂停':'定时任务已启用')
       }
-      setDialog(null); await refresh()
+      await refresh(); setDialog(null)
     } catch(e) { setError(errorMessage(e)); await refresh() }
     finally { setBusy(false) }
   }
   return <>
     <div className="automation-actions">
-      {detail && <button className="btn sm" onClick={()=>open('edit')}><Icon name="edit"/>编辑</button>}
-      <button className="btn sm" disabled={busy} onClick={()=>item.status==='active' ? void act('toggle') : open('enable')}>
-        {item.status==='active'?'暂停':item.status==='paused'?'恢复':'启用'}</button>
-      <button className="btn sm" disabled={busy || item.status==='draft'} title={item.status==='draft'?'启用后可立即运行':undefined}
-        onClick={()=>void act('run')}><Icon name="play"/>立即运行</button>
-      {detail && <button className="btn sm danger" onClick={()=>open('delete')}><Icon name="trash"/>删除</button>}
+      {item.status!=='completed' && <button className="btn sm" disabled={busy} onClick={()=>open('edit')}><Icon name="edit"/>编辑</button>}
+      {item.status!=='completed' && <button className="btn sm" disabled={busy} onClick={()=>item.status==='active' ? void act('toggle') : open(item.status==='draft' ? 'edit' : 'enable')}>
+        {item.status==='active'?'暂停':item.status==='paused'?'恢复':'启用'}</button>}
+      {item.status!=='completed' && <button className="btn sm" disabled={busy || inProgress(item.last_run_status) || item.status==='draft'} title={item.status==='draft'?'启用后可立即运行':undefined}
+        onClick={()=>void act('run')}><Icon name="play"/>立即运行</button>}
+      <button className="btn sm danger" disabled={busy} onClick={()=>open('delete')}><Icon name="trash"/>删除</button>
     </div>
     {error && !dialog && failure(Error(error))}
     {dialog==='edit' && <AutomationForm item={snapshot} initialWorkspace={item.workspace_id} spaces={workspace.data?[workspace.data]:[]} moreSpaces={null}
-      close={()=>setDialog(null)} save={async(_ws,config)=>{await automations.update(snapshot,config);setDialog(null);await refresh();toast('修改已保存')}}/>}
+      close={()=>setDialog(null)} save={async(_ws,config)=>{await automations.update(snapshot,config);await refresh();setDialog(null);toast('修改已保存')}}/>}
     {dialog==='delete' && <Modal title="删除定时任务" onClose={()=>{if(!busy)setDialog(null)}} footer={<>
       <button className="btn" disabled={busy} onClick={()=>setDialog(null)}>返回</button>
       <button className="btn danger" disabled={busy} onClick={()=>void act('delete',snapshot)}>确认删除</button></>}>
@@ -124,19 +123,28 @@ function TaskActions({item,detail=false}:{item:Automation; detail?:boolean}) {
     {dialog==='enable' && <Modal title="确认启用定时任务" onClose={()=>{if(!busy)setDialog(null)}} footer={<>
       <button className="btn" disabled={busy} onClick={()=>setDialog(null)}>返回</button>
       <button className="btn primary" disabled={busy} onClick={()=>void act('toggle',snapshot)}>确认启用</button></>}>
-      <h3>{snapshot.name}</h3><RuleDetails item={snapshot} owner={workspace.data?.owner.display_name}/>{error && failure(Error(error))}</Modal>}
+      <h3>{snapshot.name}</h3><RuleDetails item={snapshot}/>{error && failure(Error(error))}</Modal>}
   </>
 }
 
-function RuleDetails({item,owner}:{item:Automation;owner?:string}) {
-  const r = item.rule
-  const fields = [
-    ['类型',kinds[item.kind]],['执行时间',item.schedule_cron+' · '+item.timezone],['数据源',r.tool || '待配置'],
-    ['标的',r.symbol],['关键词',r.keywords?.join('、')],
-    ['触发条件',item.kind==='price_alert' ? (r.metric==='price'?'价格':'涨跌幅')+' '+({lt:'<',gt:'>',lte:'≤',gte:'≥'}[r.operator || 'gte'])+' '+(r.threshold ?? '—')+(r.metric==='change_pct'?'%':'') : undefined],
-    ['推送要求',item.instructions],['接收人',owner || item.owner_id],
-  ]
-  return <dl className="automation-rules">{fields.filter(([,v])=>v).map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+function conversation(run:Run) {
+  return '#/workspace/'+run.workspace_id+'?thread='+run.thread_id
+}
+
+function duration(run:Run) {
+  if (!run.started_at || !run.ended_at) return '—'
+  const seconds=Math.max(0,Math.round((Date.parse(run.ended_at)-Date.parse(run.started_at))/1000))
+  return seconds<60 ? seconds+' 秒' : Math.floor(seconds/60)+' 分 '+seconds%60+' 秒'
+}
+
+function RuleDetails({item}:{item:Automation}) {
+  return <><p className="automation-body">{item.instructions}</p>
+    <dl className="automation-rules">
+      <div><dt>执行时间（中国时间）</dt><dd>{cadence(item)}</dd></div>
+      <div><dt>已定时执行</dt><dd>{item.run_count} 次</dd></div>
+      {item.schedule_type!=='once' && <div><dt>结束重复</dt>
+        <dd>{item.end_date || (item.max_runs ? item.max_runs+' 次后' : '永不')}</dd></div>}
+    </dl></>
 }
 
 function TaskDetail({id}:{id:string}) {
@@ -146,51 +154,39 @@ function TaskDetail({id}:{id:string}) {
   const item = detail.data
   return <main className="page">{back}
     {detail.error && failure(detail.error)}{detail.isPending && <Skeleton/>}
-    {item && <><header className="page-head"><div><h1>{item.name}</h1><p className="head-sub">{workspace.data?.name || item.workspace_id} · 规则版本 {item.version}</p></div>
+    {item && <><header className="page-head"><div><h1>{item.name}</h1><p className="head-sub">{workspace.data?.name || item.workspace_id} · 版本 {item.version}</p></div>
       <TaskActions item={item} detail/></header>
       <section className="card card-pad"><div className="card-title">调度规则 <StatusBadge item={item}/></div>
-        <RuleDetails item={item} owner={workspace.data?.owner.display_name}/>
+        <RuleDetails item={item}/>
         <p className="small">下次触发　{dateTime(item.next_run_at,item.timezone)}</p>
       </section>
       <section className="card table-card automation-history"><div className="card-head"><h2 className="card-title">运行历史</h2><button className="btn xs" onClick={()=>void runs.refetch()}>刷新</button></div>
         {runs.error && failure(runs.error)}{runs.isPending ? <Skeleton/> : !runs.items.length ? <p className="empty">暂无运行记录</p> :
-          <div className="tbl-wrap"><table className="tbl"><thead><tr><th>触发时间（{item.timezone}）</th><th>状态</th><th>规则版本</th><th>结果</th></tr></thead>
+          <div className="tbl-wrap"><table className="tbl"><thead><tr><th>触发时间（中国时间）</th><th>状态</th><th>耗时</th><th>结果</th></tr></thead>
             <tbody>{runs.items.map(r=><tr key={r.id}><td>{dateTime(r.scheduled_at,item.timezone)}</td><td>{runStates[r.status] || r.status}</td>
-              <td>v{r.rule_version}</td><td><a href={route(id,r.id)}>查看结果</a></td></tr>)}</tbody></table></div>}
+              <td>{duration(r)}</td><td>{r.error && <small className="sub">{r.error}</small>}
+              {r.thread_id && <a href={conversation(r)}>查看对话</a>} <a href={route(id,r.id)}>详情</a></td></tr>)}</tbody></table></div>}
         <LoadMore list={runs} label="加载更多运行记录"/>
       </section></>}
   </main>
 }
 
-function safeHref(url?:string) {
-  if (!url) return undefined
-  try { const u = new URL(url); if (['http:', 'https:'].includes(u.protocol)) return u.href } catch { /* missing or relative source */ }
-  return undefined
-}
-
 function RunResult({id,run}:{id:string;run:string}) {
-  const [sourceId,setSourceId]=useState<string|null>(null)
-  const result = useQuery({queryKey:['automation-result',id,run],queryFn:()=>automations.result(id,run),
-    refetchInterval:q=>inProgress(q.state.data?.status)?2000:false})
-  const row = result.data
-  return <main className="page">{back}{result.isPending && <Skeleton/>}{result.error && failure(result.error)}
-    {row && <><header className="page-head"><div><h1>{row.result?.title || row.name || '运行结果'}</h1>
-      <p className="head-sub">{runStates[row.status] || row.status} · 规则版本 {row.rule_version} · {dateTime(row.scheduled_at)}</p></div></header>
+  const result=useQuery({queryKey:['automation-run',id,run],queryFn:()=>automations.result(id,run),
+    refetchInterval:query=>inProgress(query.state.data?.status || null) ? 3000 : false})
+  const row=result.data
+  return <main className="page">{back}
+    {result.error && failure(result.error)}{result.isPending && <Skeleton/>}
+    {row && <><header className="page-head"><h1>{row.task_snapshot.name}</h1>
+      {row.thread_id && <a className="btn primary" href={conversation(row)}>查看对话</a>}</header>
       <section className="card card-pad">
-        {row.error && failure(Error(row.error))}
-        {row.result?.body ? <p className="automation-body">{row.result.body}</p> : !row.error && <p>{inProgress(row.status)?'等待运行结果…':'本次没有推送内容'}</p>}
-        {!!row.result?.items?.length && <details><summary>新闻原文（{row.result.items.length}）</summary><ul className="automation-sources">
-          {row.result.items.map(news=><li key={news.id}>{safeHref(news.url) ? <a href={safeHref(news.url)} target="_blank" rel="noreferrer">{news.title}</a> : news.title}
-            <small>{news.published_at}</small>{news.summary && <p>{news.summary}</p>}</li>)}
-        </ul></details>}
-        {!!row.result?.sources?.length && <><h2 className="card-title">数据来源</h2><ul className="automation-sources">{row.result.sources.map((s,i)=>{
-          const href = safeHref(s.url)
-          return <li key={s.provenance_id+'-'+i}>{href ? <a href={href} target="_blank" rel="noreferrer">{s.title || s.tool}</a> : <strong>{s.title || s.tool}</strong>}
-            <small>{s.as_of ? '数据时间 · '+s.as_of : ''}</small>
-            {s.provenance_id && <button type="button" className="btn xs" onClick={()=>setSourceId(s.provenance_id!)}>来源记录 {s.provenance_id}</button>}</li>
-        })}</ul></>}
+        <div className="card-title">{runStates[row.status]} · {row.trigger==='manual'?'手动运行':'定时运行'}</div>
+        <p className="automation-body">{row.task_snapshot.instructions}</p>
+        <p>触发时间 {dateTime(row.scheduled_at,'Asia/Shanghai')}　耗时 {duration(row)}</p>
+        {row.error && <p className="notice" role="status">{row.error}</p>}
+        {!!row.outcome?.evidence_refs.length && <small className="sub">
+          已核验 {row.outcome.evidence_refs.length} 条执行凭据，详情见关联对话
+        </small>}
       </section></>}
-    {sourceId && <Modal title="来源记录" onClose={()=>setSourceId(null)}><ProvenanceDetail id={sourceId}/></Modal>}
   </main>
 }
-

@@ -23,7 +23,4 @@ services:
     environment:
       FMA_AUTH_MODE: account
       FMA_COOKIE_SECURE: ${FMA_COOKIE_SECURE:-true}
-  job-worker:
-    environment:
-      FMA_AUTH_MODE: account
 
