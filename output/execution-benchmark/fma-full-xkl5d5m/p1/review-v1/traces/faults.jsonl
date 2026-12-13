@@ -1,2 +1,0 @@
-{"case_id": "J01", "observed": true, "fault": "J01", "logical": "execution:01a26aef-6961-763e-97bc-c47fa73c952c:1:2:call_00_ET_FIOmoIdgzxpUvD18uLS14816", "tool": "query_finance_data", "effect": "timeout"}
-{"case_id": "J10", "observed": true, "fault": "J10", "logical": "0ee2645f-ed5d-448d-87d8-e5168aec17a5", "tool": "sandbox", "effect": "after_receipts"}

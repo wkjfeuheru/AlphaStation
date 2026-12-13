@@ -15,5 +15,5 @@ web/dist/
 
 services/iwencai-mcp/node_modules/
 /.playwright-cli/
-/output/playwright/
-/output/memory-evaluation/
+/output/
+e1/

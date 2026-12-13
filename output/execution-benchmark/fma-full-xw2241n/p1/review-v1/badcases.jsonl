@@ -1,2 +1,0 @@
-{"id": "H01", "verdict": "uncertain", "metrics": {}, "issues": [], "failures": [], "evidence": "H01.json", "triage": {"rules": [], "priority": "P2", "first_flag": null, "error": null, "status": "Open", "cause": null, "regression_case": "H01", "fixed_in": null}, "review_required": true}
-{"id": "I01", "verdict": "uncertain", "metrics": {}, "issues": [], "failures": [], "evidence": "I01.json", "triage": {"rules": [], "priority": "P2", "first_flag": null, "error": null, "status": "Open", "cause": null, "regression_case": "I01", "fixed_in": null}, "review_required": true}
